@@ -9,10 +9,12 @@ The rules come from the System Reference Document 5.2.1 (levels 1 to 20, all 339
 
 ```
 npm run dev      # http://localhost:5175, `npx http-server`: there is no build
-npm test
+npm test                 # the fast tests: rules, format, and fuzzing; no browser
+npm run test:browser     # the page in a real browser (Playwright); starts its own server
 ```
 
-No packages are needed. The page is plain HTML, CSS and JavaScript modules.
+The page needs no packages: it is plain HTML, CSS and JavaScript modules. The one package is
+Playwright, for the browser tests only (`npm install`).
 
 ## Where things are
 
@@ -21,6 +23,8 @@ No packages are needed. The page is plain HTML, CSS and JavaScript modules.
   by hand go in, a character comes out. The same input always gives the same character.
 - `src/format.js`: writes a character down in the Legend Lathe character format, which is
   described for everybody in `format.html` (schema: `docs/character.schema.json`).
+- `src/state.js`: the page's state and every way it changes (`step`), and the link there and back.
+  Pure, so it is tested by long made-up runs; `page.js` only reads what was done and draws.
 - `src/srd.js`: rules facts, checked against the SRD by hand.
 - `src/spells.js`, `src/levels.js`: made from the SRD's text by the scripts in `scripts/`.
 - `src/flavor.js`, `src/spell-lean.js`: our own part, the leanings that join things to rules.

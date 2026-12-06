@@ -10,7 +10,7 @@
  */
 
 import {
-  ABILITIES, ABILITY_NAMES, ARRAY, POINT_COST, SKILLS, SPECIES, CLASSES, BACKGROUNDS, ALIGNMENTS, ARMOR, WEAPONS, ORIGIN_FEATS, trained,
+  ABILITIES, ABILITY_NAMES, ARRAY, POINT_COST, POINTS, SKILLS, SPECIES, CLASSES, BACKGROUNDS, ALIGNMENTS, ARMOR, WEAPONS, ORIGIN_FEATS, trained,
   CASTING, INITIATE_LISTS, LINEAGES, TOP_LEVEL, proficiency,
   at, ATTACKS, SWIFT, RAGES, RAGE_DAMAGE, INSPIRATION_DIE, CHANNEL, WILD_SHAPES, SECOND_WINDS, ACTION_SURGES, MARTIAL_ARTS, FAVORED_ENEMY,
   INVOCATIONS, CRITICAL, CAPSTONE, FIGHTING_STYLE_AT, BOONS, SUBCLASS_SPELLS, LANDS, KITS,
@@ -173,13 +173,14 @@ const listed = (classId, level) => Object.keys(SPELLS)
 const modifier = (/** @type {number} */ score) => Math.floor((score - 10) / 2);
 const signed = (/** @type {number} */ n) => (n < 0 ? `−${-n}` : `+${n}`);
 
-/** @typedef {{ name?: string, species?: string, class?: string, background?: string, alignment?: string, weapon?: string, spells?: string, lineage?: string, initiate?: string, scores?: string, raise?: string, skills?: string, feat?: string }} Kept */
+/** @typedef {{ name?: string, species?: string, class?: string, background?: string, alignment?: string, weapon?: string, spells?: string, lineage?: string, initiate?: string, scores?: string, raise?: string, skills?: string, feat?: string, method?: string }} Kept */
 
 /** What has been kept, with anything that is not a real choice dropped. @param {Record<string, unknown>} given @returns {Kept} */
 export function keepable(given) {
   /** @type {Kept} */
   const kept = {};
-  const name = typeof given.name === 'string' ? given.name.trim().slice(0, 40) : '';
+  // Cut to length and trimmed again, so that a space left at the cut is not there to be trimmed next time.
+  const name = typeof given.name === 'string' ? given.name.trim().slice(0, 40).trim() : '';
   if (name) kept.name = name;
   for (const [part, known] of /** @type {const} */ ([['species', SPECIES], ['class', CLASSES], ['background', BACKGROUNDS], ['alignment', ALIGNMENTS], ['weapon', WEAPONS]])) {
     const id = given[part];
@@ -196,6 +197,8 @@ export function keepable(given) {
   // Ability scores set by hand: the six, Strength first, as they are before the background raises any.
   const scores = typeof given.scores === 'string' ? given.scores.split('.').map(Number) : [];
   if (scores.length === ABILITIES.length && scores.every((n) => Number.isInteger(n) && n >= 3 && n <= 18)) kept.scores = scores.join('.');
+  // How the scores were come by: the standard array, point buy, or rolled.
+  if (typeof given.method === 'string' && ['array', 'buy', 'roll'].includes(given.method)) kept.method = given.method;
   // What the background raises: two abilities (two more to the first, one to the second) or three (one each).
   const raise = typeof given.raise === 'string' ? given.raise.split('.') : [];
   if ((raise.length === 2 || raise.length === 3) && new Set(raise).size === raise.length && raise.every((a) => ABILITIES.includes(/** @type {any} */ (a)))) kept.raise = raise.join('.');
@@ -239,6 +242,12 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
   /** @type {Record<string, number>} */
   const base = scoresByHand ? Object.fromEntries(ABILITIES.map((a, i) => [a, typed[i]])) : Object.fromEntries(order.map((a, i) => [a, ARRAY[i]]));
   const scores = { ...base };
+  // Which ability later rises go to: the highest of the six as they began, and of two the same, one the class
+  // lives by. For the standard array given out as above that is the order above; for scores set by hand it
+  // is theirs. Either way it is settled by the scores, so it does not shift as the marker moves.
+  const lives = cls.primary.flatMap((p) => p.split('|'));
+  const place = (/** @type {string} */ a) => (lives.includes(a) ? lives.indexOf(a) : lives.length);
+  const lead = [...ABILITIES].sort((a, b) => base[b] - base[a] || place(a) - place(b));
   // What the background raises: two more to one and one to another, or one to each of its three.
   // Chosen by hand it holds only while every ability named is one this background may raise.
   const askedRaise = (kept.raise ?? '').split('.').filter(Boolean);
@@ -248,6 +257,9 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
   if (raised.length === 3) for (const a of raised) scores[a] += 1;
   else { scores[raised[0]] += 2; scores[raised[1]] += 1; }
   const costs = ABILITIES.map((a) => POINT_COST[/** @type {keyof typeof POINT_COST} */ (base[a])]);
+  /** What the six cost in point buy, or null where one of them cannot be bought. */
+  const cost = costs.every((c) => c !== undefined) ? costs.reduce((sum, c) => sum + c, 0) : null;
+  const isArray = ABILITIES.map((a) => base[a]).sort((a, b) => b - a).join() === ARRAY.join();
   // What the class gives by this level, and its subclass from level 3.
   const gains = LEVELS[classId];
   const upTo = (/** @type {Record<number, string[]>} */ byLevel) => Object.entries(byLevel).filter(([at]) => Number(at) <= level).flatMap(([, names]) => names);
@@ -257,7 +269,7 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
   for (const feature of gained) {
     if (feature !== 'Ability Score Improvement') continue;
     for (let points = 2; points > 0;) {
-      const raise = order.find((a) => scores[a] < 20);
+      const raise = lead.find((a) => scores[a] < 20);
       if (!raise) break;
       const by = Math.min(points, 20 - scores[raise]);
       scores[raise] += by;
@@ -266,7 +278,7 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
   }
   // An Epic Boon at level 19: one that suits, and its one more point (which may pass 20).
   const boon = level >= 19 ? BOONS[pick(Object.keys(BOONS).filter((id) => !BOONS[id].casters || CASTING[classId]), BOON_LEAN, lean, seed)] : null;
-  if (boon) scores[order.find((a) => !boon.raise || boon.raise.includes(a)) ?? order[0]] += 1;
+  if (boon) scores[lead.find((a) => !boon.raise || boon.raise.includes(a)) ?? lead[0]] += 1;
   // And at 20, for those who have it, four more to two abilities.
   if (level >= 20) for (const a of CAPSTONE[classId] ?? []) scores[a] = Math.min(25, scores[a] + 4);
   const mods = Object.fromEntries(ABILITIES.map((a) => [a, modifier(scores[a])]));
@@ -452,7 +464,8 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
     /** The feat's list: its cantrips, and its spells of level 1. */
     const list = [listed(initiateOf, 0), listed(initiateOf, 1)];
     const fresh = (/** @type {number} */ l) => list[l].filter((id) => !known.has(id));
-    const got = featByHand.length ? [...featByHand].sort(byLevel) : [...pickSome(fresh(0), SPELL_LEAN, lean, seed, 2), ...pickSome(fresh(1), SPELL_LEAN, lean, seed, 1)];
+    // In the same order however they were come by: by level, then by name.
+    const got = (featByHand.length ? [...featByHand] : [...pickSome(fresh(0), SPELL_LEAN, lean, seed, 2), ...pickSome(fresh(1), SPELL_LEAN, lean, seed, 1)]).sort(byLevel);
     for (const id of got) known.add(id);
     initiate = got.join('.');
     extras.push({
@@ -471,8 +484,9 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
     ? `${/^[aeiou]/.test(kind) ? 'An' : 'A'} ${kind} of no particular reputation.`
     : `${/^[aeiou]/.test(word) ? 'An' : 'A'} ${word} ${kind} ${ENDINGS[two][Math.floor(chance(seed, 'ending') * 3)]}.`;
 
-  // The whole die at level 1; after that its average, rounded up, each level.
-  const hitPoints = cls.die + mods.con + (level - 1) * (cls.die / 2 + 1 + mods.con) + level * (species.hp ?? 0) + (scaled ? level : 0);
+  // The whole die at level 1; after that its average, rounded up, each level, and never less than
+  // 1 a level however poor the Constitution (SRD, "Gaining a Level": "minimum of 1").
+  const hitPoints = cls.die + mods.con + (level - 1) * Math.max(1, cls.die / 2 + 1 + mods.con) + level * (species.hp ?? 0) + (scaled ? level : 0);
   const traits = [...species.traits, ...(level >= 5 && species.at5 ? [species.at5] : [])];
   const featureNames = [...new Set([...gained, ...(subclass ? upTo(gains.subclass.features) : [])])];
   return {
@@ -499,8 +513,9 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
      */
     scoring: {
       base, byHand: scoresByHand, raiseByHand, raisable: background.abilities,
-      cost: costs.every((c) => c !== undefined) ? costs.reduce((sum, c) => sum + c, 0) : null,
-      array: ABILITIES.map((a) => base[a]).sort((a, b) => b - a).join() === ARRAY.join(),
+      // How they were come by: as said, or as they look (the array; else bought, if 27 points buy them; else rolled).
+      method: kept.method ?? (isArray ? 'array' : cost !== null && cost <= POINTS ? 'buy' : 'roll'),
+      cost, array: isArray,
     },
     /** The skills chosen besides the background's (`fixed`): how many there are places for, and any there is no place for. */
     skillChoice: { byHand: skillsByHand, fixed: background.skills, own: ownSkills, allowed: places.length, unplaced: unplaced(ownSkills, places) },

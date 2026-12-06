@@ -115,20 +115,99 @@
         </ul>
         <details class="change" id="change-scores">
           <summary>Change ability scores</summary>
-          <p class="small">Type the six scores as they are before the background raises any. Three ways to come by them: the standard array (15, 14, 13, 12, 10, 8) in any order; point buy (every score starts at 8, and 27 points buy more: a 9 costs 1, a 10 costs 2, 11 is 3, 12 is 4, 13 is 5, 14 is 7 and 15 is 9); or four six-sided dice rolled for each, the lowest die left out.</p>
+          <fieldset class="methods">
+            <legend>How to set them</legend>
+            <label class="check"><input type="radio" name="method" value="array"> Standard array</label>
+            <label class="check"><input type="radio" name="method" value="buy"> Point buy</label>
+            <label class="check"><input type="radio" name="method" value="roll"> Roll</label>
+          </fieldset>
+          <p class="small how how-array">The six scores 15, 14, 13, 12, 10 and 8, one to each ability. Choose a score for an ability and it changes places with the ability that had it.</p>
+          <p class="small how how-buy">Every score starts at 8, and 27 points buy more: a 9 costs 1 point, a 10 costs 2, 11 is 3, 12 is 4, 13 is 5, 14 is 7 and 15 is 9. Lower one score to raise another.</p>
+          <p class="small how how-roll">For each score, roll four six-sided dice and add up the highest three. Then give each ability one of the six: choose a score for an ability and it changes places with the ability that had it.</p>
+          <p class="how how-roll"><button type="button" id="roll">Roll all six</button></p>
+          <ol id="dice" class="how how-roll" aria-live="polite" aria-label="The dice rolled"></ol>
           <fieldset>
           <legend>The six scores</legend>
+          <p class="small" id="raise-help">The background raises three of them, shown in the Background column: one by 2 and another by 1, or all three by 1. Change one and the others follow.</p>
+          <details class="what" id="species-note">
+            <summary>Species does not change ability scores. Why?</summary>
+            <p class="small">These are the 2024 rules (SRD 5.2.1). In the 2014 rules a species raised scores: a dwarf had 2 more Constitution, a human 1 more of everything, and a variant human 1 more of any two. Now every species leaves the scores alone and the background raises them instead, so any species suits any class. What a human kept from the variant is one skill and one Origin feat of your choice.</p>
+          </details>
           <ul class="score-inputs">
-            <li><label for="s-str">Strength</label> <input type="number" id="s-str" min="3" max="18" inputmode="numeric" aria-describedby="sd-str"> <small id="sd-str">Lifting, pushing, and hitting hard.</small></li>
-            <li><label for="s-dex">Dexterity</label> <input type="number" id="s-dex" min="3" max="18" inputmode="numeric" aria-describedby="sd-dex"> <small id="sd-dex">Quickness, balance, and a steady hand.</small></li>
-            <li><label for="s-con">Constitution</label> <input type="number" id="s-con" min="3" max="18" inputmode="numeric" aria-describedby="sd-con"> <small id="sd-con">Health and staying power; it adds to Hit Points.</small></li>
-            <li><label for="s-int">Intelligence</label> <input type="number" id="s-int" min="3" max="18" inputmode="numeric" aria-describedby="sd-int"> <small id="sd-int">Reasoning and memory.</small></li>
-            <li><label for="s-wis">Wisdom</label> <input type="number" id="s-wis" min="3" max="18" inputmode="numeric" aria-describedby="sd-wis"> <small id="sd-wis">Noticing things, and good sense.</small></li>
-            <li><label for="s-cha">Charisma</label> <input type="number" id="s-cha" min="3" max="18" inputmode="numeric" aria-describedby="sd-cha"> <small id="sd-cha">Confidence, and sway over others.</small></li>
+            <li class="head" aria-hidden="true"><span>Ability</span><span>Score</span><span>Background</span><span>Final</span></li>
+            <li>
+              <label for="a-str" id="n-str">Strength</label>
+              <span class="set">
+                <select id="a-str" class="by-pool" data-ability="str" aria-describedby="sd-str"></select>
+                <span class="by-buy"><button type="button" data-ability="str" data-step="-1" aria-label="Lower Strength">−</button><output id="b-str" aria-labelledby="n-str"></output><button type="button" data-ability="str" data-step="1" aria-label="Raise Strength">+</button></span>
+              </span>
+              <span class="raise"><select id="r-str" data-ability="str" aria-label="What the background adds to Strength" aria-describedby="raise-help"><option value="0">+0</option><option value="1">+1</option><option value="2">+2</option></select><span class="none" id="r-none-str"><span aria-hidden="true">–</span><span class="unseen">The background does not raise Strength</span></span></span>
+              <output class="total" id="t-str" aria-label="Strength, after everything that raises it"></output>
+              <small id="sd-str">Lifting, pushing, and hitting hard.</small>
+            </li>
+            <li>
+              <label for="a-dex" id="n-dex">Dexterity</label>
+              <span class="set">
+                <select id="a-dex" class="by-pool" data-ability="dex" aria-describedby="sd-dex"></select>
+                <span class="by-buy"><button type="button" data-ability="dex" data-step="-1" aria-label="Lower Dexterity">−</button><output id="b-dex" aria-labelledby="n-dex"></output><button type="button" data-ability="dex" data-step="1" aria-label="Raise Dexterity">+</button></span>
+              </span>
+              <span class="raise"><select id="r-dex" data-ability="dex" aria-label="What the background adds to Dexterity" aria-describedby="raise-help"><option value="0">+0</option><option value="1">+1</option><option value="2">+2</option></select><span class="none" id="r-none-dex"><span aria-hidden="true">–</span><span class="unseen">The background does not raise Dexterity</span></span></span>
+              <output class="total" id="t-dex" aria-label="Dexterity, after everything that raises it"></output>
+              <small id="sd-dex">Quickness, balance, and a steady hand.</small>
+            </li>
+            <li>
+              <label for="a-con" id="n-con">Constitution</label>
+              <span class="set">
+                <select id="a-con" class="by-pool" data-ability="con" aria-describedby="sd-con"></select>
+                <span class="by-buy"><button type="button" data-ability="con" data-step="-1" aria-label="Lower Constitution">−</button><output id="b-con" aria-labelledby="n-con"></output><button type="button" data-ability="con" data-step="1" aria-label="Raise Constitution">+</button></span>
+              </span>
+              <span class="raise"><select id="r-con" data-ability="con" aria-label="What the background adds to Constitution" aria-describedby="raise-help"><option value="0">+0</option><option value="1">+1</option><option value="2">+2</option></select><span class="none" id="r-none-con"><span aria-hidden="true">–</span><span class="unseen">The background does not raise Constitution</span></span></span>
+              <output class="total" id="t-con" aria-label="Constitution, after everything that raises it"></output>
+              <small id="sd-con">Health and staying power; it adds to Hit Points.</small>
+            </li>
+            <li>
+              <label for="a-int" id="n-int">Intelligence</label>
+              <span class="set">
+                <select id="a-int" class="by-pool" data-ability="int" aria-describedby="sd-int"></select>
+                <span class="by-buy"><button type="button" data-ability="int" data-step="-1" aria-label="Lower Intelligence">−</button><output id="b-int" aria-labelledby="n-int"></output><button type="button" data-ability="int" data-step="1" aria-label="Raise Intelligence">+</button></span>
+              </span>
+              <span class="raise"><select id="r-int" data-ability="int" aria-label="What the background adds to Intelligence" aria-describedby="raise-help"><option value="0">+0</option><option value="1">+1</option><option value="2">+2</option></select><span class="none" id="r-none-int"><span aria-hidden="true">–</span><span class="unseen">The background does not raise Intelligence</span></span></span>
+              <output class="total" id="t-int" aria-label="Intelligence, after everything that raises it"></output>
+              <small id="sd-int">Reasoning and memory.</small>
+            </li>
+            <li>
+              <label for="a-wis" id="n-wis">Wisdom</label>
+              <span class="set">
+                <select id="a-wis" class="by-pool" data-ability="wis" aria-describedby="sd-wis"></select>
+                <span class="by-buy"><button type="button" data-ability="wis" data-step="-1" aria-label="Lower Wisdom">−</button><output id="b-wis" aria-labelledby="n-wis"></output><button type="button" data-ability="wis" data-step="1" aria-label="Raise Wisdom">+</button></span>
+              </span>
+              <span class="raise"><select id="r-wis" data-ability="wis" aria-label="What the background adds to Wisdom" aria-describedby="raise-help"><option value="0">+0</option><option value="1">+1</option><option value="2">+2</option></select><span class="none" id="r-none-wis"><span aria-hidden="true">–</span><span class="unseen">The background does not raise Wisdom</span></span></span>
+              <output class="total" id="t-wis" aria-label="Wisdom, after everything that raises it"></output>
+              <small id="sd-wis">Noticing things, and good sense.</small>
+            </li>
+            <li>
+              <label for="a-cha" id="n-cha">Charisma</label>
+              <span class="set">
+                <select id="a-cha" class="by-pool" data-ability="cha" aria-describedby="sd-cha"></select>
+                <span class="by-buy"><button type="button" data-ability="cha" data-step="-1" aria-label="Lower Charisma">−</button><output id="b-cha" aria-labelledby="n-cha"></output><button type="button" data-ability="cha" data-step="1" aria-label="Raise Charisma">+</button></span>
+              </span>
+              <span class="raise"><select id="r-cha" data-ability="cha" aria-label="What the background adds to Charisma" aria-describedby="raise-help"><option value="0">+0</option><option value="1">+1</option><option value="2">+2</option></select><span class="none" id="r-none-cha"><span aria-hidden="true">–</span><span class="unseen">The background does not raise Charisma</span></span></span>
+              <output class="total" id="t-cha" aria-label="Charisma, after everything that raises it"></output>
+              <small id="sd-cha">Confidence, and sway over others.</small>
+            </li>
           </ul>
           </fieldset>
-          <p><label for="k-raise">The background raises</label> <select id="k-raise" aria-describedby="raise-help"></select></p>
-          <p class="small" id="raise-help">A background raises three abilities it names: one by 2 and another by 1, or all three by 1.</p>
+          <details class="how how-roll" id="typed">
+            <summary>Rolled at the table? Type your six</summary>
+            <ul class="typed-scores">
+              <li><label for="s-str">Strength</label> <input type="number" id="s-str" min="3" max="18" inputmode="numeric"></li>
+              <li><label for="s-dex">Dexterity</label> <input type="number" id="s-dex" min="3" max="18" inputmode="numeric"></li>
+              <li><label for="s-con">Constitution</label> <input type="number" id="s-con" min="3" max="18" inputmode="numeric"></li>
+              <li><label for="s-int">Intelligence</label> <input type="number" id="s-int" min="3" max="18" inputmode="numeric"></li>
+              <li><label for="s-wis">Wisdom</label> <input type="number" id="s-wis" min="3" max="18" inputmode="numeric"></li>
+              <li><label for="s-cha">Charisma</label> <input type="number" id="s-cha" min="3" max="18" inputmode="numeric"></li>
+            </ul>
+          </details>
           <p id="score-count"></p>
           <p class="warn" id="score-warning" role="status"></p>
           <p><label class="check"><input type="checkbox" id="keep-scores"> Keep these scores</label></p>

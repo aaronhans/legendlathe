@@ -39,12 +39,15 @@
 
   /* The six scores to type, and the eighteen skills to tick: each with what it is beside it. */
   & .score-inputs, & #skill-pick { display: grid; gap: 0.35rem; margin: 0.6rem 0; padding: 0; list-style: none; }
-  & .score-inputs li { display: grid; grid-template-columns: 7.5rem 4.5rem 1fr; align-items: center; gap: 0.2rem 0.8rem; }
+  & .score-inputs li { display: grid; grid-template-columns: 7.5rem 8.5rem 6rem 5.5rem 1fr; align-items: center; gap: 0.2rem 0.8rem; }
   & .score-inputs input { inline-size: 100%; padding-inline: 0.5rem; }
   & #skill-pick li { display: grid; grid-template-columns: 11rem 1fr; align-items: baseline; gap: 0.1rem 0.8rem; }
   & #skill-pick .check { color: var(--ash); }
   @container (max-inline-size: 30rem) {
-    & .score-inputs li { grid-template-columns: 1fr 4.5rem; }
+    & .score-inputs li { grid-template-columns: minmax(0, 1fr) 4.6rem 4.6rem 6.2rem; gap: 0.2rem 0.5rem; }
+    & .score-inputs li > label { grid-column: 1 / -1; margin-block-start: 0.4rem; }
+    & .score-inputs li.head > span:first-child { display: none; }
+    & .score-inputs li > .set { grid-column: 1 / 3; }
     & .score-inputs small, & #skill-pick small { grid-column: 1 / -1; }
     & #skill-pick li { grid-template-columns: 1fr; }
   }
@@ -176,3 +179,34 @@ body.done .sheet select:disabled {
 }
 body.done .sheet .name input:read-only { padding-inline: 0; border-color: transparent; background: none; box-shadow: none; }
 body.done #mode { display: none; }
+
+/*
+ * Ability scores, three ways: the standard array or dice given out among the abilities
+ * (a score to choose for each), or points spent (a step down and a step up).
+ */
+#change-scores .how, #change-scores .by-buy { display: none; }
+#change-scores[data-method="array"] .how-array,
+#change-scores[data-method="buy"] .how-buy,
+#change-scores[data-method="roll"] .how-roll { display: revert; }
+#change-scores[data-method="buy"] .by-pool { display: none; }
+#change-scores[data-method="buy"] .by-buy { display: inline-flex; align-items: center; gap: 0.5rem; }
+#change-scores .methods { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; }
+#change-scores .methods .check { color: var(--ash); }
+#change-scores .by-buy button { inline-size: 2.5rem; block-size: 2.5rem; padding: 0; font-size: 1.2rem; }
+#change-scores .by-buy button:disabled { opacity: 0.35; cursor: default; }
+#change-scores .by-buy output { min-inline-size: 1.6rem; text-align: center; font-size: 1.1rem; }
+#change-scores .by-pool { min-inline-size: 4.5rem; }
+#change-scores .total { color: var(--brass); font-family: var(--carved); letter-spacing: 0.04em; }
+#change-scores .total::before { content: '→ '; color: var(--ash-quiet); }
+#change-scores #dice { margin: 0.4rem 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.2rem 1rem; color: var(--ash-quiet); }
+#change-scores #dice strong { color: var(--ash); }
+#change-scores .typed-scores { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.4rem 1rem; margin: 0.6rem 0; padding: 0; list-style: none; }
+#change-scores .typed-scores li { display: grid; grid-template-columns: 1fr 4.5rem; align-items: center; gap: 0.6rem; }
+#change-scores .typed-scores input { inline-size: 100%; padding-inline: 0.5rem; }
+#change-scores #typed > summary { inline-size: fit-content; font-size: 0.9rem; }
+
+/* What the background adds, in a column of its own beside the scores; and the names of the columns. */
+#change-scores .score-inputs .head { font-family: var(--carved); letter-spacing: 0.04em; color: var(--brass); font-size: 0.9rem; }
+#change-scores .raise select { min-inline-size: 4.2rem; }
+#change-scores .raise .none { color: var(--ash-quiet); padding-inline-start: 0.9rem; }
+#change-scores .total { white-space: nowrap; }

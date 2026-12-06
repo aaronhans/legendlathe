@@ -1,0 +1,163 @@
+/**
+ * Fuzzing: many made-up inputs, and things that must hold for every one of them.
+ * Every run is from a seed, so a failure can be had again: it says which.
+ *
+ *   npm test                 a few hundred of each, in a second or two
+ *   FUZZ=20000 npm test      many more
+ *   FUZZ_SEED=123 npm test   begin somewhere else
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { ABILITIES, SPECIES, CLASSES, BACKGROUNDS, ALIGNMENTS, WEAPONS, LINEAGES, SKILLS } from '../src/srd.js';
+import { SPELLS } from '../src/spells.js';
+import { LEANINGS } from '../src/flavor.js';
+import { generate, keepable, rng, skillId, FEAT_CHOICES } from '../src/make.js';
+import { toCharacter } from '../src/format.js';
+import { wrong } from './schema.js';
+
+const RUNS = Number(process.env.FUZZ) || 400;
+const FIRST = Number(process.env.FUZZ_SEED) || 1;
+const schema = JSON.parse(readFileSync(new URL('../docs/character.schema.json', import.meta.url), 'utf8'));
+
+/** Run a check many times, each with its own stream of numbers; a failure names its seed. */
+function many(check) {
+  for (let seed = FIRST; seed < FIRST + RUNS; seed++) {
+    try {
+      check(rng(seed), seed);
+    } catch (error) {
+      error.message = `FUZZ_SEED=${seed} FUZZ=1: ${error.message}`;
+      throw error;
+    }
+  }
+}
+
+const whole = (rand, below) => Math.floor(rand() * below);
+const one = (rand, list) => list[whole(rand, list.length)];
+const some = (rand, list, most) => [...list].sort(() => rand() - 0.5).slice(0, whole(rand, most + 1));
+const SPELL_IDS = Object.keys(SPELLS);
+const LINEAGE_IDS = Object.values(LINEAGES).flatMap((l) => Object.keys(l.choices));
+
+/** A leaning as the ring might give, or stranger: a few of the ten, of any strength, sometimes none at all. */
+const leaning = (rand) => Object.fromEntries(some(rand, LEANINGS, 5).map((l) => [l, rand() * 2]));
+
+/** Choices as a link might hold them: each there or not, and each sensible or not for the others. */
+function choices(rand) {
+  const maybe = (value) => (rand() < 0.4 ? value() : undefined);
+  const given = {
+    name: maybe(() => one(rand, ['Pip', 'Ålva the Bold', ' x ', 'Zed'])),
+    species: maybe(() => one(rand, Object.keys(SPECIES))),
+    class: maybe(() => one(rand, Object.keys(CLASSES))),
+    background: maybe(() => one(rand, Object.keys(BACKGROUNDS))),
+    alignment: maybe(() => one(rand, Object.keys(ALIGNMENTS))),
+    weapon: maybe(() => one(rand, Object.keys(WEAPONS))),
+    lineage: maybe(() => one(rand, LINEAGE_IDS)),
+    feat: maybe(() => one(rand, Object.keys(FEAT_CHOICES))),
+    method: maybe(() => one(rand, ['array', 'buy', 'roll'])),
+    scores: maybe(() => ABILITIES.map(() => 3 + whole(rand, 16)).join('.')),
+    raise: maybe(() => some(rand, ABILITIES, 3).join('.')),
+    skills: maybe(() => some(rand, SKILLS, 8).map(skillId).join('.')),
+    spells: maybe(() => some(rand, SPELL_IDS, 12).join('.')),
+    initiate: maybe(() => some(rand, SPELL_IDS.filter((id) => SPELLS[id].level <= 1), 4).join('.')),
+  };
+  return keepable(given);
+}
+
+/** Every value in a thing, however deep, with where it is. */
+function* values(thing, at = '') {
+  if (thing && typeof thing === 'object') for (const [key, value] of Object.entries(thing)) yield* values(value, `${at}.${key}`);
+  else yield [at, thing];
+}
+
+/** What must be so of any character at all. */
+function sound(c, said) {
+  for (const [at, value] of values(c)) {
+    // A name is whatever was typed, and may read as anything.
+    if (/(^|\.)(name|label)$/.test(at) && typeof value === 'string') continue;
+    assert.notEqual(value, undefined, `${at} is undefined: ${said}`);
+    assert.ok(!(typeof value === 'number' && Number.isNaN(value)), `${at} is NaN: ${said}`);
+    assert.ok(!(typeof value === 'string' && /undefined|NaN|\[object/.test(value)), `${at} reads "${value}": ${said}`);
+  }
+  const { raw } = c;
+  for (const a of ABILITIES) assert.ok(Number.isInteger(raw.scores[a]) && raw.scores[a] >= 1 && raw.scores[a] <= 30, `${a} is ${raw.scores[a]}: ${said}`);
+  assert.ok(Number.isInteger(raw.hitPoints) && raw.hitPoints >= c.level, `hit points ${raw.hitPoints} at level ${c.level}: ${said}`);
+  assert.ok(Number.isInteger(raw.armorClass), `armor class: ${said}`);
+  assert.equal(new Set(raw.skills).size, raw.skills.length, `a skill twice: ${said}`);
+  const spells = [...(c.spells ? [...c.spells.cantrips, ...c.spells.prepared, ...c.spells.book] : []), ...c.extras.flatMap((e) => e.spells)];
+  for (const id of spells) assert.ok(SPELLS[id], `no such spell as ${id}: ${said}`);
+  if (c.spells && !c.spells.byHand) {
+    // Twice only where the feat's spells were chosen by hand and are had anyway: that is said, not taken away.
+    const said2 = c.extras.flatMap((e) => e.twice ?? []);
+    const twice = spells.filter((id, i) => spells.indexOf(id) !== i);
+    assert.deepEqual(twice.filter((id) => !said2.includes(id)), [], `a spell twice and not said to be: ${said}`);
+    assert.equal(c.spells.cantrips.length, c.spells.allowed.cantrips, `cantrips: ${said}`);
+    assert.equal(c.spells.prepared.length, c.spells.allowed.prepared, `prepared spells: ${said}`);
+  }
+  assert.deepEqual(wrong(toCharacter(c), schema, schema), [], `not a character by the schema: ${said}`);
+}
+
+test('fuzz: any leaning, seed, level and choices make a sound character, the same every time', () => {
+  many((rand) => {
+    const lean = leaning(rand), strength = rand(), seed = whole(rand, 2 ** 32), level = 1 + whole(rand, 20), kept = choices(rand);
+    const said = JSON.stringify({ lean, strength, seed, level, kept });
+    const c = generate(lean, strength, seed, kept, level);
+    sound(c, said);
+    assert.deepEqual(generate(lean, strength, seed, kept, level), c, `not the same twice: ${said}`);
+  });
+});
+
+/** A character with all that only says whether a thing was chosen by hand taken off. */
+const plain = (c) => JSON.parse(JSON.stringify(c, (key, value) => (['byHand', 'raiseByHand', 'method'].includes(key) ? undefined : value)));
+
+test('fuzz: keeping every choice just as it is on show changes nothing', () => {
+  many((rand) => {
+    const lean = leaning(rand), strength = rand(), seed = whole(rand, 2 ** 32), level = 1 + whole(rand, 20), kept = choices(rand);
+    const said = JSON.stringify({ lean, strength, seed, level, kept });
+    const first = generate(lean, strength, seed, kept, level);
+    const again = generate(lean, strength, seed, keepable({ ...kept, ...first.chosen }), level);
+    assert.deepEqual(plain(again), plain(first), said);
+  });
+});
+
+test('fuzz: a level more never takes away hit points, proficiency or spell slots', () => {
+  many((rand) => {
+    const lean = leaning(rand), seed = whole(rand, 2 ** 32), level = 1 + whole(rand, 19);
+    const kept = keepable(generate(lean, 1, seed, choices(rand), level).chosen);
+    const said = JSON.stringify({ lean, seed, level, kept });
+    const now = generate(lean, 1, seed, kept, level).raw, next = generate(lean, 1, seed, kept, level + 1).raw;
+    assert.ok(next.hitPoints > now.hitPoints, `hit points ${now.hitPoints} then ${next.hitPoints}: ${said}`);
+    assert.ok(next.proficiency >= now.proficiency, said);
+    // A warlock's few slots are all of one level, which rises: count what they come to instead.
+    const worth = (slots) => (slots ?? []).reduce((sum, n, i) => sum + n * (i + 1), 0);
+    assert.ok(worth(next.slots) >= worth(now.slots), `slots ${now.slots} then ${next.slots}: ${said}`);
+  });
+});
+
+/** Anything at all that might be found in a link, or sent to a server: the right keys and the wrong, of any kind. */
+function junk(rand) {
+  const keys = ['name', 'species', 'class', 'background', 'alignment', 'weapon', 'spells', 'lineage', 'initiate', 'scores', 'raise', 'skills', 'feat', 'method', 'constructor', '__proto__', 'toString', 'x'];
+  const value = () => one(rand, [
+    () => undefined, () => null, () => whole(rand, 100) - 50, () => rand() < 0.5, () => [], () => ({}), () => [1, 'a'], () => '',
+    () => one(rand, ['wizard', 'elf', 'sage', 'lg', 'dagger', 'drow', 'skilled', 'buy', 'fire-bolt', 'stealth']),
+    () => Array.from({ length: whole(rand, 9) }, () => one(rand, ['15', '8', '-1', '3.5', 'str', 'dex', 'fire-bolt', 'light', 'stealth', '', '99', 'NaN', '__proto__'])).join('.'),
+    () => String.fromCharCode(...Array.from({ length: whole(rand, 60) }, () => whole(rand, 0x3000))),
+    () => '<script>alert(1)</script>'.repeat(whole(rand, 4)),
+  ])();
+  return Object.fromEntries(some(rand, keys, keys.length).map((key) => [key, value()]));
+}
+
+test('fuzz: whatever a link holds is cleaned to choices that make sense, and the same if cleaned again', () => {
+  const KNOWN = ['name', 'species', 'class', 'background', 'alignment', 'weapon', 'spells', 'lineage', 'initiate', 'scores', 'raise', 'skills', 'feat', 'method'];
+  many((rand) => {
+    const given = junk(rand), said = JSON.stringify(given);
+    const kept = keepable(given);
+    for (const [key, value] of Object.entries(kept)) {
+      assert.ok(KNOWN.includes(key), `kept ${key}: ${said}`);
+      assert.equal(typeof value, 'string', `${key} is not text: ${said}`);
+      assert.ok(value.length > 0 && value.length <= 700, `${key} is ${value.length} long: ${said}`);
+    }
+    assert.ok((kept.name ?? '').length <= 40, said);
+    assert.deepEqual(keepable(kept), kept, `not the same cleaned twice: ${said}`);
+    sound(generate(leaning(rand), rand(), whole(rand, 2 ** 32), kept, 1 + whole(rand, 20)), said);
+  });
+});

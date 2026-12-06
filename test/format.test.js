@@ -4,23 +4,10 @@ import { readFileSync } from 'node:fs';
 import { CLASSES, SPECIES } from '../src/srd.js';
 import { generate } from '../src/make.js';
 import { toCharacter, fileName, FORMAT, VERSION } from '../src/format.js';
+import { wrong as wrongBy } from './schema.js';
 
 const schema = JSON.parse(readFileSync(new URL('../docs/character.schema.json', import.meta.url), 'utf8'));
-
-/** What is wrong with a value by a schema: only the few keywords the schema uses. Unknown keys pass. */
-function wrong(value, rule, at = '$') {
-  if (rule.$ref) return wrong(value, schema.$defs[rule.$ref.split('/').pop()], at);
-  if ('const' in rule) return value === rule.const ? [] : [`${at} is not ${rule.const}`];
-  if (rule.enum) return rule.enum.includes(value) ? [] : [`${at}: ${value} is not one of ${rule.enum}`];
-  const type = Array.isArray(value) ? 'array' : Number.isInteger(value) ? 'integer' : typeof value;
-  if (rule.type && rule.type !== type) return [`${at} is ${type}, not ${rule.type}`];
-  if (type === 'array') return value.flatMap((item, i) => wrong(item, rule.items ?? {}, `${at}[${i}]`));
-  if (type !== 'object') return [];
-  return [
-    ...(rule.required ?? []).filter((key) => !(key in value)).map((key) => `${at}.${key} is missing`),
-    ...Object.entries(rule.properties ?? {}).flatMap(([key, sub]) => (key in value ? wrong(value[key], sub, `${at}.${key}`) : [])),
-  ];
-}
+const wrong = (value, rule) => wrongBy(value, rule, schema);
 
 test('every class and species, at levels 1, 5 and 20, is a character by the schema', () => {
   for (const cls of Object.keys(CLASSES)) for (const species of Object.keys(SPECIES)) for (const level of [1, 5, 20]) {
@@ -89,7 +76,7 @@ test('a character is written fresh from a Long Rest, with a place for all that c
 test('the example in format.html is what the code writes for its own recipe, and every key is described', async () => {
   const { blend, pulls, keepable, LIMIT } = await import('../src/make.js');
   const page = readFileSync(new URL('../format.html', import.meta.url), 'utf8');
-  const text = page.split('<pre id="example"><code>')[1].split('</code></pre>')[0].replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+  const text = page.split('<pre id="example-file"><code>')[1].split('</code></pre>')[0].replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
   const example = JSON.parse(text);
   assert.deepEqual(wrong(example, schema), []);
   const { ring, at, seed, level, ...kept } = example.madeWith.recipe;
@@ -97,7 +84,7 @@ test('the example in format.html is what the code writes for its own recipe, and
   const made = generate(blend(ring.split('.'), pulls(x, y)), Math.hypot(x, y) / LIMIT, parseInt(seed, 16), keepable(kept), Number(level));
   assert.deepEqual(toCharacter(made, example.madeWith.recipe), example);
   // Every key of the schema, at the top and one step down, is named somewhere on the page.
-  const words = page.split('<pre id="example">')[0];
+  const words = page.split('<pre id="example-file">')[0];
   for (const [key, rule] of Object.entries(schema.properties)) {
     assert.ok(words.includes(`<code>${key}</code>`), key);
     for (const sub of Object.keys(rule.properties ?? rule.items?.properties ?? {})) assert.ok(words.includes(sub), `${key}.${sub}`);

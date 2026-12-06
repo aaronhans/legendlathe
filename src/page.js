@@ -9,10 +9,11 @@
 
 import { BAG } from './flavor.js';
 import { pictureOf } from './pictures.js';
-import { ABILITIES, ABILITY_NAMES, POINTS, SPECIES, CLASSES, BACKGROUNDS, ALIGNMENTS, WEAPONS, TOP_LEVEL } from './srd.js';
+import { ABILITIES, ABILITY_NAMES, POINT_COST, POINTS, SPECIES, CLASSES, BACKGROUNDS, ALIGNMENTS, WEAPONS, TOP_LEVEL } from './srd.js';
 import { SPELLS } from './spells.js';
 import { toCharacter, fileName } from './format.js';
-import { SLOTS, LIMIT, slotAngle, pulls, blend, deal, generate, keepable, FEAT_CHOICES, skillId } from './make.js';
+import { parse, serialize, recipe, make, step, added } from './state.js';
+import { LIMIT, slotAngle, pulls, generate, FEAT_CHOICES, skillId } from './make.js';
 
 /** The ring's radius, as a share of the pad's width. Matches the viewBox of the drawing in the page. */
 const RING = 0.41;
@@ -37,42 +38,8 @@ const keeper = (/** @type {string} */ part) => /** @type {HTMLInputElement} */ (
 const levelChoice = /** @type {HTMLSelectElement} */ ($('level'));
 const newSeed = () => Math.floor(Math.random() * 2 ** 32);
 
-/** @param {number} x @param {number} y @returns {[number, number]} */
-function within(x, y) {
-  const r = Math.hypot(x, y);
-  return r > LIMIT ? [(x / r) * LIMIT, (y / r) * LIMIT] : [x, y];
-}
-
-/** What the link says, where it makes sense; otherwise a ring to start on. @returns {State} */
-function fromLink() {
-  const given = new URLSearchParams(location.hash.slice(1));
-  const ids = (/** @type {string} */ name) => [...new Set((given.get(name) ?? '').split('.').filter((id) => Object.hasOwn(BAG, id)))];
-  const ring = ids('ring');
-  const at = (given.get('at') ?? '').split(',').map(Number);
-  const seed = parseInt(given.get('seed') ?? '', 16);
-  const kept = keepable(Object.fromEntries([...PARTS, 'spells', 'lineage', 'initiate', 'scores', 'raise', 'skills', 'feat'].map((part) => [part, given.get(part)])));
-  const level = Math.min(TOP_LEVEL, Math.max(1, parseInt(given.get('level') ?? '', 10) || 1));
-  const plain = given.get('mode') === 'plain';
-  const pass = Number({ 2: 2, 3: 3 }[given.get('pass') ?? ''] ?? 1);
-  if (ring.length !== SLOTS) {
-    // A fresh page: the marker starts somewhere new each time, anywhere it can go, so somebody new turns up.
-    const angle = Math.random() * 2 * Math.PI, far = Math.sqrt(Math.random()) * LIMIT;
-    return { ring: ['mirror', 'wraps', 'bow', 'spellbook', 'beads', 'pelt', 'key', 'hammer'], held: [], at: [far * Math.cos(angle), far * Math.sin(angle)], seed: 7, kept, level, plain, pass };
-  }
-  return {
-    ring,
-    held: ids('held').filter((id) => ring.includes(id)),
-    at: at.length === 2 && at.every(Number.isFinite) ? within(at[0], at[1]) : [0, 0],
-    seed: Number.isFinite(seed) ? seed >>> 0 : 7,
-    kept,
-    level,
-    plain,
-    pass,
-  };
-}
-
-/** @type {State} */
-let state = fromLink();
+/** All that decides the character. What changes it is in `state.js`; this file reads what was done and draws what follows. @type {import('./state.js').State} */
+let state = parse(location.hash.slice(1));
 /** @type {{ state: State, label: string }[]} */
 let before = [];
 /** @type {Record<string, string>} */
@@ -81,27 +48,15 @@ let shown = {};
 let chosen = {};
 let label = '';
 
-/** What makes the character on show: the parts of the link that the generator reads. @returns {Record<string, string>} */
-const recipe = () => ({
-  ring: state.ring.join('.'),
-  at: state.at.map((n) => n.toFixed(2)).join(','),
-  seed: state.seed.toString(16),
-  level: String(state.level),
-  ...state.kept,
-});
-
 function toLink() {
-  const link = new URLSearchParams({
-    ring: state.ring.join('.'),
-    held: state.held.join('.'),
-    at: state.at.map((n) => n.toFixed(2)).join(','),
-    seed: state.seed.toString(16),
-    level: String(state.level),
-    ...(state.plain ? { mode: 'plain' } : {}),
-    ...(state.pass > 1 ? { pass: String(state.pass) } : {}),
-    ...state.kept,
-  });
-  history.replaceState(null, '', `#${link}`);
+  history.replaceState(null, '', `#${serialize(state)}`);
+}
+
+/** Do something: go to the state that follows, show it, and put it in the link. @param {import('./state.js').Action} action */
+function act(action) {
+  state = step(state, action);
+  show();
+  toLink();
 }
 
 /** Light a place for a moment: it has changed. */
@@ -153,33 +108,45 @@ function drawRing() {
 /** What a choice is, in the words written for it in the page. @param {string} part @param {string} id */
 const about = (part, id) => document.querySelector(`#about-${part} [data-id="${id}"]`)?.nextElementSibling?.textContent ?? '';
 
-/** The ways a background may raise its three abilities, to choose from. @param {string[]} raisable */
-function raises(raisable) {
-  const name = (/** @type {string} */ a) => ABILITY_NAMES[/** @type {keyof typeof ABILITY_NAMES} */ (a)];
-  return [
-    ...raisable.flatMap((a) => raisable.filter((b) => b !== a).map((b) => new Option(`${name(a)} by 2, ${name(b)} by 1`, `${a}.${b}`))),
-    new Option(`${raisable.map(name).join(', ')} by 1 each`, raisable.join('.')),
-  ];
-}
-
 /** The scores, the skills and the origin feat of the character on show, and what there is to say of each. */
 function showByHand(/** @type {ReturnType<typeof generate>} */ made) {
   const { scoring, skillChoice, feat } = made;
   for (const ability of ABILITIES) say(`s-${ability}`, String(scoring.base[ability]));
-  const key = scoring.raisable.join('.');
-  if (shown.raises !== key) {
-    shown.raises = key;
-    control('raise').replaceChildren(...raises(scoring.raisable));
-    delete shown['k-raise'];
+  // What the background adds, beside each of the three abilities it may raise.
+  const adds = added(made.chosen.raise);
+  for (const ability of ABILITIES) {
+    const choice = /** @type {HTMLSelectElement} */ ($(`r-${ability}`)), may = scoring.raisable.includes(ability);
+    choice.hidden = !may;
+    $(`r-none-${ability}`).hidden = may;
+    choice.value = String(adds[ability] ?? 0);
   }
-  say('k-raise', made.chosen.raise);
   keeper('scores').checked = scoring.byHand || scoring.raiseByHand;
-  $('score-count').textContent = scoring.array ? 'These are the standard array.'
-    : scoring.cost === null ? 'Not the standard array, and not scores that points can buy.'
-      : `Not the standard array. In point buy they cost ${scoring.cost} of ${POINTS} points.`;
-  $('score-warning').textContent = scoring.array || scoring.cost === POINTS ? ''
-    : scoring.cost === null ? 'A score below 8 or above 15 cannot be bought with points. That is as it should be only if these were rolled.'
-      : `Point buy spends ${POINTS} points, not ${scoring.cost}. That is as it should be only if these were rolled.`;
+  // The six scores, set in the way chosen: the array or the dice given out among the abilities; or points spent.
+  const { method, base, cost } = scoring;
+  $('change-scores').dataset.method = method;
+  for (const radio of /** @type {NodeListOf<HTMLInputElement>} */ (document.querySelectorAll('input[name="method"]'))) radio.checked = radio.value === method;
+  const pool = ABILITIES.map((a) => base[a]).sort((a, b) => b - a);
+  const left = cost === null ? null : POINTS - cost;
+  for (const ability of ABILITIES) {
+    const choice = /** @type {HTMLSelectElement} */ ($(`a-${ability}`));
+    if (choice.dataset.pool !== pool.join()) {
+      choice.dataset.pool = pool.join();
+      choice.replaceChildren(...pool.map((score) => new Option(String(score), String(score))));
+    }
+    choice.value = String(base[ability]);
+    $(`b-${ability}`).textContent = String(base[ability]);
+    const [lower, raise] = /** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll(`.by-buy button[data-ability="${ability}"]`));
+    const next = POINT_COST[/** @type {keyof typeof POINT_COST} */ (base[ability] + 1)] - POINT_COST[/** @type {keyof typeof POINT_COST} */ (base[ability])];
+    lower.disabled = base[ability] <= 8;
+    raise.disabled = base[ability] >= 15 || left === null || next > left;
+    raise.title = raise.disabled ? '' : `Costs ${next} ${next === 1 ? 'point' : 'points'}`;
+    say(`t-${ability}`, made.abilities[ability]);
+  }
+  $('score-count').textContent = method === 'buy' ? (left === null ? '' : `Points left: ${left} of ${POINTS}.`)
+    : method === 'array' ? '' : `Rolled or typed: ${pool.join(', ')}.`;
+  $('score-warning').textContent = method === 'array' && !scoring.array ? 'These are not the standard array: 15, 14, 13, 12, 10 and 8, each once.'
+    : method === 'buy' && cost === null ? 'A score below 8 or above 15 cannot be bought with points.'
+      : method === 'buy' && /** @type {number} */ (left) < 0 ? `Point buy spends ${POINTS} points, and these cost ${cost}.` : '';
 
   for (const input of $('skill-pick').querySelectorAll('input')) {
     const fixed = skillChoice.fixed.some((skill) => skillId(skill) === input.value);
@@ -233,7 +200,7 @@ function show() {
     .slice(0, 3);
   $('leaning').textContent = `Leaning: ${strongest.map((p) => `${p.name} ${Math.round(p.w * 100)}%`).join(', ')}`;
 
-  const made = generate(blend(state.ring, weights), Math.hypot(x, y) / LIMIT, state.seed, state.kept, state.level);
+  const made = make(state);
   levelChoice.value = String(state.level);
   chosen = made.chosen;
   label = `${made.name}, ${made.kind}`;
@@ -459,17 +426,12 @@ function showSpells(/** @type {ReturnType<typeof generate>} */ made) {
 
 /** @param {number} x @param {number} y */
 function moveTo(x, y) {
-  state.at = within(x, y);
+  state = step(state, { type: 'move', at: [x, y] });
   show();
 }
 
 /** Keep a part as given, or with nothing given let the ring choose it again. */
-function keep(/** @type {string} */ part, /** @type {string | undefined} */ value) {
-  const { [part]: _, ...rest } = /** @type {Record<string, string>} */ (state.kept);
-  state.kept = keepable(value === undefined ? rest : { ...rest, [part]: value });
-  show();
-  toLink();
-}
+const keep = (/** @type {string} */ part, /** @type {string | undefined} */ value) => act({ type: 'keep', part, value });
 
 // The marker follows the pointer anywhere on the pad, except on a thing: that is a tap to hold it.
 pad.addEventListener('pointerdown', (e) => {
@@ -505,7 +467,7 @@ pad.addEventListener('click', (e) => {
   const thing = /** @type {HTMLElement | null} */ (/** @type {Element} */ (e.target).closest('.thing'));
   if (!thing) return;
   const id = /** @type {string} */ (thing.dataset.id);
-  state.held = state.held.includes(id) ? state.held.filter((h) => h !== id) : [...state.held, id];
+  state = step(state, { type: 'hold', id });
   thing.setAttribute('aria-pressed', String(state.held.includes(id)));
   toLink();
 });
@@ -577,32 +539,23 @@ $('refine').addEventListener('click', () => {
   if (turning) return;
   rough = structuredClone(state);
   // Nothing is held over into the second pass: every thing sinks.
-  state.held = [];
+  state = { ...state, held: [] };
   // The press is at the foot of the sheet; the ring it changes is at the head of the page.
   $('ring-name').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
-  turn((now) => ({
-    ...now, pass: 2, at: [0, 0], ring: deal(newSeed(), [], now.ring),
-    // The scores are part of who they are, so they are kept too, and the second pass leaves them be.
-    kept: keepable({ ...now.kept, class: chosen.class, species: chosen.species, background: chosen.background, scores: chosen.scores, raise: chosen.raise }),
-  }), { ring: true, sheet: 1 });
+  turn((now) => step(now, { type: 'refine', seed: newSeed() }), { ring: true, sheet: 1 });
 });
 // Done: the whole sheet as it stands, to read. Back from it to refining; or on from it to the form.
 const toTop = () => document.querySelector('.top')?.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
-$('done').addEventListener('click', () => { toTop(); turn((now) => ({ ...now, pass: 3 }), { sheet: 1 }); });
-$('undone').addEventListener('click', () => { toTop(); turn((now) => ({ ...now, pass: 2 }), { sheet: -1 }); });
+$('done').addEventListener('click', () => { toTop(); turn((now) => step(now, { type: 'done' }), { sheet: 1 }); });
+$('undone').addEventListener('click', () => { toTop(); turn((now) => step(now, { type: 'undone' }), { sheet: -1 }); });
 $('tweak').addEventListener('click', () => {
-  state.pass = 2;
-  state.plain = true;
-  show();
-  toLink();
+  act({ type: 'tweak' });
   toTop();
 });
 // The sheet on paper, by the print stylesheet (`print.css`); and the character as a file in our format.
 $('print').addEventListener('click', () => window.print());
 $('save').addEventListener('click', () => {
-  const [x, y] = state.at;
-  const made = generate(blend(state.ring, pulls(x, y)), Math.hypot(x, y) / LIMIT, state.seed, state.kept, state.level);
-  const character = toCharacter(made, recipe());
+  const character = toCharacter(make(state), recipe(state));
   const link = Object.assign(document.createElement('a'), {
     href: URL.createObjectURL(new Blob([`${JSON.stringify(character, null, 2)}\n`], { type: 'application/json' })),
     download: fileName(character),
@@ -622,13 +575,9 @@ $('copy').addEventListener('click', async () => {
 });
 
 // Back: as it was before, where that is still known; otherwise the three let go again.
-$('unrefine').addEventListener('click', () => turn((now) => {
-  if (rough) return { ...rough, plain: now.plain };
-  const { class: _c, species: _s, background: _b, scores: _n, raise: _r, ...kept } = now.kept;
-  return { ...now, pass: 1, kept };
-}, { ring: !!rough, sheet: -1 }));
+$('unrefine').addEventListener('click', () => turn((now) => step(now, { type: 'rough', was: rough }), { ring: !!rough, sheet: -1 }));
 
-$('shuffle').addEventListener('click', () => turn((now) => ({ ...now, ring: deal(newSeed(), now.held, now.ring) }), { ring: true }));
+$('shuffle').addEventListener('click', () => turn((now) => step(now, { type: 'shuffle', seed: newSeed() }), { ring: true }));
 
 // Choosing a part by hand keeps it; so does ticking Keep, which keeps whatever is on show.
 for (const [part, list] of Object.entries(LISTS)) {
@@ -658,9 +607,7 @@ aboutSpell.addEventListener('click', (e) => { if (e.target === aboutSpell) about
 // The level: any from 1 to the top. The character is worked out again at it; nothing is rolled anew.
 levelChoice.append(...Array.from({ length: TOP_LEVEL }, (_, i) => new Option(String(i + 1), String(i + 1))));
 levelChoice.addEventListener('change', () => {
-  state.level = Number(levelChoice.value);
-  show();
-  toLink();
+  act({ type: 'level', level: Number(levelChoice.value) });
 });
 
 // Spells: ticking Keep keeps those on show; ticking a spell in the list keeps exactly what is ticked.
@@ -681,24 +628,56 @@ $('change-feat').addEventListener('change', (e) => {
   keep('initiate', ticked.join('.') || undefined);
 });
 
-// Ability scores: six typed that make sense are kept as they are typed; the background's raises, as chosen.
+// Ability scores, three ways (what each does to the scores is in `state.js`).
+for (const radio of /** @type {NodeListOf<HTMLInputElement>} */ (document.querySelectorAll('input[name="method"]'))) {
+  radio.addEventListener('change', () => {
+    $('dice').replaceChildren();
+    act({ type: 'method', method: radio.value });
+  });
+}
+// A score chosen for an ability changes places with the ability that had it.
+$('change-scores').addEventListener('change', (e) => {
+  const choice = e.target;
+  if (choice instanceof HTMLSelectElement && choice.classList.contains('by-pool')) act({ type: 'score', ability: /** @type {string} */ (choice.dataset.ability), value: Number(choice.value) });
+});
+// Point buy: a step down or up.
+$('change-scores').addEventListener('click', (e) => {
+  const button = /** @type {HTMLElement | null} */ (/** @type {Element} */ (e.target).closest('.by-buy button'));
+  if (button) act({ type: 'buy', ability: /** @type {string} */ (button.dataset.ability), by: Number(button.dataset.step) });
+});
+// Rolling: four dice for each score, the lowest left out. The dice are shown and not kept; only the six scores are.
+$('roll').addEventListener('click', () => {
+  const rolls = Array.from({ length: 6 }, () => Array.from({ length: 4 }, () => 1 + Math.floor(Math.random() * 6)).sort((a, b) => b - a));
+  $('dice').replaceChildren(...rolls.map((dice) => {
+    const li = document.createElement('li');
+    const out = Object.assign(document.createElement('s'), { textContent: String(dice[3]) });
+    li.append(`${dice.slice(0, 3).join(', ')}, `, out, Object.assign(document.createElement('span'), { className: 'unseen', textContent: ' (left out)' }),
+      ' = ', Object.assign(document.createElement('strong'), { textContent: String(dice[0] + dice[1] + dice[2]) }));
+    return li;
+  }));
+  act({ type: 'rolled', values: rolls.map((dice) => dice[0] + dice[1] + dice[2]) });
+});
+
+// Scores typed (dice rolled at the table): six that make sense are kept as they are typed; the background's raises, as chosen.
 const scoreInputs = ABILITIES.map((ability) => /** @type {HTMLInputElement} */ ($(`s-${ability}`)));
 scoreInputs.forEach((input, i) => {
   input.addEventListener('input', () => {
     const typed = scoreInputs.map((each) => Number(each.value));
-    if (scoreInputs.every((each) => each.value.trim()) && typed.every((n) => Number.isInteger(n) && n >= 3 && n <= 18)) keep('scores', typed.join('.'));
+    if (scoreInputs.every((each) => each.value.trim()) && typed.every((n) => Number.isInteger(n) && n >= 3 && n <= 18)) act({ type: 'typed', values: typed });
     // Said, not passed over in silence: what is typed is not used until all six make sense.
     else $('score-warning').textContent = 'Each score is a whole number from 3 to 18. What is typed is not used until all six are.';
   });
   input.addEventListener('blur', () => { input.value = chosen.scores.split('.')[i]; });
 });
-control('raise').addEventListener('change', () => keep('raise', control('raise').value));
+for (const ability of ABILITIES) {
+  $(`r-${ability}`).addEventListener('change', (e) => {
+    e.stopPropagation();
+    act({ type: 'raise', ability, to: Number(/** @type {HTMLSelectElement} */ ($(`r-${ability}`)).value) });
+  });
+}
 // One tick keeps both the scores and what the background raises, or lets both go.
 keeper('scores').addEventListener('change', () => {
-  const { scores: _s, raise: _r, ...rest } = state.kept;
-  state.kept = keepable(keeper('scores').checked ? { ...rest, scores: chosen.scores, raise: chosen.raise } : rest);
-  show();
-  toLink();
+  act({ type: 'keepScores', on: keeper('scores').checked });
 });
 
 // Skills: ticking Keep keeps those on show; ticking a skill keeps exactly what is ticked, besides the background's.
@@ -716,14 +695,12 @@ keeper('feat').addEventListener('change', () => keep('feat', keeper('feat').chec
 // The ring put away or brought back; and, by hand, every choice let go to begin again.
 for (const button of document.querySelectorAll('.to-form')) {
   button.addEventListener('click', () => {
-    state.plain = !state.plain;
-    show();
-    toLink();
+    act({ type: 'form' });
     // From the foot of the short sheet to the head of the whole one.
     if (button.id !== 'mode') $('who').scrollIntoView();
   });
 }
-$('afresh').addEventListener('click', () => change((now) => ({ ...now, kept: {} })));
+$('afresh').addEventListener('click', () => change((now) => step(now, { type: 'afresh' })));
 
 // A name typed is kept as it is typed; an empty one hands the naming back to the ring.
 control('name').addEventListener('input', () => keep('name', control('name').value.trim() || undefined));
