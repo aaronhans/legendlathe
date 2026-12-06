@@ -1,0 +1,11 @@
+{
+  "name": "legend-lathe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Stir a cauldron of eight things and a D&D 5e character comes of it",
+  "type": "module",
+  "scripts": {
+    "dev": "npx http-server -p 5175 -c-1",
+    "test": "node --test"
+  }
+}

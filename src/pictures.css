@@ -1,0 +1,50 @@
+/*
+ * The pictures of the things on the character ring: off-white line on the
+ * forge's dark iron, like chalk on slate, in the forge's own colors only.
+ * Kept apart from site.css, which other work changes often.
+ *
+ * (Tried and dropped, 2026-12-02: emoji, the game-icons.net library, and
+ * Mapfix's dark ink on parchment as discs, cut-outs and a whole pale sheet.
+ * The owner wants a dark ground everywhere.)
+ */
+
+.thing .picture { inline-size: 2.7rem; block-size: 2.7rem; }
+.thing .glyph { opacity: calc(0.78 + 0.4 * var(--pull, 0)); }
+.picture {
+  display: block;
+  overflow: visible;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+
+  /* A body: dark inside, a pale edge.  A line.  A dot of solid chalk.  A wash of shade, in brass. */
+  & .b { fill: var(--iron-raised); stroke: var(--ash); stroke-width: 2.2; }
+  & .l { fill: none; stroke: var(--ash); stroke-width: 2; }
+  & .d { fill: var(--ash); }
+  & .w { fill: var(--brass); opacity: 0.4; }
+}
+
+/*
+ * The ring is a cauldron: an iron pot seen from above, something hot in it,
+ * the things lying round it. The marker stirs. (The owner's choice, 2026-12-02,
+ * over a plain dark ring.)
+ */
+.pad {
+  &::before {
+    content: '';
+    position: absolute;
+    /* The ring's circle is 0.86 of 1.22 of half the pad across. */
+    inset: 14.75%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--ember-deep) 62%, var(--soot)), color-mix(in srgb, var(--ember-deep) 22%, var(--soot)) 55%, var(--soot) 88%);
+    box-shadow:
+      inset 0 0 1.6rem 0.4rem var(--soot),
+      0 0 0 0.16rem var(--soot),
+      0 0 0 0.55rem var(--iron-raised),
+      0 0 0 0.65rem var(--iron-edge),
+      0 0 0 0.8rem var(--soot),
+      0 0.6rem 1.8rem rgb(0 0 0 / 0.8),
+      0 0 3rem rgb(255 122 26 / 0.18);
+  }
+  & .pulls circle { fill: none; stroke: none; }
+  & .pulls line { stroke: var(--ember-hot); opacity: 0.8; }
+}

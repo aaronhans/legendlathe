@@ -1,0 +1,178 @@
+/*
+ * What is chosen by hand on the sheet (ability scores, skills, the origin feat),
+ * the words that say what each choice is, and the page with the ring put away.
+ */
+
+/* Two ways to use the page: by the ring, or by hand alone. Each hides the other's parts. */
+.by-hand { display: none; }
+.plain .by-hand { display: revert; }
+.plain .by-ring { display: none; }
+/* With no ring to change things, there is nothing to keep them from. */
+.plain .sheet label:has(> [id^="keep-"]) { display: none; }
+.plain .bench { grid-template-columns: minmax(0, 50rem); }
+.charlab .controls.mode { justify-content: start; }
+
+.sheet {
+  & details { margin-block: 0.4rem; }
+  & .change > summary, & .what > summary { inline-size: fit-content; font-size: 0.95rem; }
+  & .change p { margin-block: 0.5rem; max-inline-size: none; }
+  & #score-count, & #skill-count { color: var(--ash-quiet); }
+  & .warn { color: var(--ember-hot); }
+  & .warn:empty { display: none; }
+
+  /* What each one is: plain words to open, not a plate of iron. */
+  & .what > summary, & .what[open] > summary {
+    display: list-item;
+    padding: 0.1rem 0;
+    font: 0.85rem var(--text);
+    letter-spacing: 0;
+    text-shadow: none;
+    color: var(--ash-quiet);
+    background: none;
+    border: 0;
+    box-shadow: none;
+    animation: none;
+  }
+  & .what > summary:hover { color: var(--ember-hot); }
+  & .what dl { margin-block: 0.4rem 0.8rem; font-size: 0.92rem; }
+  & .what dt { font-size: 1rem; }
+
+  /* The six scores to type, and the eighteen skills to tick: each with what it is beside it. */
+  & .score-inputs, & #skill-pick { display: grid; gap: 0.35rem; margin: 0.6rem 0; padding: 0; list-style: none; }
+  & .score-inputs li { display: grid; grid-template-columns: 7.5rem 4.5rem 1fr; align-items: center; gap: 0.2rem 0.8rem; }
+  & .score-inputs input { inline-size: 100%; padding-inline: 0.5rem; }
+  & #skill-pick li { display: grid; grid-template-columns: 11rem 1fr; align-items: baseline; gap: 0.1rem 0.8rem; }
+  & #skill-pick .check { color: var(--ash); }
+  @container (max-inline-size: 30rem) {
+    & .score-inputs li { grid-template-columns: 1fr 4.5rem; }
+    & .score-inputs small, & #skill-pick small { grid-column: 1 / -1; }
+    & #skill-pick li { grid-template-columns: 1fr; }
+  }
+}
+
+/* Who they are comes first: class, species and level, above the scores. */
+.sheet dl.first { margin-block-end: 1rem; }
+/* Made by hand, the character needs no line to say what the ring made of them. */
+.plain .sheet #line { display: none; }
+
+/* The name's label: small, above the name, which stays as large as it was. */
+.sheet .name > label[for] { flex: 0 0 100%; margin-block-end: -0.3rem; font-family: var(--carved); letter-spacing: 0.04em; color: var(--brass); }
+/* The scores and the skills, each a group with a name. */
+#change-scores fieldset, #change-skills fieldset { margin: 0.7rem 0; padding: 0.3rem 0.8rem 0.5rem; border: 1px solid var(--iron-edge); border-radius: 2px; }
+#change-scores legend, #change-skills legend { padding-inline: 0.4rem; font-family: var(--carved); letter-spacing: 0.04em; color: var(--brass); }
+
+/*
+ * A choice and the words that say what it is: the words beside the choice where there is
+ * room, each row's words starting at the same line; beneath it where there is not.
+ * "What each … is" stays right under the choice, however long the words run; opened,
+ * it takes the whole width.
+ */
+.sheet .says { margin-block-start: 0.3rem; }
+@container (min-inline-size: 40rem) {
+  .sheet dd:has(> .choice) {
+    display: grid;
+    grid-template-columns: 18rem 1fr;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 1.2rem;
+    align-items: start;
+    margin-block-end: 0.6rem;
+  }
+  .plain .sheet dd:has(> .choice) { grid-template-columns: 13rem 1fr; }
+  .sheet dd > .choice { grid-column: 1; grid-row: 1; }
+  .sheet dd > .what { grid-column: 1; grid-row: 2; margin-block: 0; }
+  .sheet dd > .says {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    margin-block-start: 0;
+    padding-inline-start: 0.9rem;
+    border-inline-start: 1px solid var(--iron-edge);
+  }
+  .sheet dd > .what[open] { grid-column: 1 / -1; }
+  .sheet dd:has(> .what[open]) > .says { grid-row: 1; }
+}
+
+/*
+ * On a phone. Nothing is wider than the sheet; each heading of the sheet sits above
+ * what it heads, not beside it; and whatever is pressed is tall enough for a finger.
+ */
+.sheet select, .sheet input:not([type="checkbox"]) { max-inline-size: 100%; }
+.sheet dl { grid-template-columns: max-content minmax(0, 1fr); }
+.sheet .what > summary, .sheet .what[open] > summary { padding-block: 0.3rem; }
+.sheet .check { min-block-size: 1.75rem; }
+@container (max-inline-size: 30rem) {
+  .sheet dl { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
+  .sheet dl > dd { margin-block-end: 0.7rem; }
+  .sheet .what dl > dd { margin-block-end: 0.5rem; }
+  .sheet select { min-block-size: 2.75rem; }
+}
+@media (max-width: 30rem) {
+  .charlab .sheet { padding: 1rem 0.9rem; }
+  .charlab .controls button { min-block-size: 2.75rem; }
+  /* The things on the ring, a little narrower, so those at the sides stay on the screen. */
+  .thing { inline-size: 4.6rem; font-size: 0.75rem; }
+}
+.charlab footer a { overflow-wrap: anywhere; }
+
+/* The headings of both halves of the sheet keep one width, so every choice starts at the same line. */
+@container (min-inline-size: 30rem) {
+  .sheet > dl { grid-template-columns: 8.5rem minmax(0, 1fr); }
+}
+/* Room between the rows of choices, and between the scores and what follows them. */
+.sheet dl.first > dd { margin-block-end: 0.6rem; }
+.sheet #change-scores { margin-block-end: 1rem; }
+
+/* What else the ring can do, said beneath it. */
+.charlab .more { margin-inline: auto; max-inline-size: 34rem; text-align: center; }
+.sheet .kept-note { margin-block: 0 0.8rem; max-inline-size: none; }
+
+/*
+ * By the ring the sheet is short: who they are and the numbers most wanted. The rest
+ * (what each choice is, the lists to change things from, spells, feats, kit) is the
+ * whole sheet, a press away, and begins with the character as it stands.
+ */
+body:not(.plain) .sheet .full { display: none; }
+body:not(.plain) .sheet :is(.what, #change-scores, #change-skills, #spells-part, dd:not(:has(#k-weapon)) > .says) { display: none; }
+.charlab .sheet .onward { justify-content: space-between; margin-block: 1.2rem 0; max-inline-size: none; }
+/* The way on is at the far side, and lit. */
+.sheet .onward .next { margin-inline-start: auto; border-color: var(--ember); color: var(--ember-hot); }
+/* What is only for the short sheet: the whole one says it at length. */
+.plain .sheet .short { display: none; }
+
+/* The title, and at the far side of it the way out to the form (or back to the ring). */
+.charlab .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; margin-block-end: 0.75rem; }
+.charlab .top h1 { margin: 0; }
+.charlab .top .controls { margin: 0; }
+
+/*
+ * Two passes at the ring. Roughing out: who they are. Refining: that is kept, the ring is
+ * dealt anew, and the short sheet shows the details the ring now turns.
+ */
+body:not(.refine) .fine-only { display: none; }
+body.refine:not(.plain) .rough { display: none; }
+body.refine:not(.plain) .sheet .fine { display: block; }
+.sheet #f-summary { margin-block: -0.6rem 1rem; font-family: var(--carved); letter-spacing: 0.04em; color: var(--brass); }
+
+/* The sheet slides aside as it turns to its next step; that must not widen the page. */
+.charlab { overflow-x: clip; }
+
+/*
+ * Done: the whole sheet, to read. No ring, no lists to change things from, and each
+ * choice set down as plain words where its control was.
+ */
+.done-only { display: none; }
+body.done .done-only { display: revert; }
+body.done .by-hand { display: none; }
+body.done .sheet :is(.what, .change, .keep-spells) { display: none; }
+body.done .sheet #line { display: block; }
+body.done .sheet select:disabled {
+  appearance: none;
+  min-block-size: 0;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  opacity: 1;
+  color: var(--ash);
+}
+body.done .sheet .name input:read-only { padding-inline: 0; border-color: transparent; background: none; box-shadow: none; }
+body.done #mode { display: none; }

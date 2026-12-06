@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Legend Lathe character format</title>
+  <meta name="description" content="A D&amp;D 5e character as one JSON file that any tool can read and write: what every key means, how to read one, how to write one, and a schema to check it by.">
+  <meta name="theme-color" content="#100d0b">
+  <link rel="stylesheet" href="src/site.css">
+  <link rel="stylesheet" href="src/doc.css">
+</head>
+<body>
+  <main class="doc">
+    <p><a href="./">Legend Lathe</a></p>
+    <h1>The Legend Lathe character format</h1>
+    <p>A D&amp;D 5e character written down as one JSON file, so that it can be made in one tool and used in another: a character maker, a tabletop, a sheet, a tracker of hit points. The file holds who the character is, every number worked out, and where they stand in the middle of a game.</p>
+    <p class="status"><strong>Version 0.1, a draft.</strong> Anything may still change, and this page will say when it does. If you build on it now, check for the exact version.</p>
+
+    <nav aria-label="On this page">
+      <ul>
+        <li><a href="#glance">At a glance</a></li>
+        <li><a href="#reading">Reading a file</a></li>
+        <li><a href="#keys">Every key</a></li>
+        <li><a href="#play">A character in play</a></li>
+        <li><a href="#writing">Writing a file</a></li>
+        <li><a href="#versions">Versions</a></li>
+        <li><a href="#example">A whole character</a></li>
+      </ul>
+    </nav>
+
+    <h2 id="glance">At a glance</h2>
+    <ul>
+      <li>One character is one JSON document, in UTF-8, saved as <code>&lt;name&gt;.character.json</code>.</li>
+      <li>A file says what it is: <code>"format": "legend-lathe-character"</code> and a <code>"version"</code>.</li>
+      <li>The numbers are final. Ability scores, hit points, armor class and attack bonuses are already worked out, so a reader needs no rules to show a sheet.</li>
+      <li>Choices are given twice: an <code>id</code> for a program (<code>"wizard"</code>) and a <code>name</code> for a person (<code>"Wizard"</code>).</li>
+      <li>What changes in play (current hit points, spell slots spent, conditions) has a place, so the same file can pass from tool to tool during a game.</li>
+      <li>The rules are those of the System Reference Document 5.2.1. A file names its rules in <code>rules</code>.</li>
+    </ul>
+    <p>The start of a file:</p>
+<pre><code>{
+  "format": "legend-lathe-character",
+  "version": "0.1",
+  "rules": { "system": "dnd5e", "source": "SRD 5.2.1" },
+  "name": "Thessaly",
+  "size": "Medium",
+  "species": { "id": "elf", "name": "Elf", "lineage": { "id": "wood", "name": "Wood Elf" }, "traits": ["Darkvision", "…"] },
+  "classes": [{ "id": "ranger", "name": "Ranger", "level": 3, "hitDie": "d10", "hitDiceSpent": 0, "subclass": "Hunter" }],
+  "hitPoints": { "max": 28, "current": 28, "temporary": 0 },
+  "armorClass": 15,
+  "…": "and the rest, below"
+}</code></pre>
+
+    <h2 id="reading">Reading a file</h2>
+    <p>Four rules for any reader:</p>
+    <ol>
+      <li><strong>Tell it by <code>format</code>.</strong> If <code>format</code> is not <code>"legend-lathe-character"</code>, it is not one of these.</li>
+      <li><strong>Check <code>version</code>.</strong> While the format is a draft (<code>0.x</code>), read only the version you know.</li>
+      <li><strong>Trust nothing.</strong> A file may come from anywhere. Check the type of each value you use, cut text to the length you can show, and never put any of it into a page as markup.</li>
+      <li><strong>Ignore keys you do not know, and keep them if you write the file back.</strong> That is how one tool's additions survive a trip through another.</li>
+    </ol>
+    <p>Take only what you need. A tabletop that wants a token on a map needs four things:</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">What</th><th scope="col">Where</th></tr></thead>
+      <tbody>
+        <tr><td>That it is a character, and which version</td><td><code>format</code>, <code>version</code></td></tr>
+        <tr><td>A name</td><td><code>name</code></td></tr>
+        <tr><td>How big the creature is</td><td><code>size</code></td></tr>
+        <tr><td>Species and class in plain words</td><td><code>species.name</code>, <code>classes[0].name</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>In JavaScript, that reader is a few lines:</p>
+<pre><code>function tokenFrom(text) {
+  const file = JSON.parse(text);
+  if (file?.format !== 'legend-lathe-character' || file.version !== '0.1') return null;
+  const words = (value, most) =&gt; (typeof value === 'string' ? value.slice(0, most) : '');
+  return {
+    name: words(file.name, 40),
+    size: ['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'].includes(file.size) ? file.size : 'Medium',
+    species: words(file.species?.name, 40),
+    class: words(file.classes?.[0]?.name, 40),
+  };
+}</code></pre>
+    <p>To check a whole file, use the schema: <a href="docs/character.schema.json"><code>character.schema.json</code></a> (JSON Schema, draft 2020-12).</p>
+
+    <h2 id="keys">Every key</h2>
+    <p>Keys are in the game's own spelling (<code>armorClass</code>). Abilities are always <code>str</code>, <code>dex</code>, <code>con</code>, <code>int</code>, <code>wis</code>, <code>cha</code>. Every key in these tables is written by Legend Lathe; those marked optional may be missing from a file.</p>
+
+    <h3>What the file is</h3>
+    <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">Key</th><th scope="col">Type</th><th scope="col">What it is</th></tr></thead>
+      <tbody>
+        <tr><td><code>format</code></td><td>string</td><td>Always <code>"legend-lathe-character"</code>.</td></tr>
+        <tr><td><code>version</code></td><td>string</td><td>The version of this format: <code>"0.1"</code>.</td></tr>
+        <tr><td><code>rules</code></td><td>object</td><td><code>system</code> (<code>"dnd5e"</code>) and <code>source</code> (<code>"SRD 5.2.1"</code>): the rules the numbers follow.</td></tr>
+        <tr><td><code>madeWith</code></td><td>object</td><td><code>tool</code>, the name of whatever wrote the file. Legend Lathe adds <code>recipe</code>: the parts of its link that make the same character again there. Other tools leave <code>recipe</code> out.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Who they are</h3>
+    <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">Key</th><th scope="col">Type</th><th scope="col">What it is</th></tr></thead>
+      <tbody>
+        <tr><td><code>name</code></td><td>string</td><td>The character's name. Legend Lathe writes at most 40 characters.</td></tr>
+        <tr><td><code>size</code></td><td>string</td><td><code>"Small"</code> or <code>"Medium"</code> from Legend Lathe; any of the six size words of the rules is allowed.</td></tr>
+        <tr><td><code>species</code></td><td>object</td><td><code>id</code>, <code>name</code>, and <code>traits</code> (a list of names). <code>lineage</code> (<code>id</code>, <code>name</code>) is there only for a species that has lineages: an elf, a gnome, a tiefling.</td></tr>
+        <tr><td><code>classes</code></td><td>list</td><td>One entry for each class: <code>id</code>, <code>name</code>, <code>level</code>, <code>hitDie</code> (<code>"d10"</code>), and <code>subclass</code> (a name) from level 3. It is a list so that a character of two classes needs no new shape; Legend Lathe writes one class today.</td></tr>
+        <tr><td><code>level</code></td><td>number</td><td>The character's level: the sum of the class levels.</td></tr>
+        <tr><td><code>background</code></td><td>object</td><td><code>id</code> and <code>name</code>.</td></tr>
+        <tr><td><code>alignment</code></td><td>object</td><td><code>id</code> (<code>lg</code>, <code>ng</code>, <code>cg</code>, <code>ln</code>, <code>n</code>, <code>cn</code>, <code>le</code>, <code>ne</code>, <code>ce</code>) and <code>name</code>.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>The numbers</h3>
+    <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">Key</th><th scope="col">Type</th><th scope="col">What it is</th></tr></thead>
+      <tbody>
+        <tr><td><code>abilities</code></td><td>object</td><td>The six abilities, each with <code>name</code>, <code>score</code> and <code>modifier</code>. The scores are final: the background, every Ability Score Improvement and anything else that raises them is counted.</td></tr>
+        <tr><td><code>proficiencyBonus</code></td><td>number</td><td>As a plain number: <code>2</code>, not <code>"+2"</code>.</td></tr>
+        <tr><td><code>hitPoints</code></td><td>object</td><td><code>max</code>; and <code>current</code> and <code>temporary</code>, which are optional (see <a href="#play">a character in play</a>).</td></tr>
+        <tr><td><code>armorClass</code></td><td>number</td><td>With the armor and shield in <code>armor</code> counted.</td></tr>
+        <tr><td><code>speed</code></td><td>object</td><td><code>walk</code>, a number, in <code>unit</code> (<code>"ft"</code>).</td></tr>
+        <tr><td><code>proficiencies</code></td><td>object</td><td><code>savingThrows</code> (ability ids), <code>skills</code> (names) and <code>tools</code> (names). A bonus is the ability's modifier and the Proficiency Bonus.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>What they have and can do</h3>
+    <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">Key</th><th scope="col">Type</th><th scope="col">What it is</th></tr></thead>
+      <tbody>
+        <tr><td><code>feats</code></td><td>list</td><td>Names, as the rules give them: <code>"Magic Initiate (Wizard)"</code>.</td></tr>
+        <tr><td><code>features</code></td><td>list</td><td>Class and subclass features gained by this level, by name. What a feature does is not in the file.</td></tr>
+        <tr><td><code>fightingStyles</code></td><td>list</td><td>Optional. Names, for a class that has chosen one.</td></tr>
+        <tr><td><code>attacks</code></td><td>list</td><td>Each has <code>name</code>, <code>weapon</code> (an id), <code>bonus</code> to hit, <code>proficient</code> (true or false), and <code>damage</code>: <code>dice</code> (<code>"1d8"</code>), <code>modifier</code> (a number to add) and <code>type</code>.</td></tr>
+        <tr><td><code>armor</code></td><td>object</td><td><code>shield</code> (true or false), and <code>name</code> where armor is worn.</td></tr>
+        <tr><td><code>equipment</code></td><td>list</td><td>What they start with, as lines of text: the class's kit, then the background's.</td></tr>
+        <tr><td><code>spellcasting</code></td><td>list</td><td>One entry for each source of spells; empty for a character with none. See below.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Spells</h3>
+    <p>A character may have spells from more than one place: the class, a subclass, a lineage, a feat. Each is an entry in <code>spellcasting</code>, because each may cast with a different ability.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">Key</th><th scope="col">Type</th><th scope="col">What it is</th></tr></thead>
+      <tbody>
+        <tr><td><code>source</code></td><td>string</td><td>Where the spells come from, in words: <code>"Ranger"</code>, <code>"Elven Lineage: Wood Elf"</code>.</td></tr>
+        <tr><td><code>ability</code></td><td>string</td><td><code>int</code>, <code>wis</code> or <code>cha</code>.</td></tr>
+        <tr><td><code>attackBonus</code>, <code>saveDC</code></td><td>number</td><td>Worked out.</td></tr>
+        <tr><td><code>cantrips</code>, <code>prepared</code></td><td>list</td><td>Spells, each <code>id</code>, <code>name</code> and <code>level</code> (0 for a cantrip).</td></tr>
+        <tr><td><code>spellbook</code></td><td>list</td><td>Optional. A wizard's spells that are in the book and not prepared.</td></tr>
+        <tr><td><code>slots</code></td><td>list</td><td>Optional; only the class's own entry has it. How many slots of each spell level, starting at level 1: <code>[4, 3, 2]</code> is four of level 1, three of level 2, two of level 3. Trailing zeros may be there.</td></tr>
+        <tr><td><code>slotsSpent</code></td><td>list</td><td>Optional. How many of each are used, in the same order.</td></tr>
+        <tr><td><code>slotsAre</code></td><td>string</td><td><code>"spell"</code>, or <code>"pact"</code> for a warlock, whose slots come back on a Short Rest.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>No spell is listed twice in one file.</p>
+
+    <h3>Ids and names</h3>
+    <p>An id is the SRD's English name in lower case, with a hyphen wherever there is anything but a letter or a digit: <code>wizard</code>, <code>fire-bolt</code>, <code>hunter-s-mark</code>. A few short ones are Legend Lathe's own (<code>high</code> for High Elf, <code>lg</code> for Lawful Good). Use ids to match things in your own data, and names to show to people. A reader that does not know an id should fall back on the name.</p>
+
+    <h2 id="play">A character in play</h2>
+    <p>The same file carries a character as they stand in the middle of a game, so it can be handed from one tool to another and back. What changes in play is written in one of two places.</p>
+    <p><strong>Beside its greatest value</strong>, where it has one:</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">Key</th><th scope="col">Beside</th><th scope="col">What it is</th></tr></thead>
+      <tbody>
+        <tr><td><code>hitPoints.current</code></td><td><code>hitPoints.max</code></td><td>Hit points now.</td></tr>
+        <tr><td><code>hitPoints.temporary</code></td><td><code>hitPoints.max</code></td><td>Temporary hit points now.</td></tr>
+        <tr><td><code>classes[].hitDiceSpent</code></td><td><code>classes[].level</code></td><td>Hit dice of that class used since the last Long Rest.</td></tr>
+        <tr><td><code>spellcasting[].slotsSpent</code></td><td><code>spellcasting[].slots</code></td><td>Slots used, by spell level.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p><strong>In <code>inPlay</code></strong>, where it has none:</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">Key</th><th scope="col">Type</th><th scope="col">What it is</th></tr></thead>
+      <tbody>
+        <tr><td><code>inPlay.conditions</code></td><td>list</td><td>Names of conditions: <code>"Poisoned"</code>, <code>"Prone"</code>.</td></tr>
+        <tr><td><code>inPlay.exhaustion</code></td><td>number</td><td>Levels of Exhaustion, 0 to 6.</td></tr>
+        <tr><td><code>inPlay.heroicInspiration</code></td><td>true or false</td><td>Whether they have Heroic Inspiration.</td></tr>
+        <tr><td><code>inPlay.deathSaves</code></td><td>object</td><td><code>successes</code> and <code>failures</code>, each 0 to 3.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Every one of these is optional. <strong>A missing one means a character fresh from a Long Rest</strong>: current hit points at the greatest, nothing temporary, nothing spent, no conditions. Legend Lathe writes them all, fresh.</p>
+    <p>A tool that tracks play should change these and nothing else, and keep every key it does not know.</p>
+
+    <h2 id="writing">Writing a file</h2>
+    <p>Any tool may write one. To be read everywhere:</p>
+    <ul>
+      <li>Write every key the <a href="docs/character.schema.json">schema</a> requires. In short: all of the tables above but the keys marked optional.</li>
+      <li>Work the numbers out. A reader should never have to know a rule to show a sheet.</li>
+      <li>Put your tool's name in <code>madeWith.tool</code>.</li>
+      <li>Use the SRD's names. For anything from outside the SRD, give a <code>name</code> and an <code>id</code> of your own, and say what rules it follows in <code>rules.source</code>.</li>
+      <li>Add keys of your own if you need them. Readers ignore what they do not know; choose names unlikely to be taken later, such as one object under your tool's name.</li>
+    </ul>
+
+    <h2 id="versions">Versions</h2>
+    <ul>
+      <li><strong><code>0.x</code> is a draft.</strong> Keys may be renamed or removed between drafts. Read only the version you know.</li>
+      <li><strong>From <code>1.0</code></strong>, a reader of <code>1.x</code> can read any <code>1.y</code>: keys are only added, never removed or changed in meaning.</li>
+      <li>A change that would break a reader makes <code>2.0</code>.</li>
+    </ul>
+    <p>Not in version 0.1: what a feature or a trait does (only its name is given); coins, apart from the equipment lines; languages; a picture; more than one class (the list is there, but Legend Lathe does not fill it yet).</p>
+
+    <h2 id="example">A whole character</h2>
+    <p>A level 3 wood elf ranger, exactly as Legend Lathe saves her.</p>
+<pre id="example"><code>{
+  "format": "legend-lathe-character",
+  "version": "0.1",
+  "rules": {
+    "system": "dnd5e",
+    "source": "SRD 5.2.1"
+  },
+  "name": "Thessaly",
+  "size": "Medium",
+  "species": {
+    "id": "elf",
+    "name": "Elf",
+    "lineage": {
+      "id": "wood",
+      "name": "Wood Elf"
+    },
+    "traits": [
+      "Darkvision",
+      "Elven Lineage",
+      "Fey Ancestry",
+      "Keen Senses",
+      "Trance"
+    ]
+  },
+  "classes": [
+    {
+      "id": "ranger",
+      "name": "Ranger",
+      "level": 3,
+      "hitDie": "d10",
+      "hitDiceSpent": 0,
+      "subclass": "Hunter"
+    }
+  ],
+  "level": 3,
+  "background": {
+    "id": "criminal",
+    "name": "Criminal"
+  },
+  "alignment": {
+    "id": "cg",
+    "name": "Chaotic Good"
+  },
+  "abilities": {
+    "str": {
+      "name": "Strength",
+      "score": 8,
+      "modifier": -1
+    },
+    "dex": {
+      "name": "Dexterity",
+      "score": 17,
+      "modifier": 3
+    },
+    "con": {
+      "name": "Constitution",
+      "score": 14,
+      "modifier": 2
+    },
+    "int": {
+      "name": "Intelligence",
+      "score": 12,
+      "modifier": 1
+    },
+    "wis": {
+      "name": "Wisdom",
+      "score": 14,
+      "modifier": 2
+    },
+    "cha": {
+      "name": "Charisma",
+      "score": 10,
+      "modifier": 0
+    }
+  },
+  "proficiencyBonus": 2,
+  "hitPoints": {
+    "max": 28,
+    "current": 28,
+    "temporary": 0
+  },
+  "armorClass": 15,
+  "speed": {
+    "walk": 35,
+    "unit": "ft"
+  },
+  "proficiencies": {
+    "savingThrows": [
+      "str",
+      "dex"
+    ],
+    "skills": [
+      "Animal Handling",
+      "Nature",
+      "Perception",
+      "Sleight of Hand",
+      "Stealth",
+      "Survival"
+    ],
+    "tools": [
+      "Thieves' tools"
+    ]
+  },
+  "feats": [
+    "Alert"
+  ],
+  "features": [
+    "Spellcasting",
+    "Favored Enemy",
+    "Weapon Mastery",
+    "Deft Explorer",
+    "Fighting Style",
+    "Hunter’s Lore",
+    "Hunter’s Prey"
+  ],
+  "fightingStyles": [
+    "Archery"
+  ],
+  "attacks": [
+    {
+      "name": "Sling",
+      "weapon": "sling",
+      "bonus": 7,
+      "proficient": true,
+      "damage": {
+        "dice": "1d4",
+        "modifier": 3,
+        "type": "bludgeoning"
+      }
+    }
+  ],
+  "armor": {
+    "name": "Studded Leather Armor",
+    "shield": false
+  },
+  "equipment": [
+    "Studded Leather Armor, Scimitar, Shortsword, Longbow, 20 Arrows, Quiver, Druidic Focus (sprig of mistletoe), Explorer's Pack, 7 GP",
+    "2 Daggers, Thieves' Tools, Crowbar, 2 Pouches, Traveler's Clothes, 16 GP"
+  ],
+  "spellcasting": [
+    {
+      "source": "Ranger",
+      "ability": "wis",
+      "attackBonus": 4,
+      "saveDC": 12,
+      "slots": [
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "slotsSpent": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "slotsAre": "spell",
+      "cantrips": [],
+      "prepared": [
+        {
+          "id": "animal-friendship",
+          "name": "Animal Friendship",
+          "level": 1
+        },
+        {
+          "id": "entangle",
+          "name": "Entangle",
+          "level": 1
+        },
+        {
+          "id": "goodberry",
+          "name": "Goodberry",
+          "level": 1
+        },
+        {
+          "id": "hunter-s-mark",
+          "name": "Hunter’s Mark",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "source": "Elven Lineage: Wood Elf",
+      "ability": "wis",
+      "attackBonus": 4,
+      "saveDC": 12,
+      "cantrips": [
+        {
+          "id": "druidcraft",
+          "name": "Druidcraft",
+          "level": 0
+        }
+      ],
+      "prepared": [
+        {
+          "id": "longstrider",
+          "name": "Longstrider",
+          "level": 1
+        }
+      ]
+    }
+  ],
+  "inPlay": {
+    "conditions": [],
+    "exhaustion": 0,
+    "heroicInspiration": false,
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    }
+  },
+  "madeWith": {
+    "tool": "Legend Lathe",
+    "recipe": {
+      "ring": "bow.brooch.moon.compass.herbs.pelt.key.lute",
+      "at": "0.10,-0.55",
+      "seed": "2a",
+      "level": "3",
+      "class": "ranger",
+      "species": "elf",
+      "name": "Thessaly"
+    }
+  }
+}</code></pre>
+
+    <footer>
+      <p>This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd">https://www.dndbeyond.com/srd</a>. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p>
+    </footer>
+  </main>
+</body>
+</html>

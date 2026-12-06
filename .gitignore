@@ -1,0 +1,11 @@
+# Working notes, plans and instructions for our own sessions: not part of the open repo.
+CLAUDE.md
+AGENTS.md
+NOW.md
+NOTES.md
+.claude/
+docs/plans/
+docs/addons.md
+
+node_modules/
+.DS_Store

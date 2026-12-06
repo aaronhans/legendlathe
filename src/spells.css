@@ -1,0 +1,71 @@
+/*
+ * The spells on the character sheet, and the list they are changed from.
+ * Kept apart from site.css, which other work changes often.
+ */
+.spellcraft {
+  margin-block-start: 1.2rem;
+  padding-block-start: 0.9rem;
+  border-block-start: 1px solid var(--iron-edge);
+
+  & h3 { margin-block: 0 0.3rem; font-size: 1.25rem; }
+  & h4 { margin-block: 0.9rem 0.2rem; font: 400 1rem var(--carved); letter-spacing: 0.04em; color: var(--brass); }
+  & p { margin-block: 0.2rem; max-inline-size: none; }
+  & ul { margin: 0; padding: 0; list-style: none; }
+
+  /* A spell: its name, which opens to say what it does. Plain, not a plate of iron. */
+  & .spells summary, & .spells details[open] > summary {
+    display: list-item;
+    padding: 0.15rem 0;
+    font: inherit;
+    letter-spacing: 0;
+    text-shadow: none;
+    color: var(--ash);
+    background: none;
+    border: 0;
+    box-shadow: none;
+    animation: none;
+  }
+  & .spells summary:hover { color: var(--ember-hot); }
+  & .spells details > p { margin-inline-start: 1.1rem; }
+  & .spells details > p:last-child { margin-block-end: 0.6rem; }
+  & #pick-count, & #feat-count { color: var(--ash-quiet); }
+  & .keep-spells { margin-block: 0.9rem 0.5rem; }
+
+  /* Changing them: every spell on the class's list, to tick. */
+  & .change > summary { inline-size: fit-content; font-size: 0.95rem; }
+  & fieldset { margin: 0.7rem 0 0; padding: 0.5rem 0.8rem 0.7rem; border: 1px solid var(--iron-edge); border-radius: 2px; }
+  & legend { padding-inline: 0.4rem; font-family: var(--carved); letter-spacing: 0.04em; color: var(--brass); }
+  & fieldset ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.25rem 1rem; }
+  & fieldset .check { color: var(--ash); }
+  & fieldset li { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
+  /* What does it do? A small round plate beside each spell. */
+  & .about {
+    flex: none;
+    inline-size: 1.6rem;
+    block-size: 1.6rem;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 0.85rem;
+    line-height: 1;
+  }
+  & .warn { color: var(--ember-hot); }
+  & .warn:empty { display: none; }
+}
+
+/* The one overlay that says what a spell does. */
+.spell-about {
+  inline-size: min(34rem, calc(100vi - 2rem));
+  padding: 1.3rem 1.5rem;
+  color: var(--ash);
+  background: var(--rivets), var(--plate);
+  border: 1px solid var(--iron-edge);
+  border-block-start: 2px solid var(--brass-deep);
+  border-radius: 3px;
+  box-shadow: var(--bevel), 0 0.8rem 2.4rem rgb(0 0 0 / 0.8);
+
+  &::backdrop { background: rgb(0 0 0 / 0.6); }
+  & h3 { margin-block: 0 0.3rem; font-size: 1.5rem; }
+  & p { margin-block: 0.4rem; max-inline-size: none; }
+  & .small { color: var(--ash-quiet); font-size: 0.85rem; }
+  & form { margin-block-start: 1rem; text-align: end; }
+}

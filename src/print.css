@@ -1,0 +1,59 @@
+/*
+ * The sheet on paper: black on white, no iron, no embers. Only what belongs on a
+ * character sheet is printed; the ring, the buttons and the lists to choose from are not.
+ * Loaded for print alone (`media="print"` in the page).
+ */
+@page { margin: 14mm; }
+
+:root {
+  color-scheme: light;
+  --soot: #fff; --iron: #fff; --iron-raised: #fff; --iron-edge: #999;
+  --ash: #000; --ash-quiet: #333; --brass: #000; --brass-deep: #000;
+  --ember: #000; --ember-hot: #000; --ember-deep: #000;
+  --plate: none; --rivets: none; --bevel: none; --grain: none; --hammered: none;
+}
+body { background: #fff; color: #000; font-size: 10.5pt; line-height: 1.35; }
+main.charlab { max-inline-size: none; padding: 0; overflow: visible; }
+h1, h2, h3, h4, .sheet dt, .sheet abbr, .sheet .name > label[for] { color: #000; text-shadow: none; }
+
+/* Not for paper. */
+.top, .controls, .by-ring, .by-hand, .done-only, #before-part, .what, .change, .keep-spells, .kept-note,
+.sheet label:has(> [id^="keep-"]), .sheet .name > label[for], .spell-about, .about, #f-kit + small, .sheet > p.small { display: none !important; }
+
+.bench { display: block; margin: 0; }
+.sheet { padding: 0; border: 0; background: none; box-shadow: none; }
+.sheet .changed { animation: none; }
+
+/* The name, as a heading; the line that says who they are beneath it. */
+.sheet .name { margin: 0; }
+.sheet .name input { padding: 0; border: 0; background: none; box-shadow: none; font-size: 26pt; color: #000; }
+.sheet #line { display: block !important; min-block-size: 0; margin-block: 0 4mm; font-size: 12pt; }
+
+/* Every choice as plain words. */
+.sheet select {
+  appearance: none; min-block-size: 0; padding: 0; border: 0; background: none; box-shadow: none; opacity: 1; color: #000; font: inherit;
+}
+.sheet dl, .sheet > dl { grid-template-columns: 32mm minmax(0, 1fr); gap: 1mm 4mm; }
+.sheet dl > dd { margin: 0; }
+.sheet dd:has(> .choice) { display: grid; grid-template-columns: 34mm 1fr; grid-template-rows: auto; column-gap: 4mm; margin: 0; }
+.sheet dd > .says { grid-column: 2; grid-row: 1; margin: 0; padding-inline-start: 3mm; border-inline-start: 0.3mm solid #999; }
+.sheet .small, .sheet small { color: #333; font-size: 8.5pt; }
+.sheet .short { display: none !important; }
+
+/* The six scores in a row of boxes. */
+.sheet .scores { grid-template-columns: repeat(6, 1fr); gap: 2mm; margin-block: 3mm; }
+.sheet .scores li { padding: 1.5mm; border: 0.3mm solid #000; background: none; font-size: 12pt; }
+.sheet dl, .sheet .scores, .spellcraft h4 { break-inside: avoid; }
+.sheet dt, .sheet h3, .sheet h4 { break-after: avoid; }
+
+/* Spells: their names in columns; what each does is not printed. */
+/* Spells begin a page of their own, so the heading is never left behind at the foot of the first. */
+.spellcraft { break-before: page; margin: 0; padding: 0; border: 0; }
+.spellcraft ul.spells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5mm 5mm; }
+.spellcraft h4 { margin-block: 2.5mm 0.5mm; }
+.spellcraft .spells summary { display: block; list-style: none; padding: 0; color: #000; }
+.spellcraft .spells summary::-webkit-details-marker { display: none; }
+.spellcraft .spells details > p { display: none; }
+
+footer { margin-block-start: 6mm; border-block-start: 0.3mm solid #999; font-size: 7.5pt; color: #333; }
+footer a { color: #000; }

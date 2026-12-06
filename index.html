@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Legend Lathe</title>
+  <meta name="theme-color" content="#100d0b">
+  <link rel="stylesheet" href="src/site.css">
+  <link rel="stylesheet" href="src/pictures.css">
+  <link rel="stylesheet" href="src/spells.css">
+  <link rel="stylesheet" href="src/byhand.css">
+  <link rel="stylesheet" href="src/print.css" media="print">
+</head>
+<body>
+  <main class="charlab">
+    <header class="top">
+      <h1 class="by-ring"><span class="rough">Rough out a D&amp;D character</span><span class="fine-only">Refine your D&amp;D character</span></h1>
+      <h1 class="by-hand">Finish a D&amp;D character by hand</h1>
+      <h1 class="done-only">Ready to play</h1>
+      <p class="controls mode"><button type="button" id="mode" class="to-form"><span class="by-ring">Do it by hand</span><span class="by-hand">Back to the ring</span></button> <button type="button" id="afresh" class="by-hand">Start again</button> <button type="button" id="print" class="done-only next">Print</button> <button type="button" id="save" class="done-only">Save as a file</button> <button type="button" id="copy" class="done-only">Copy link</button> <span id="copied" class="done-only small" role="status"></span></p>
+    </header>
+    <p class="by-hand">Choose each part yourself. Anything you have not chosen yet is filled in with something that suits the rest, and stays put until you change it. What each choice means is written beside it. A choice that breaks a rule is said, not refused.</p>
+    <p class="done-only">Here they are. Print the sheet, save the character as a file <a href="format.html">other tools can read</a>, or copy the link, which brings them back just as they are.</p>
+    <p class="by-ring"><span class="rough">Drag the marker. See who turns up.</span><span class="fine-only">Drag again, among new things. Who they are is settled; this turns the details.</span></p>
+
+    <!-- A slight shake for the pictures on the ring, as of chalk on rough iron. -->
+    <svg width="0" height="0" aria-hidden="true" focusable="false"><filter id="hand" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.5"/></filter></svg>
+    <div class="bench">
+      <section aria-labelledby="ring-name" class="by-ring">
+        <h2 id="ring-name" class="unseen">The ring</h2>
+        <div class="pad" id="pad">
+          <svg class="pulls" viewBox="-1.22 -1.22 2.44 2.44" aria-hidden="true"><circle r="0.86"/><g id="lines"></g></svg>
+          <button type="button" class="token" id="marker" aria-label="The marker. Move it with the arrow keys." aria-describedby="leaning"></button>
+        </div>
+        <p id="leaning" class="leaning"></p>
+        <div class="controls">
+          <button type="button" id="shuffle">Shuffle the ring</button>
+        </div>
+        <p class="small more">Tap a thing to hold it, then shuffle for new things and new neighbors.</p>
+      </section>
+
+      <section class="sheet" aria-labelledby="who">
+        <h2 id="who" class="unseen">The character</h2>
+        <p class="small by-ring kept-note">Anything you set here stays as the ring changes the rest.</p>
+        <p class="name">
+          <label for="k-name">Name</label>
+          <input id="k-name" maxlength="40" autocomplete="off" spellcheck="false">
+          <label class="check"><input type="checkbox" id="keep-name"> Keep<span class="unseen"> the name</span></label>
+        </p>
+        <p id="line" aria-live="polite"></p>
+        <p id="f-summary" class="by-ring fine-only"></p>
+        <dl class="first">
+          <dt class="rough"><label for="k-class">Class</label></dt>
+          <dd class="rough"><span class="choice"><select id="k-class" aria-describedby="d-class f-subclass"></select> <label class="check"><input type="checkbox" id="keep-class"> Keep<span class="unseen"> the class</span></label></span> <div class="says"><small id="d-class"></small> <small id="f-subclass"></small></div>
+            <details class="what">
+              <summary>What each class is</summary>
+              <dl id="about-class">
+                <dt data-id="barbarian">Barbarian</dt><dd>A fighter of fury who rages: hits harder and shrugs off blows, often in no armor at all. Strength first. Hit Die d12, the biggest there is. No spells.</dd>
+                <dt data-id="bard">Bard</dt><dd>A performer whose words and music are magic. Casts spells with Charisma, lifts allies with Bardic Inspiration, and has more skills than most. Hit Die d8.</dd>
+                <dt data-id="cleric">Cleric</dt><dd>A priest who works a god's power. Casts spells with Wisdom, heals and wards, turns the undead, and can wear armor and carry a shield. Hit Die d8.</dd>
+                <dt data-id="druid">Druid</dt><dd>A keeper of the wild. Casts spells of nature with Wisdom and, from level 2, takes the shapes of beasts. Hit Die d8.</dd>
+                <dt data-id="fighter">Fighter</dt><dd>A master of every weapon and armor. Strength or Dexterity first. More attacks than anyone, Second Wind to mend in a fight, and Action Surge for one more action. Hit Die d10. No spells.</dd>
+                <dt data-id="monk">Monk</dt><dd>A martial artist who fights unarmed and unarmored, quick and hard to pin down. Dexterity and Wisdom. Hit Die d8. No spells.</dd>
+                <dt data-id="paladin">Paladin</dt><dd>A warrior bound by an oath. Strength and Charisma. Heavy armor, healing hands, and spells from level 1. Hit Die d10.</dd>
+                <dt data-id="ranger">Ranger</dt><dd>A hunter and tracker of the wilds. Dexterity and Wisdom. Good with bow or blade, with a few spells of nature from level 1. Hit Die d10.</dd>
+                <dt data-id="rogue">Rogue</dt><dd>A thief, scout or spy. Dexterity first. Sneak Attack for heavy damage on one well-placed hit, and Expertise in skills. Hit Die d8. No spells.</dd>
+                <dt data-id="sorcerer">Sorcerer</dt><dd>Born with magic. Casts spells with Charisma and bends them with Metamagic. Few spells, used freely. Hit Die d6.</dd>
+                <dt data-id="warlock">Warlock</dt><dd>Magic from a pact with an otherworldly patron. Casts with Charisma: few spell slots, but they come back on a Short Rest, with Eldritch Invocations besides. Hit Die d8.</dd>
+                <dt data-id="wizard">Wizard</dt><dd>A scholar of magic. Casts with Intelligence from a spellbook, with the longest list of spells of any class. Hit Die d6.</dd>
+              </dl>
+            </details></dd>
+          <dt class="rough"><label for="k-species">Species</label></dt>
+          <dd class="rough"><span class="choice"><select id="k-species" aria-describedby="d-species"></select> <label class="check"><input type="checkbox" id="keep-species"> Keep<span class="unseen"> the species</span></label></span> <div class="says"><small id="d-species"></small> <small id="f-speciesTraits" hidden></small></div>
+            <details class="what">
+              <summary>What each species is</summary>
+              <dl id="about-species">
+                <dt data-id="dragonborn">Dragonborn</dt><dd>Kin to dragons. Draconic Ancestry: a kind of dragon, which sets a kind of damage. Breath Weapon: breathe that damage in a cone or a line in place of one attack. Damage Resistance to it. Darkvision, 60 feet. Draconic Flight from level 5. Speed 30 feet.</dd>
+                <dt data-id="dwarf">Dwarf</dt><dd>Hardy folk of stone. Darkvision, 120 feet. Dwarven Resilience: resistance to Poison damage, and Advantage on saves against being Poisoned. Dwarven Toughness: 1 more Hit Point every level. Stonecunning: Tremorsense for a while when touching stone. Speed 30 feet.</dd>
+                <dt data-id="elf">Elf</dt><dd>Long-lived and touched by the Feywild. Darkvision, 60 feet. Elven Lineage: Drow, High Elf or Wood Elf, each with spells of its own. Fey Ancestry: Advantage on saves against being Charmed. Keen Senses: one of Insight, Perception or Survival. Trance: no need of sleep, and a Long Rest in 4 hours. Speed 30 feet.</dd>
+                <dt data-id="gnome">Gnome</dt><dd>Small, clever and hard to fool. Darkvision, 60 feet. Gnomish Cunning: Advantage on Intelligence, Wisdom and Charisma saving throws. Gnomish Lineage: Forest Gnome or Rock Gnome, each with spells of its own. Speed 30 feet.</dd>
+                <dt data-id="goliath">Goliath</dt><dd>Towering kin of giants. Giant Ancestry: one gift from a kind of giant, used a few times a day. Powerful Build: carries as a larger creature does, and Advantage on checks to end being Grappled. Large Form from level 5. Speed 35 feet.</dd>
+                <dt data-id="halfling">Halfling</dt><dd>Small and lucky. Brave: Advantage on saves against being Frightened. Halfling Nimbleness: can move through the space of anything bigger. Luck: a 1 rolled on a d20 can be rolled again. Naturally Stealthy: can hide behind a creature a size bigger. Speed 30 feet.</dd>
+                <dt data-id="human">Human</dt><dd>Found everywhere, good at anything. Resourceful: Heroic Inspiration after every Long Rest. Skillful: one more skill of your choice. Versatile: an Origin feat of your choice. Speed 30 feet.</dd>
+                <dt data-id="orc">Orc</dt><dd>Strong, and hard to put down. Adrenaline Rush: Dash as a Bonus Action and gain Temporary Hit Points, a few times between rests. Darkvision, 120 feet. Relentless Endurance: once a day, drop to 1 Hit Point instead of 0. Speed 30 feet.</dd>
+                <dt data-id="tiefling">Tiefling</dt><dd>Marked by the Lower Planes. Darkvision, 60 feet. Fiendish Legacy: Abyssal, Chthonic or Infernal, each with a resistance and spells of its own. Otherworldly Presence: the Thaumaturgy cantrip. Speed 30 feet.</dd>
+              </dl>
+            </details></dd>
+          <dt id="lineage-name" class="full fine" hidden><label for="k-lineage" id="lineage-label">Lineage</label></dt>
+          <dd id="lineage-part" class="full fine" hidden><span class="choice"><select id="k-lineage" aria-describedby="d-lineage"></select> <label class="check"><input type="checkbox" id="keep-lineage"> Keep<span class="unseen"> the lineage</span></label></span> <div class="says"><small id="d-lineage"></small> <small>Its spells are with the others, below.</small></div>
+            <details class="what">
+              <summary>What each of these is</summary>
+              <dl id="about-lineage">
+                <dt data-id="drow">Drow</dt><dd>Elves of the Underdark. Darkvision reaches 120 feet. The Dancing Lights cantrip; Faerie Fire from level 3 and Darkness from level 5.</dd>
+                <dt data-id="high">High Elf</dt><dd>Elves of the crossings to the Feywild. The Prestidigitation cantrip, which can be swapped for another wizard cantrip after a Long Rest; Detect Magic from level 3 and Misty Step from level 5.</dd>
+                <dt data-id="wood">Wood Elf</dt><dd>Elves of the old forests. Speed 35 feet. The Druidcraft cantrip; Longstrider from level 3 and Pass without Trace from level 5.</dd>
+                <dt data-id="forest">Forest Gnome</dt><dd>The Minor Illusion cantrip, and Speak with Animals always prepared, cast a few times a day without a slot.</dd>
+                <dt data-id="rock">Rock Gnome</dt><dd>The Mending and Prestidigitation cantrips, and the knack of making tiny clockwork devices.</dd>
+                <dt data-id="abyssal">Abyssal</dt><dd>Resistance to Poison damage. The Poison Spray cantrip; Ray of Sickness from level 3 and Hold Person from level 5.</dd>
+                <dt data-id="chthonic">Chthonic</dt><dd>Resistance to Necrotic damage. The Chill Touch cantrip; False Life from level 3 and Ray of Enfeeblement from level 5.</dd>
+                <dt data-id="infernal">Infernal</dt><dd>Resistance to Fire damage. The Fire Bolt cantrip; Hellish Rebuke from level 3 and Darkness from level 5.</dd>
+              </dl>
+            </details></dd>
+          <dt class="rough"><label for="level">Level</label></dt>
+          <dd class="rough"><select id="level"></select></dd>
+          <dt class="full fine"><label for="k-alignment">Alignment</label></dt>
+          <dd class="full fine"><span class="choice"><select id="k-alignment" aria-describedby="f-alignmentGist"></select> <label class="check"><input type="checkbox" id="keep-alignment"> Keep<span class="unseen"> the alignment</span></label></span> <div class="says"><small id="f-alignmentGist"></small></div></dd>
+        </dl>
+        <ul class="scores rough" aria-label="Ability scores">
+          <li><abbr title="Strength">STR</abbr> <span id="f-str"></span></li>
+          <li><abbr title="Dexterity">DEX</abbr> <span id="f-dex"></span></li>
+          <li><abbr title="Constitution">CON</abbr> <span id="f-con"></span></li>
+          <li><abbr title="Intelligence">INT</abbr> <span id="f-int"></span></li>
+          <li><abbr title="Wisdom">WIS</abbr> <span id="f-wis"></span></li>
+          <li><abbr title="Charisma">CHA</abbr> <span id="f-cha"></span></li>
+        </ul>
+        <details class="change" id="change-scores">
+          <summary>Change ability scores</summary>
+          <p class="small">Type the six scores as they are before the background raises any. Three ways to come by them: the standard array (15, 14, 13, 12, 10, 8) in any order; point buy (every score starts at 8, and 27 points buy more: a 9 costs 1, a 10 costs 2, 11 is 3, 12 is 4, 13 is 5, 14 is 7 and 15 is 9); or four six-sided dice rolled for each, the lowest die left out.</p>
+          <fieldset>
+          <legend>The six scores</legend>
+          <ul class="score-inputs">
+            <li><label for="s-str">Strength</label> <input type="number" id="s-str" min="3" max="18" inputmode="numeric" aria-describedby="sd-str"> <small id="sd-str">Lifting, pushing, and hitting hard.</small></li>
+            <li><label for="s-dex">Dexterity</label> <input type="number" id="s-dex" min="3" max="18" inputmode="numeric" aria-describedby="sd-dex"> <small id="sd-dex">Quickness, balance, and a steady hand.</small></li>
+            <li><label for="s-con">Constitution</label> <input type="number" id="s-con" min="3" max="18" inputmode="numeric" aria-describedby="sd-con"> <small id="sd-con">Health and staying power; it adds to Hit Points.</small></li>
+            <li><label for="s-int">Intelligence</label> <input type="number" id="s-int" min="3" max="18" inputmode="numeric" aria-describedby="sd-int"> <small id="sd-int">Reasoning and memory.</small></li>
+            <li><label for="s-wis">Wisdom</label> <input type="number" id="s-wis" min="3" max="18" inputmode="numeric" aria-describedby="sd-wis"> <small id="sd-wis">Noticing things, and good sense.</small></li>
+            <li><label for="s-cha">Charisma</label> <input type="number" id="s-cha" min="3" max="18" inputmode="numeric" aria-describedby="sd-cha"> <small id="sd-cha">Confidence, and sway over others.</small></li>
+          </ul>
+          </fieldset>
+          <p><label for="k-raise">The background raises</label> <select id="k-raise" aria-describedby="raise-help"></select></p>
+          <p class="small" id="raise-help">A background raises three abilities it names: one by 2 and another by 1, or all three by 1.</p>
+          <p id="score-count"></p>
+          <p class="warn" id="score-warning" role="status"></p>
+          <p><label class="check"><input type="checkbox" id="keep-scores"> Keep these scores</label></p>
+        </details>
+        <dl>
+          <dt class="rough"><label for="k-background">Background</label></dt>
+          <dd class="rough"><span class="choice"><select id="k-background" aria-describedby="d-background"></select> <label class="check"><input type="checkbox" id="keep-background"> Keep<span class="unseen"> the background</span></label></span> <div class="says"><small id="d-background"></small> <small id="f-tool" hidden></small></div>
+            <details class="what">
+              <summary>What each background is</summary>
+              <dl id="about-background">
+                <dt data-id="acolyte">Acolyte</dt><dd>Raised in the service of a temple. Raises Intelligence, Wisdom or Charisma. Feat: Magic Initiate (Cleric). Skills: Insight and Religion. Tool: Calligrapher's Supplies.</dd>
+                <dt data-id="criminal">Criminal</dt><dd>A living made outside the law. Raises Dexterity, Constitution or Intelligence. Feat: Alert. Skills: Sleight of Hand and Stealth. Tool: Thieves' Tools.</dd>
+                <dt data-id="sage">Sage</dt><dd>Years among books and scrolls. Raises Constitution, Intelligence or Wisdom. Feat: Magic Initiate (Wizard). Skills: Arcana and History. Tool: Calligrapher's Supplies.</dd>
+                <dt data-id="soldier">Soldier</dt><dd>Trained for war from youth. Raises Strength, Dexterity or Constitution. Feat: Savage Attacker. Skills: Athletics and Intimidation. Tool: one kind of Gaming Set.</dd>
+              </dl>
+            </details></dd>
+          <dt id="feat-name-row" class="full fine" hidden><label for="k-feat">Origin feat</label></dt>
+          <dd id="feat-part" class="full fine" hidden><span class="choice"><select id="k-feat" aria-describedby="d-feat origin-warning"></select> <label class="check"><input type="checkbox" id="keep-feat"> Keep<span class="unseen"> the origin feat</span></label></span> <div class="says"><small id="d-feat"></small> <small class="warn" id="origin-warning" role="status"></small></div>
+            <details class="what">
+              <summary>What each feat is</summary>
+              <dl id="about-feat">
+                <dt data-id="alert">Alert</dt><dd>Add your Proficiency Bonus to Initiative, and after rolling it you may swap places in the order with a willing ally.</dd>
+                <dt data-id="magic-initiate">Magic Initiate</dt><dd>Two cantrips and one spell of level 1 from the cleric, druid or wizard list. The spell can be cast once a day without a slot. Can be taken again with another list.</dd>
+                <dt data-id="savage-attacker">Savage Attacker</dt><dd>Once a turn when you hit with a weapon, roll its damage dice twice and use either roll.</dd>
+                <dt data-id="skilled">Skilled</dt><dd>Three more skills or tools of your choice. Here they are taken as skills. Can be taken again.</dd>
+              </dl>
+            </details></dd>
+          <dt class="rough">Hit points</dt><dd class="rough" id="f-hitPoints"></dd>
+          <dt class="full fine">Armor class</dt><dd class="full fine" id="f-armorClass"></dd>
+          <dt class="rough">Speed</dt><dd class="rough" id="f-speed"></dd>
+          <dt class="full">Saving throws</dt><dd class="full" id="f-saves"></dd>
+          <dt class="full fine">Skills</dt>
+          <dd class="full fine"><span id="f-skills"></span>
+            <details class="change" id="change-skills">
+              <summary>Change skills</summary>
+              <p class="small">Tick the skills this character is trained in. The background's own are always had. A skill adds your Proficiency Bonus to checks made with it.</p>
+              <p id="skill-count"></p>
+              <fieldset>
+              <legend>Skills</legend>
+              <ul id="skill-pick">
+                <li><label class="check"><input type="checkbox" value="acrobatics" aria-describedby="sk-acrobatics"> Acrobatics</label> <small id="sk-acrobatics">Dexterity. Keep your feet where it is hard to, or pull off a stunt.</small></li>
+                <li><label class="check"><input type="checkbox" value="animal-handling" aria-describedby="sk-animal-handling"> Animal Handling</label> <small id="sk-animal-handling">Wisdom. Calm an animal, train it, or get it to do as you want.</small></li>
+                <li><label class="check"><input type="checkbox" value="arcana" aria-describedby="sk-arcana"> Arcana</label> <small id="sk-arcana">Intelligence. Recall lore of spells, magic items and the planes.</small></li>
+                <li><label class="check"><input type="checkbox" value="athletics" aria-describedby="sk-athletics"> Athletics</label> <small id="sk-athletics">Strength. Jump far, swim in rough water, or break something.</small></li>
+                <li><label class="check"><input type="checkbox" value="deception" aria-describedby="sk-deception"> Deception</label> <small id="sk-deception">Charisma. Tell a lie that is believed, or carry off a disguise.</small></li>
+                <li><label class="check"><input type="checkbox" value="history" aria-describedby="sk-history"> History</label> <small id="sk-history">Intelligence. Recall lore of past events, people, nations and cultures.</small></li>
+                <li><label class="check"><input type="checkbox" value="insight" aria-describedby="sk-insight"> Insight</label> <small id="sk-insight">Wisdom. Read a person's mood and what they mean to do.</small></li>
+                <li><label class="check"><input type="checkbox" value="intimidation" aria-describedby="sk-intimidation"> Intimidation</label> <small id="sk-intimidation">Charisma. Awe or threaten someone into doing what you want.</small></li>
+                <li><label class="check"><input type="checkbox" value="investigation" aria-describedby="sk-investigation"> Investigation</label> <small id="sk-investigation">Intelligence. Find what is buried in books, or work out how a thing works.</small></li>
+                <li><label class="check"><input type="checkbox" value="medicine" aria-describedby="sk-medicine"> Medicine</label> <small id="sk-medicine">Wisdom. Name an illness, or tell what killed the newly dead.</small></li>
+                <li><label class="check"><input type="checkbox" value="nature" aria-describedby="sk-nature"> Nature</label> <small id="sk-nature">Intelligence. Recall lore of land, plants, animals and weather.</small></li>
+                <li><label class="check"><input type="checkbox" value="perception" aria-describedby="sk-perception"> Perception</label> <small id="sk-perception">Wisdom. Notice, by any sense, what is easy to miss.</small></li>
+                <li><label class="check"><input type="checkbox" value="performance" aria-describedby="sk-performance"> Performance</label> <small id="sk-performance">Charisma. Act, tell a story, play music or dance.</small></li>
+                <li><label class="check"><input type="checkbox" value="persuasion" aria-describedby="sk-persuasion"> Persuasion</label> <small id="sk-persuasion">Charisma. Win someone over honestly and with grace.</small></li>
+                <li><label class="check"><input type="checkbox" value="religion" aria-describedby="sk-religion"> Religion</label> <small id="sk-religion">Intelligence. Recall lore of gods, rites and holy symbols.</small></li>
+                <li><label class="check"><input type="checkbox" value="sleight-of-hand" aria-describedby="sk-sleight-of-hand"> Sleight of Hand</label> <small id="sk-sleight-of-hand">Dexterity. Pick a pocket, palm something small, or do a trick of the hands.</small></li>
+                <li><label class="check"><input type="checkbox" value="stealth" aria-describedby="sk-stealth"> Stealth</label> <small id="sk-stealth">Dexterity. Go unnoticed: move quietly and keep hidden.</small></li>
+                <li><label class="check"><input type="checkbox" value="survival" aria-describedby="sk-survival"> Survival</label> <small id="sk-survival">Wisdom. Follow tracks, forage, find the way, or keep clear of nature's dangers.</small></li>
+              </ul>
+              </fieldset>
+              <p class="warn" id="skill-warning" role="status"></p>
+              <p><label class="check"><input type="checkbox" id="keep-skills"> Keep these skills</label></p>
+            </details></dd>
+          <dt class="full fine"><label for="k-weapon">Weapon</label></dt>
+          <dd class="full fine"><span class="choice"><select id="k-weapon" aria-describedby="f-weaponDetail"></select> <label class="check"><input type="checkbox" id="keep-weapon"> Keep<span class="unseen"> the weapon</span></label></span> <div class="says"><small id="f-weaponDetail"></small></div></dd>
+          <dt class="short rough" id="key-spells-name">Spells</dt><dd class="short rough" id="f-keySpells"></dd>
+          <dt class="short rough" id="weapon-line-name">Weapon</dt><dd class="short rough" id="f-weaponLine"></dd>
+          <dt class="short full fine" id="all-spells-name">Spells</dt><dd class="short full fine" id="f-allSpells"></dd>
+          <dt class="full fine">Armor</dt><dd class="full fine" id="f-armor"></dd>
+          <dt class="full">Feats</dt><dd class="full" id="f-feats"></dd>
+          <dt class="full">Features</dt><dd class="full" id="f-features"></dd>
+          <dt id="play-name" class="rough">In play</dt><dd class="rough" id="f-play"></dd>
+          <dt class="full">Starting kit</dt><dd class="full"><span id="f-kit"></span> <small>The book's first choice for the class and the background. The weapon and armor above are the cauldron's own.</small></dd>
+        </dl>
+        <section class="spellcraft" id="spells-part" aria-labelledby="spells-name" hidden>
+          <h3 id="spells-name">Spells</h3>
+          <p id="f-casting"></p>
+          <div id="own-spells">
+            <h4 id="cantrips-name">Cantrips</h4>
+            <ul class="spells" id="s-cantrips" aria-labelledby="cantrips-name"></ul>
+            <div id="s-prepared"></div>
+            <h4 id="book-name">Also in the spellbook</h4>
+            <div id="s-book"></div>
+            <p class="keep-spells"><label class="check"><input type="checkbox" id="keep-spells"> Keep these spells</label></p>
+            <details class="change" id="change-spells">
+              <summary>Change spells</summary>
+              <p class="small">Tick the ones this character has. They are kept while the rest goes on changing.</p>
+              <p id="pick-count"></p>
+              <div id="pick"></div>
+              <p class="warn" id="spell-warning" role="status"></p>
+            </details>
+          </div>
+          <div id="s-extras"></div>
+          <div id="feat-spells" hidden>
+            <h4 id="feat-name"></h4>
+            <p class="small" id="feat-casting"></p>
+            <ul class="spells" id="s-feat" aria-labelledby="feat-name"></ul>
+            <p class="keep-spells"><label class="check"><input type="checkbox" id="keep-initiate"> Keep these spells<span class="unseen"> of the feat</span></label></p>
+            <details class="change" id="change-feat">
+              <summary>Change the feat's spells</summary>
+              <p class="small">Tick two cantrips and one spell of level 1. They are kept while the rest goes on changing.</p>
+              <p id="feat-count"></p>
+              <div id="feat-pick"></div>
+              <p class="warn" id="feat-warning" role="status"></p>
+            </details>
+          </div>
+        </section>
+        <p class="small full">A spell's words are the opening of its entry in the SRD.</p>
+        <p class="controls by-ring onward">
+          <button type="button" id="unrefine" class="fine-only"><span aria-hidden="true">← </span>Back to roughing out</button>
+          <button type="button" id="refine" class="rough next">Next: refine<span aria-hidden="true"> →</span></button>
+          <button type="button" class="to-form fine-only">Tweak by hand</button>
+          <button type="button" id="done" class="fine-only next">Done<span aria-hidden="true"> →</span></button>
+        </p>
+        <p class="controls done-only onward">
+          <button type="button" id="undone"><span aria-hidden="true">← </span>Back to refining</button>
+          <button type="button" id="tweak">Tweak by hand</button>
+        </p>
+      </section>
+    </div>
+
+    <!-- One overlay for every spell in the list to change them from: filled when asked for. -->
+    <dialog id="spell-about" class="spell-about" aria-labelledby="about-name" closedby="any">
+      <h3 id="about-name"></h3>
+      <p class="small" id="about-facts"></p>
+      <p id="about-gist"></p>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
+
+    <section aria-labelledby="before-name" id="before-part" hidden>
+      <h2 id="before-name">Before</h2>
+      <ul class="before" id="before"></ul>
+    </section>
+
+    <footer class="small">
+      <p>This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd">https://www.dndbeyond.com/srd</a>. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p>
+    </footer>
+  </main>
+  <script type="module" src="src/page.js"></script>
+</body>
+</html>

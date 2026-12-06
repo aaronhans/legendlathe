@@ -1,0 +1,509 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Legend Lathe character, version 0.1 (draft)",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "rules",
+    "name",
+    "size",
+    "species",
+    "classes",
+    "level",
+    "background",
+    "alignment",
+    "abilities",
+    "proficiencyBonus",
+    "hitPoints",
+    "armorClass",
+    "speed",
+    "proficiencies",
+    "feats",
+    "features",
+    "attacks",
+    "armor",
+    "equipment",
+    "spellcasting",
+    "madeWith"
+  ],
+  "properties": {
+    "format": {
+      "const": "legend-lathe-character"
+    },
+    "version": {
+      "type": "string"
+    },
+    "rules": {
+      "type": "object",
+      "required": [
+        "system",
+        "source"
+      ],
+      "properties": {
+        "system": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      }
+    },
+    "name": {
+      "type": "string"
+    },
+    "size": {
+      "enum": [
+        "Tiny",
+        "Small",
+        "Medium",
+        "Large",
+        "Huge",
+        "Gargantuan"
+      ]
+    },
+    "species": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "traits"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "lineage": {
+          "type": "object",
+          "required": [
+            "id",
+            "name"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "traits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "classes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "level",
+          "hitDie"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer"
+          },
+          "hitDie": {
+            "type": "string"
+          },
+          "subclass": {
+            "type": "string"
+          },
+          "hitDiceSpent": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "level": {
+      "type": "integer"
+    },
+    "background": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "alignment": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "abilities": {
+      "type": "object",
+      "required": [
+        "str",
+        "dex",
+        "con",
+        "int",
+        "wis",
+        "cha"
+      ],
+      "properties": {
+        "str": {
+          "$ref": "#/$defs/ability"
+        },
+        "dex": {
+          "$ref": "#/$defs/ability"
+        },
+        "con": {
+          "$ref": "#/$defs/ability"
+        },
+        "int": {
+          "$ref": "#/$defs/ability"
+        },
+        "wis": {
+          "$ref": "#/$defs/ability"
+        },
+        "cha": {
+          "$ref": "#/$defs/ability"
+        }
+      }
+    },
+    "proficiencyBonus": {
+      "type": "integer"
+    },
+    "hitPoints": {
+      "type": "object",
+      "required": [
+        "max"
+      ],
+      "properties": {
+        "max": {
+          "type": "integer"
+        },
+        "current": {
+          "type": "integer"
+        },
+        "temporary": {
+          "type": "integer"
+        }
+      }
+    },
+    "armorClass": {
+      "type": "integer"
+    },
+    "speed": {
+      "type": "object",
+      "required": [
+        "walk",
+        "unit"
+      ],
+      "properties": {
+        "walk": {
+          "type": "integer"
+        },
+        "unit": {
+          "const": "ft"
+        }
+      }
+    },
+    "proficiencies": {
+      "type": "object",
+      "required": [
+        "savingThrows",
+        "skills",
+        "tools"
+      ],
+      "properties": {
+        "savingThrows": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "str",
+              "dex",
+              "con",
+              "int",
+              "wis",
+              "cha"
+            ]
+          }
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "feats": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "fightingStyles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "attacks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "bonus",
+          "proficient",
+          "damage"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "weapon": {
+            "type": "string"
+          },
+          "bonus": {
+            "type": "integer"
+          },
+          "proficient": {
+            "type": "boolean"
+          },
+          "damage": {
+            "type": "object",
+            "required": [
+              "dice",
+              "modifier",
+              "type"
+            ],
+            "properties": {
+              "dice": {
+                "type": "string"
+              },
+              "modifier": {
+                "type": "integer"
+              },
+              "type": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "armor": {
+      "type": "object",
+      "required": [
+        "shield"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "shield": {
+          "type": "boolean"
+        }
+      }
+    },
+    "equipment": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "spellcasting": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source",
+          "ability",
+          "attackBonus",
+          "saveDC",
+          "cantrips",
+          "prepared"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "ability": {
+            "enum": [
+              "int",
+              "wis",
+              "cha"
+            ]
+          },
+          "attackBonus": {
+            "type": "integer"
+          },
+          "saveDC": {
+            "type": "integer"
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "slotsAre": {
+            "enum": [
+              "spell",
+              "pact"
+            ]
+          },
+          "cantrips": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/spell"
+            }
+          },
+          "prepared": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/spell"
+            }
+          },
+          "spellbook": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/spell"
+            }
+          },
+          "slotsSpent": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "madeWith": {
+      "type": "object",
+      "required": [
+        "tool"
+      ],
+      "properties": {
+        "tool": {
+          "type": "string"
+        },
+        "recipe": {
+          "type": "object"
+        }
+      }
+    },
+    "inPlay": {
+      "type": "object",
+      "properties": {
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "exhaustion": {
+          "type": "integer"
+        },
+        "heroicInspiration": {
+          "type": "boolean"
+        },
+        "deathSaves": {
+          "type": "object",
+          "required": [
+            "successes",
+            "failures"
+          ],
+          "properties": {
+            "successes": {
+              "type": "integer"
+            },
+            "failures": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ability": {
+      "type": "object",
+      "required": [
+        "name",
+        "score",
+        "modifier"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "score": {
+          "type": "integer"
+        },
+        "modifier": {
+          "type": "integer"
+        }
+      }
+    },
+    "spell": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "level"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "level": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

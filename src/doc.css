@@ -1,0 +1,17 @@
+/* A page of documentation, in the forge's colors: for reading, so a narrower measure and plain tables. */
+.doc { max-inline-size: 54rem; }
+.doc h2 { margin-block-start: 2.6rem; }
+.doc h3 { font-size: 1.1rem; margin-block: 1.6rem 0.4rem; }
+.doc p, .doc li { max-inline-size: 70ch; }
+.doc .status { padding: 0.7rem 1rem; border: 1px solid var(--brass-deep); border-radius: 2px; background: var(--iron); }
+.doc code, .doc pre { font: 0.9rem/1.5 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: var(--ember-hot); }
+.doc pre { margin-block: 0.8rem; padding: 0.9rem 1.1rem; overflow-x: auto; color: var(--ash); background: var(--soot); border: 1px solid var(--iron-edge); border-radius: 2px; tab-size: 2; }
+.doc pre code { color: inherit; }
+.doc .scroll { overflow-x: auto; }
+.doc table { inline-size: 100%; border-collapse: collapse; margin-block: 0.8rem; }
+.doc th, .doc td { padding: 0.45rem 0.7rem; border-block-end: 1px solid var(--iron-edge); text-align: start; vertical-align: top; }
+.doc th { font: 400 1rem var(--carved); letter-spacing: 0.04em; color: var(--brass); }
+.doc td:first-child { white-space: nowrap; }
+.doc nav ul { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; margin: 0; padding: 0; list-style: none; }
+.doc footer { margin-block-start: 3rem; border-block-start: 1px solid var(--iron-edge); color: var(--ash-quiet); font-size: 0.85rem; }
+.doc footer a { overflow-wrap: anywhere; }
