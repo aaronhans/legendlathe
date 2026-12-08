@@ -13,7 +13,7 @@ import { ABILITIES, ABILITY_NAMES, POINT_COST, POINTS, SPECIES, CLASSES, BACKGRO
 import { SPELLS } from './spells.js';
 import { toCharacter, fileName } from './format.js';
 import { parse, serialize, recipe, make, step, added } from './state.js';
-import { LIMIT, slotAngle, pulls, generate, FEAT_CHOICES, skillId } from './make.js';
+import { LIMIT, slotAngle, pulls, generate, FEAT_CHOICES, CHOICE_TABLES, skillId } from './make.js';
 
 /** The ring's radius, as a share of the pad's width. Matches the viewBox of the drawing in the page. */
 const RING = 0.41;
@@ -28,7 +28,7 @@ const KEPT = 6;
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const pad = $('pad'), marker = $('marker'), lines = $('lines');
 /** What is only read. */
-const FIELDS = ['speciesTraits', 'subclass', 'tool', 'alignmentGist', 'hitPoints', 'armorClass', 'speed', 'saves', 'skills', 'weaponDetail', 'armor', 'feats', 'features', 'play', 'kit'];
+const FIELDS = ['speciesTraits', 'subclass', 'tool', 'alignmentGist', 'hitPoints', 'armorClass', 'speed', 'initiative', 'passive', 'saves', 'skills', 'otherSkills', 'senses', 'resistances', 'weaponDetail', 'armor', 'feats', 'features', 'play', 'kit'];
 /** What can be chosen by hand and kept: the name, typed; the rest, from a list. */
 const PARTS = /** @type {const} */ (['name', 'species', 'class', 'background', 'alignment', 'weapon']);
 const LISTS = { species: SPECIES, class: CLASSES, background: BACKGROUNDS, alignment: ALIGNMENTS, weapon: WEAPONS };
@@ -148,6 +148,56 @@ function showByHand(/** @type {ReturnType<typeof generate>} */ made) {
     : method === 'buy' && cost === null ? 'A score below 8 or above 15 cannot be bought with points.'
       : method === 'buy' && /** @type {number} */ (left) < 0 ? `Point buy spends ${POINTS} points, and these cost ${cost}.` : '';
 
+  // Ability Score Improvements: a row for each, by the level it came at, with where its two points went.
+  const { improvements, boon } = made;
+  $('improve-part').hidden = improvements.levels.length === 0;
+  if (shown.improvedAt !== improvements.levels.join()) {
+    shown.improvedAt = improvements.levels.join();
+    $('improve-list').replaceChildren(...improvements.levels.map((level, n) => {
+      const li = document.createElement('li');
+      li.append(Object.assign(document.createElement('span'), { className: 'at', textContent: `Level ${level}` }), ...[0, 1].flatMap((half) => {
+        const choice = Object.assign(document.createElement('select'), { id: `i-${n}-${half}`, className: 'rise' });
+        choice.setAttribute('aria-label', `Improvement at level ${level}: the ${half ? 'second' : 'first'} point goes to`);
+        choice.setAttribute('aria-describedby', 'improve-help');
+        choice.append(...ABILITIES.map((ability) => new Option(ABILITY_NAMES[ability], ability)), ...(half ? [] : [new Option('Grappler (a feat, in its place)', 'grappler')]));
+        return [half ? ' and ' : ' ', '+1 ', choice];
+      }));
+      return li;
+    }));
+  }
+  improvements.levels.forEach((_, n) => [0, 1].forEach((half) => {
+    const choice = /** @type {HTMLSelectElement} */ ($(`i-${n}-${half}`)), to = improvements.points[n * 2 + half];
+    // A point with nowhere to go (every score at 20 already) shows no ability.
+    choice.value = to ?? '';
+  }));
+  $('improve-warning').textContent = [improvements.lost ? `${improvements.lost} ${improvements.lost === 1 ? 'point was' : 'points were'} put on a score already at 20, and lost.` : '', ...improvements.amiss].join(' ').trim();
+  // Hit points rolled, level by level.
+  say('hp-rolls', made.hp.rolls.join(' '));
+  $('hp-warning').textContent = made.hp.wrong.length ? `A d${made.hp.die} cannot show ${made.hp.wrong.join(' or ')}.` : '';
+
+  // The Epic Boon, at level 19: which, and where its one point goes (only where the boon allows).
+  $('boon-part').hidden = !boon;
+  if (boon) {
+    const which = boon.options.map((option) => option.id).join();
+    if (shown.boons !== which) {
+      shown.boons = which;
+      control('boon').replaceChildren(...boon.options.map((option) => new Option(option.name, option.id)));
+    }
+    control('boon').value = boon.id;
+    const may = boon.options.find((option) => option.id === boon.id)?.raise ?? ABILITIES;
+    if (shown.boonMay !== may.join()) {
+      shown.boonMay = may.join();
+      control('boon-to').replaceChildren(...may.map((ability) => new Option(ABILITY_NAMES[/** @type {keyof typeof ABILITY_NAMES} */ (ability)], ability)));
+    }
+    control('boon-to').value = boon.to;
+    // An Ability Score Improvement taken in its place has a second point.
+    $('boon-second').hidden = !boon.to2;
+    if (!control('boon-to2').options.length) control('boon-to2').replaceChildren(...ABILITIES.map((ability) => new Option(ABILITY_NAMES[ability], ability)));
+    if (boon.to2) control('boon-to2').value = boon.to2;
+    $('boon-warning').textContent = boon.options.find((option) => option.id === boon.id)?.two || boon.id !== 'grappler' ? '' : improvements.amiss.join(' ');
+    say('d-boon', about('boon', boon.id));
+  }
+
   for (const input of $('skill-pick').querySelectorAll('input')) {
     const fixed = skillChoice.fixed.some((skill) => skillId(skill) === input.value);
     input.checked = fixed || skillChoice.own.some((skill) => skillId(skill) === input.value);
@@ -169,6 +219,53 @@ function showByHand(/** @type {ReturnType<typeof generate>} */ made) {
     $('origin-warning').textContent = feat.again ? 'The background gives this already. Only Skilled, or Magic Initiate with another list, can be taken twice.'
       : feat.second ? 'The spells of a second Magic Initiate are not worked out here yet: those below are the background\'s.' : '';
   }
+}
+
+/**
+ * The further choices (`choices.js`): a row of the sheet for each that this character has, with what
+ * there is to choose from and what is chosen. The rows themselves, and the words for what each thing
+ * is, are in the page already (`scripts/make-choices.mjs`).
+ */
+function showPicks(/** @type {ReturnType<typeof generate>} */ made) {
+  for (const id of Object.keys(CHOICE_TABLES)) {
+    const pick = made.picks.find((each) => each.id === id);
+    $(`pick-name-${id}`).hidden = $(`pick-${id}`).hidden = !pick;
+    if (!pick) continue;
+    const place = $(`p-${id}`);
+    // What is chosen and not open to this character is listed too, so that it can be let go.
+    const listed = [...pick.options, ...pick.chosen.filter((each) => !pick.options.some((option) => option.id === each)).map((each) => ({ id: each, name: pick.names[pick.chosen.indexOf(each)] }))];
+    const key = listed.map((option) => option.id).join();
+    const amiss = [
+      pick.chosen.length !== pick.count ? `This character has ${pick.count}, not ${pick.chosen.length}.` : '',
+      pick.wrong.length ? `Not open to this character as they stand: ${pick.wrong.map((each) => pick.names[pick.chosen.indexOf(each)]).join(', ')}.` : '',
+    ].join(' ').trim();
+    if (place instanceof HTMLSelectElement) {
+      if (shown[`p-${id}`] !== key) {
+        shown[`p-${id}`] = key;
+        place.replaceChildren(...listed.map((option) => new Option(option.name, option.id)));
+      }
+      place.value = pick.chosen[0] ?? '';
+      say(`d-${id}`, about(id, pick.chosen[0] ?? ''));
+    } else {
+      if (shown[`p-${id}`] !== key) {
+        shown[`p-${id}`] = key;
+        place.replaceChildren(...listed.map((option) => {
+          const label = Object.assign(document.createElement('label'), { className: 'check' });
+          label.append(Object.assign(document.createElement('input'), { type: 'checkbox', value: option.id }), ` ${option.name}`);
+          const li = document.createElement('li');
+          li.append(label);
+          return li;
+        }));
+      }
+      for (const input of place.querySelectorAll('input')) input.checked = pick.chosen.includes(input.value);
+      // Every language known is said, not only those chosen.
+      say(`f-pick-${id}`, id === 'languages' ? made.languages : pick.names.join(', '));
+      $(`c-${id}`).textContent = `Chosen: ${pick.chosen.length} of ${pick.count}.`;
+    }
+    $(`w-${id}`).textContent = amiss;
+    /** @type {HTMLInputElement} */ ($(`keep-${id}`)).checked = pick.byHand;
+  }
+  say('f-tools', made.tools);
 }
 
 /** Work the character out from the state and show it. */
@@ -213,6 +310,7 @@ function show() {
   for (const field of FIELDS) say(`f-${field}`, made[field]);
   for (const part of ['species', 'class', 'background']) say(`d-${part}`, about(part, made.chosen[part]));
   showByHand(made);
+  showPicks(made);
   // The lineage, where the species has them: the choices are the species' own, named as its trait is.
   const lineage = made.lineage;
   $('lineage-name').hidden = $('lineage-part').hidden = !lineage;
@@ -675,7 +773,24 @@ for (const ability of ABILITIES) {
     act({ type: 'raise', ability, to: Number(/** @type {HTMLSelectElement} */ ($(`r-${ability}`)).value) });
   });
 }
-// One tick keeps both the scores and what the background raises, or lets both go.
+// Ability Score Improvements: every point as it now stands in the rows, in order. And the boon with where its point goes.
+$('improve-list').addEventListener('change', (e) => {
+  e.stopPropagation();
+  const points = /** @type {HTMLSelectElement[]} */ ([...$('improve-list').querySelectorAll('select')]).map((choice) => choice.value).filter(Boolean);
+  keep('rises', points.join('.') || undefined);
+});
+for (const part of ['boon', 'boon-to', 'boon-to2']) {
+  control(part).addEventListener('change', (e) => {
+    e.stopPropagation();
+    keep('boon', [control('boon').value, control('boon-to').value, ...($('boon-second').hidden ? [] : [control('boon-to2').value])].join('.'));
+  });
+}
+// Hit points rolled: the numbers typed, whatever is between them.
+$('hp-rolls').addEventListener('change', (e) => {
+  e.stopPropagation();
+  keep('hp', (/** @type {HTMLInputElement} */ (e.target).value.match(/\d+/g) ?? []).join('.') || undefined);
+});
+// One tick keeps the scores and all that raises them, or lets them go.
 keeper('scores').addEventListener('change', () => {
   act({ type: 'keepScores', on: keeper('scores').checked });
 });
@@ -701,6 +816,17 @@ for (const button of document.querySelectorAll('.to-form')) {
   });
 }
 $('afresh').addEventListener('click', () => change((now) => step(now, { type: 'afresh' })));
+
+// The further choices: one chosen from a list; or several ticked, which keeps exactly what is ticked; or Keep, which keeps what is on show.
+sheet.addEventListener('change', (e) => {
+  const el = e.target;
+  if (el instanceof HTMLSelectElement && el.dataset.pick) keep(el.dataset.pick, el.value);
+  else if (el instanceof HTMLInputElement && el.dataset.keepPick) act({ type: 'keepShown', part: el.dataset.keepPick, on: el.checked });
+  else if (el instanceof HTMLInputElement) {
+    const list = /** @type {HTMLElement | null} */ (el.closest('ul[data-pick]'));
+    if (list) keep(/** @type {string} */ (list.dataset.pick), [...list.querySelectorAll('input:checked')].map((input) => /** @type {HTMLInputElement} */ (input).value).join('.') || undefined);
+  }
+});
 
 // A name typed is kept as it is typed; an empty one hands the naming back to the ring.
 control('name').addEventListener('input', () => keep('name', control('name').value.trim() || undefined));

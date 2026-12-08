@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ABILITIES, ARRAY, POINTS, BACKGROUNDS, SPECIES, CLASSES, ALIGNMENTS, WEAPONS, SKILLS } from '../src/srd.js';
 import { BAG } from '../src/flavor.js';
-import { rng, LIMIT, skillId, FEAT_CHOICES } from '../src/make.js';
+import { rng, LIMIT, skillId, FEAT_CHOICES, CHOICE_TABLES } from '../src/make.js';
 import { parse, serialize, make, step, added, follow, cost, within, START } from '../src/state.js';
 
 const RUNS = Number(process.env.FUZZ) || 150;
@@ -56,6 +56,9 @@ function anything(rand, state) {
     () => kept('weapon', one(rand, Object.keys(WEAPONS))),
     () => kept('feat', one(rand, Object.keys(FEAT_CHOICES))),
     () => kept('name', one(rand, ['Pip', '', '  Zed  ', undefined])),
+    // One of the further choices: something from its table, or let go; or kept as it is on show.
+    () => { const choice = one(rand, Object.keys(CHOICE_TABLES)); return kept(choice, rand() < 0.2 ? undefined : [...Object.keys(CHOICE_TABLES[choice])].sort(() => rand() - 0.5).slice(0, 1 + whole(rand, 3)).join('.')); },
+    () => ({ type: 'keepShown', part: one(rand, Object.keys(CHOICE_TABLES)), on: rand() < 0.7 }),
     () => kept('skills', [...SKILLS].sort(() => rand() - 0.5).slice(0, whole(rand, 7)).map(skillId).join('.') || undefined),
     () => ({ type: 'keepShown', part: one(rand, ['name', 'species', 'class', 'background', 'alignment', 'weapon', 'spells', 'lineage', 'initiate', 'skills', 'feat']), on: rand() < 0.6 }),
     () => ({ type: 'method', method: one(rand, ['array', 'buy', 'roll']) }),
@@ -135,11 +138,10 @@ test('fuzz: whatever is done on the page, in whatever order, the state stays sou
   }
 });
 
-// (Up to level 18. At 19 an Epic Boon gives one more point, and which boon still follows the marker: it cannot be kept by hand yet.)
 test('fuzz: once refined, the six scores on the sheet do not move with the marker', () => {
   for (let seed = FIRST; seed < FIRST + RUNS; seed++) {
     const rand = rng(seed);
-    let state = step(step(parse('', rand), { type: 'level', level: 1 + whole(rand, 18) }), { type: 'refine', seed: whole(rand, 2 ** 32) });
+    let state = step(step(parse('', rand), { type: 'level', level: 1 + whole(rand, 20) }), { type: 'refine', seed: whole(rand, 2 ** 32) });
     const settled = JSON.stringify(make(state).abilities);
     for (let n = 0; n < 8; n++) {
       state = step(state, one(rand, [{ type: 'move', at: [rand() * 2 - 1, rand() * 2 - 1] }, { type: 'shuffle', seed: whole(rand, 2 ** 32) }]));

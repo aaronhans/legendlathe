@@ -126,8 +126,15 @@
         <tr><td><code>proficiencyBonus</code></td><td>number</td><td>As a plain number: <code>2</code>, not <code>"+2"</code>.</td></tr>
         <tr><td><code>hitPoints</code></td><td>object</td><td><code>max</code>; and <code>current</code> and <code>temporary</code>, which are optional (see <a href="#play">a character in play</a>).</td></tr>
         <tr><td><code>armorClass</code></td><td>number</td><td>With the armor and shield in <code>armor</code> counted.</td></tr>
-        <tr><td><code>speed</code></td><td>object</td><td><code>walk</code>, a number, in <code>unit</code> (<code>"ft"</code>).</td></tr>
-        <tr><td><code>proficiencies</code></td><td>object</td><td><code>savingThrows</code> (ability ids), <code>skills</code> (names) and <code>tools</code> (names). A bonus is the ability's modifier and the Proficiency Bonus.</td></tr>
+        <tr><td><code>initiative</code></td><td>number</td><td>Optional. What is added to an Initiative roll: the Dexterity modifier, and the Proficiency Bonus for one who has the Alert feat.</td></tr>
+        <tr><td><code>passivePerception</code></td><td>number</td><td>Optional. 10 and the Perception modifier.</td></tr>
+        <tr><td><code>skillModifiers</code></td><td>object</td><td>Optional. For each of the eighteen skills, by name, what is added to a check with it, everything counted: proficiency, Expertise, a bard's Jack of All Trades, a Thaumaturge's or Magician's bonus. A reader that has this need not work the numbers out from <code>proficiencies</code>.</td></tr>
+        <tr><td><code>speed</code></td><td>object</td><td><code>walk</code>, a number, in <code>unit</code> (<code>"ft"</code>). Optional: <code>climb</code> and <code>swim</code>, where the character has those speeds.</td></tr>
+        <tr><td><code>savingThrowBonus</code></td><td>number</td><td>Optional. Added to every saving throw, whether or not the character is proficient in it (a paladin's Aura of Protection).</td></tr>
+        <tr><td><code>proficiencies</code></td><td>object</td><td><code>savingThrows</code> (ability ids), <code>skills</code> (names) and <code>tools</code> (names). A bonus is the ability's modifier and the Proficiency Bonus. Optional: <code>expertise</code>, the skills in which the Proficiency Bonus counts twice.</td></tr>
+        <tr><td><code>senses</code></td><td>object</td><td>Optional. Senses beyond the ordinary, each a range in feet: <code>darkvision</code>, <code>blindsight</code>, <code>truesight</code>. Empty for a character with none.</td></tr>
+        <tr><td><code>resistances</code></td><td>list</td><td>Optional. The kinds of damage the character has Resistance to, by name.</td></tr>
+        <tr><td><code>languages</code></td><td>list</td><td>Names, with Common first.</td></tr>
       </tbody>
     </table>
     </div>
@@ -141,9 +148,11 @@
         <tr><td><code>features</code></td><td>list</td><td>Class and subclass features gained by this level, by name. What a feature does is not in the file.</td></tr>
         <tr><td><code>fightingStyles</code></td><td>list</td><td>Optional. Names, for a class that has chosen one.</td></tr>
         <tr><td><code>attacks</code></td><td>list</td><td>Each has <code>name</code>, <code>weapon</code> (an id), <code>bonus</code> to hit, <code>proficient</code> (true or false), and <code>damage</code>: <code>dice</code> (<code>"1d8"</code>), <code>modifier</code> (a number to add) and <code>type</code>.</td></tr>
+        <tr><td><code>weaponMasteries</code></td><td>list</td><td>Optional. The kinds of weapon whose mastery property the character can use: each <code>weapon</code> and <code>property</code>, by name.</td></tr>
         <tr><td><code>armor</code></td><td>object</td><td><code>shield</code> (true or false), and <code>name</code> where armor is worn.</td></tr>
         <tr><td><code>equipment</code></td><td>list</td><td>What they start with, as lines of text: the class's kit, then the background's.</td></tr>
         <tr><td><code>spellcasting</code></td><td>list</td><td>One entry for each source of spells; empty for a character with none. See below.</td></tr>
+        <tr><td><code>choices</code></td><td>list</td><td>Every further choice the rules gave this character and what was chosen: each has <code>id</code>, <code>name</code> and <code>chosen</code>, a list of things with <code>id</code> and <code>name</code>. See below.</td></tr>
       </tbody>
     </table>
     </div>
@@ -166,6 +175,42 @@
     </table>
     </div>
     <p>No spell is listed twice in one file.</p>
+
+    <h3>Further choices</h3>
+    <p>Beyond species, class and background, the rules ask for smaller choices: a dragonborn's kind of dragon, a fighter's Fighting Style, a warlock's invocations. They are all in <code>choices</code>, in one shape, so that a reader need not know every one of them: it can show the <code>name</code> of the choice and the names of what was <code>chosen</code>. An entry is there only for a character who has that choice.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th scope="col"><code>id</code></th><th scope="col">The choice</th><th scope="col">Who has it</th></tr></thead>
+      <tbody>
+        <tr><td><code>size</code></td><td>Medium or Small (also in <code>size</code>)</td><td>Humans and tieflings</td></tr>
+        <tr><td><code>ancestry</code></td><td>Draconic Ancestry: the kind of dragon, with its damage</td><td>Dragonborn</td></tr>
+        <tr><td><code>gift</code></td><td>Giant Ancestry</td><td>Goliaths</td></tr>
+        <tr><td><code>order</code></td><td>Divine Order or Primal Order</td><td>Clerics and druids</td></tr>
+        <tr><td><code>style</code></td><td>Fighting Style feats (also in <code>fightingStyles</code>)</td><td>Fighters, and paladins and rangers from level 2</td></tr>
+        <tr><td><code>land</code></td><td>The kind of land of the Circle of the Land</td><td>Druids from level 3</td></tr>
+        <tr><td><code>expertise</code></td><td>Skills with Expertise (also in <code>proficiencies.expertise</code>)</td><td>Rogues; bards, rangers and wizards from level 2</td></tr>
+        <tr><td><code>mastery</code></td><td>Weapon Mastery (also in <code>weaponMasteries</code>)</td><td>Barbarians, fighters, paladins, rangers and rogues</td></tr>
+        <tr><td><code>languages</code></td><td>Languages chosen (all known are in <code>languages</code>)</td><td>Everyone</td></tr>
+        <tr><td><code>gaming</code>, <code>instruments</code>, <code>craft</code></td><td>Kinds of tool chosen (all are in <code>proficiencies.tools</code>)</td><td>Soldiers; bards; monks</td></tr>
+        <tr><td><code>invocations</code></td><td>Eldritch Invocations</td><td>Warlocks</td></tr>
+        <tr><td><code>metamagic</code></td><td>Metamagic options</td><td>Sorcerers from level 2</td></tr>
+        <tr><td><code>strikes</code>, <code>fury</code></td><td>Blessed Strikes; Elemental Fury</td><td>Clerics from level 7; druids from level 7</td></tr>
+        <tr><td><code>affinity</code></td><td>Elemental Affinity: a kind of damage (also in <code>resistances</code>)</td><td>Sorcerers from level 6</td></tr>
+        <tr><td><code>discoveries</code></td><td>Magical Discoveries: two spells (also in <code>spellcasting</code>)</td><td>Bards from level 6</td></tr>
+        <tr><td><code>prey</code>, <code>tactics</code></td><td>Hunter's Prey; Defensive Tactics</td><td>Rangers from level 3; from level 7</td></tr>
+        <tr><td><code>warrior</code></td><td>The two cantrips of a Blessed Warrior or Druidic Warrior (also in <code>spellcasting</code>)</td><td>Paladins and rangers who chose it as their Fighting Style</td></tr>
+        <tr><td><code>cantrip</code></td><td>A High Elf's cantrip</td><td>High Elves</td></tr>
+        <tr><td><code>castline</code>, <code>castfeat</code></td><td>The ability a lineage's spells, and a Magic Initiate's, are cast with</td><td>Those with such spells</td></tr>
+        <tr><td><code>initiate2</code>, <code>initiate3</code></td><td>The spells of a second and third Magic Initiate (also in <code>spellcasting</code>)</td><td>Those with more than one</td></tr>
+        <tr><td><code>lessons</code>, <code>lessons2</code></td><td>The Origin feat of Lessons of the First Ones (also in <code>feats</code>)</td><td>Warlocks with that invocation</td></tr>
+        <tr><td><code>tome</code></td><td>The Book of Shadows: three cantrips and two rituals (also in <code>spellcasting</code>)</td><td>Warlocks with Pact of the Tome</td></tr>
+        <tr><td><code>book</code></td><td>A spellbook's spells besides those prepared (also in <code>spellcasting</code>)</td><td>Wizards</td></tr>
+        <tr><td><code>mastered</code>, <code>signature</code></td><td>Spell Mastery; Signature Spells</td><td>Wizards from level 18; at level 20</td></tr>
+        <tr><td><code>kit</code>, <code>pack</code></td><td>Starting equipment of the class and of the background: A, B or (a fighter) C (the result is in <code>equipment</code>)</td><td>Everyone</td></tr>
+        <tr><td><code>arcanum</code></td><td>Mystic Arcanum: one spell each of levels 6 to 9 (also in <code>spellcasting</code>)</td><td>Warlocks from level 11</td></tr>
+      </tbody>
+    </table>
+    </div>
 
     <h3>Ids and names</h3>
     <p>An id is the SRD's English name in lower case, with a hyphen wherever there is anything but a letter or a digit: <code>wizard</code>, <code>fire-bolt</code>, <code>hunter-s-mark</code>. A few short ones are Legend Lathe's own (<code>high</code> for High Elf, <code>lg</code> for Lawful Good). Use ids to match things in your own data, and names to show to people. A reader that does not know an id should fall back on the name.</p>
@@ -215,7 +260,7 @@
       <li><strong>From <code>1.0</code></strong>, a reader of <code>1.x</code> can read any <code>1.y</code>: keys are only added, never removed or changed in meaning.</li>
       <li>A change that would break a reader makes <code>2.0</code>.</li>
     </ul>
-    <p>Not in version 0.1: what a feature or a trait does (only its name is given); coins, apart from the equipment lines; languages; a picture; more than one class (the list is there, but Legend Lathe does not fill it yet).</p>
+    <p>Not in version 0.1: what a feature or a trait does (only its name is given); coins, apart from the equipment lines; a picture; more than one class (the list is there, but Legend Lathe does not fill it yet).</p>
 
     <h2 id="example">A whole character</h2>
     <p>A level 3 wood elf ranger, exactly as Legend Lathe saves her.</p>
@@ -301,6 +346,8 @@
     "temporary": 0
   },
   "armorClass": 15,
+  "initiative": 5,
+  "passivePerception": 14,
   "speed": {
     "walk": 35,
     "unit": "ft"
@@ -318,10 +365,44 @@
       "Stealth",
       "Survival"
     ],
+    "expertise": [
+      "Animal Handling"
+    ],
     "tools": [
-      "Thieves' tools"
+      "Thieves’ Tools"
     ]
   },
+  "skillModifiers": {
+    "Acrobatics": 3,
+    "Animal Handling": 6,
+    "Arcana": 1,
+    "Athletics": -1,
+    "Deception": 0,
+    "History": 1,
+    "Insight": 2,
+    "Intimidation": 0,
+    "Investigation": 1,
+    "Medicine": 2,
+    "Nature": 3,
+    "Perception": 4,
+    "Performance": 0,
+    "Persuasion": 0,
+    "Religion": 1,
+    "Sleight of Hand": 5,
+    "Stealth": 5,
+    "Survival": 4
+  },
+  "senses": {
+    "darkvision": 60
+  },
+  "resistances": [],
+  "languages": [
+    "Common",
+    "Elvish",
+    "Goblin",
+    "Orc",
+    "Gnomish"
+  ],
   "feats": [
     "Alert"
   ],
@@ -348,6 +429,16 @@
         "modifier": 3,
         "type": "bludgeoning"
       }
+    }
+  ],
+  "weaponMasteries": [
+    {
+      "weapon": "Sling",
+      "property": "Slow"
+    },
+    {
+      "weapon": "Longbow",
+      "property": "Slow"
     }
   ],
   "armor": {
@@ -397,6 +488,20 @@
           "level": 1
         },
         {
+          "id": "speak-with-animals",
+          "name": "Speak with Animals",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "source": "Favored Enemy",
+      "ability": "wis",
+      "attackBonus": 4,
+      "saveDC": 12,
+      "cantrips": [],
+      "prepared": [
+        {
           "id": "hunter-s-mark",
           "name": "Hunter’s Mark",
           "level": 1
@@ -420,6 +525,104 @@
           "id": "longstrider",
           "name": "Longstrider",
           "level": 1
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "id": "prey",
+      "name": "Hunter’s Prey",
+      "chosen": [
+        {
+          "id": "colossus",
+          "name": "Colossus Slayer"
+        }
+      ]
+    },
+    {
+      "id": "kit",
+      "name": "Class equipment",
+      "chosen": [
+        {
+          "id": "a",
+          "name": "Choice A"
+        }
+      ]
+    },
+    {
+      "id": "pack",
+      "name": "Background equipment",
+      "chosen": [
+        {
+          "id": "a",
+          "name": "Choice A"
+        }
+      ]
+    },
+    {
+      "id": "expertise",
+      "name": "Expertise",
+      "chosen": [
+        {
+          "id": "animal-handling",
+          "name": "Animal Handling"
+        }
+      ]
+    },
+    {
+      "id": "languages",
+      "name": "Languages",
+      "chosen": [
+        {
+          "id": "elvish",
+          "name": "Elvish"
+        },
+        {
+          "id": "goblin",
+          "name": "Goblin"
+        },
+        {
+          "id": "orc",
+          "name": "Orc"
+        },
+        {
+          "id": "gnomish",
+          "name": "Gnomish"
+        }
+      ]
+    },
+    {
+      "id": "mastery",
+      "name": "Weapon Mastery",
+      "chosen": [
+        {
+          "id": "sling",
+          "name": "Sling (Slow)"
+        },
+        {
+          "id": "longbow",
+          "name": "Longbow (Slow)"
+        }
+      ]
+    },
+    {
+      "id": "style",
+      "name": "Fighting Style",
+      "chosen": [
+        {
+          "id": "archery",
+          "name": "Archery"
+        }
+      ]
+    },
+    {
+      "id": "castline",
+      "name": "Lineage spells cast with",
+      "chosen": [
+        {
+          "id": "wis",
+          "name": "Wisdom"
         }
       ]
     }

@@ -24,29 +24,37 @@ export const SKILLS = [
   'Medicine', 'Nature', 'Perception', 'Performance', 'Persuasion', 'Religion', 'Sleight of Hand', 'Stealth', 'Survival',
 ];
 
+/** The ability each skill goes by (the SRD's Skills table). */
+export const SKILL_ABILITY = {
+  Acrobatics: 'dex', 'Animal Handling': 'wis', Arcana: 'int', Athletics: 'str', Deception: 'cha', History: 'int', Insight: 'wis', Intimidation: 'cha', Investigation: 'int',
+  Medicine: 'wis', Nature: 'int', Perception: 'wis', Performance: 'cha', Persuasion: 'cha', Religion: 'int', 'Sleight of Hand': 'dex', Stealth: 'dex', Survival: 'wis',
+};
+
 /**
  * `skill`: a list to choose one from, or 'any'. `feat`: an origin feat of choice. `at5`: a trait that comes at level 5.
+ * `dark`: feet of Darkvision. `resist`: damage types resisted.
  * `size`: Small, where the species is; the rest are Medium (a human or a tiefling may be either, and is Medium here).
  * Sizes checked against the SRD 5.2.1 on 2026-12-05.
  */
 export const SPECIES = {
-  dragonborn: { name: 'Dragonborn', speed: 30, traits: ['Draconic Ancestry', 'Breath Weapon', 'Damage Resistance', 'Darkvision'], at5: 'Draconic Flight' },
-  dwarf: { name: 'Dwarf', speed: 30, hp: 1, traits: ['Darkvision', 'Dwarven Resilience', 'Dwarven Toughness', 'Stonecunning'] },
-  elf: { name: 'Elf', speed: 30, skill: ['Insight', 'Perception', 'Survival'], traits: ['Darkvision', 'Elven Lineage', 'Fey Ancestry', 'Keen Senses', 'Trance'] },
-  gnome: { name: 'Gnome', size: 'Small', speed: 30, traits: ['Darkvision', 'Gnomish Cunning', 'Gnomish Lineage'] },
+  dragonborn: { name: 'Dragonborn', speed: 30, dark: 60, traits: ['Draconic Ancestry', 'Breath Weapon', 'Damage Resistance', 'Darkvision'], at5: 'Draconic Flight' },
+  dwarf: { name: 'Dwarf', speed: 30, hp: 1, dark: 120, resist: ['Poison'], traits: ['Darkvision', 'Dwarven Resilience', 'Dwarven Toughness', 'Stonecunning'] },
+  elf: { name: 'Elf', speed: 30, dark: 60, skill: ['Insight', 'Perception', 'Survival'], traits: ['Darkvision', 'Elven Lineage', 'Fey Ancestry', 'Keen Senses', 'Trance'] },
+  gnome: { name: 'Gnome', size: 'Small', speed: 30, dark: 60, traits: ['Darkvision', 'Gnomish Cunning', 'Gnomish Lineage'] },
   goliath: { name: 'Goliath', speed: 35, traits: ['Giant Ancestry', 'Powerful Build'], at5: 'Large Form' },
   halfling: { name: 'Halfling', size: 'Small', speed: 30, traits: ['Brave', 'Halfling Nimbleness', 'Luck', 'Naturally Stealthy'] },
   human: { name: 'Human', speed: 30, skill: 'any', feat: true, traits: ['Resourceful', 'Skillful', 'Versatile'] },
-  orc: { name: 'Orc', speed: 30, traits: ['Adrenaline Rush', 'Darkvision', 'Relentless Endurance'] },
-  tiefling: { name: 'Tiefling', speed: 30, traits: ['Darkvision', 'Fiendish Legacy', 'Otherworldly Presence'] },
+  orc: { name: 'Orc', speed: 30, dark: 120, traits: ['Adrenaline Rush', 'Darkvision', 'Relentless Endurance'] },
+  tiefling: { name: 'Tiefling', speed: 30, dark: 60, traits: ['Darkvision', 'Fiendish Legacy', 'Otherworldly Presence'] },
 };
 
+/** `str`: the Strength below which the armor slows its wearer by 10 feet. */
 export const ARMOR = {
   none: { name: 'No armor', base: 10, dex: Infinity },
   leather: { name: 'Leather Armor', base: 11, dex: Infinity },
   studded: { name: 'Studded Leather Armor', base: 12, dex: Infinity },
   chainShirt: { name: 'Chain Shirt', base: 13, dex: 2 },
-  chainMail: { name: 'Chain Mail', base: 16, dex: 0 },
+  chainMail: { name: 'Chain Mail', base: 16, dex: 0, str: 13 },
 };
 
 /**
@@ -84,10 +92,10 @@ export const CLASSES = {
 
 /** `abilities`: the three a background may raise (+2 to one and +1 to another here). */
 export const BACKGROUNDS = {
-  acolyte: { name: 'Acolyte', abilities: ['int', 'wis', 'cha'], feat: 'Magic Initiate (Cleric)', skills: ['Insight', 'Religion'], tool: "Calligrapher's supplies" },
-  criminal: { name: 'Criminal', abilities: ['dex', 'con', 'int'], feat: 'Alert', skills: ['Sleight of Hand', 'Stealth'], tool: "Thieves' tools" },
-  sage: { name: 'Sage', abilities: ['con', 'int', 'wis'], feat: 'Magic Initiate (Wizard)', skills: ['Arcana', 'History'], tool: "Calligrapher's supplies" },
-  soldier: { name: 'Soldier', abilities: ['str', 'dex', 'con'], feat: 'Savage Attacker', skills: ['Athletics', 'Intimidation'], tool: 'A gaming set' },
+  acolyte: { name: 'Acolyte', abilities: ['int', 'wis', 'cha'], feat: 'Magic Initiate (Cleric)', skills: ['Insight', 'Religion'], tool: 'Calligrapher’s Supplies' },
+  criminal: { name: 'Criminal', abilities: ['dex', 'con', 'int'], feat: 'Alert', skills: ['Sleight of Hand', 'Stealth'], tool: 'Thieves’ Tools' },
+  sage: { name: 'Sage', abilities: ['con', 'int', 'wis'], feat: 'Magic Initiate (Wizard)', skills: ['Arcana', 'History'], tool: 'Calligrapher’s Supplies' },
+  soldier: { name: 'Soldier', abilities: ['str', 'dex', 'con'], feat: 'Savage Attacker', skills: ['Athletics', 'Intimidation'], tool: 'Gaming Set' },
 };
 
 /**
@@ -170,11 +178,12 @@ export const INITIATE_LISTS = ['cleric', 'druid', 'wizard'];
 /**
  * Spells a species has through its lineage or legacy (ids in `spells.js`):
  * `spells` from level 1, `at3` and `at5` from character levels 3 and 5.
- * `also`: known whichever is chosen. `speed`: a wood elf is quicker.
+ * `also`: known whichever is chosen. `speed`: a wood elf is quicker. `dark`: a drow sees further in the dark.
+ * `resist`: the damage a tiefling's legacy resists.
  */
 export const LINEAGES = {
   elf: { trait: 'Elven Lineage', choices: {
-    drow: { name: 'Drow', spells: ['dancing-lights'], at3: 'faerie-fire', at5: 'darkness' },
+    drow: { name: 'Drow', dark: 120, spells: ['dancing-lights'], at3: 'faerie-fire', at5: 'darkness' },
     high: { name: 'High Elf', spells: ['prestidigitation'], at3: 'detect-magic', at5: 'misty-step' },
     wood: { name: 'Wood Elf', spells: ['druidcraft'], at3: 'longstrider', at5: 'pass-without-trace', speed: 35 },
   } },
@@ -183,9 +192,9 @@ export const LINEAGES = {
     rock: { name: 'Rock Gnome', spells: ['mending', 'prestidigitation'] },
   } },
   tiefling: { trait: 'Fiendish Legacy', also: ['thaumaturgy'], choices: {
-    abyssal: { name: 'Abyssal', spells: ['poison-spray'], at3: 'ray-of-sickness', at5: 'hold-person' },
-    chthonic: { name: 'Chthonic', spells: ['chill-touch'], at3: 'false-life', at5: 'ray-of-enfeeblement' },
-    infernal: { name: 'Infernal', spells: ['fire-bolt'], at3: 'hellish-rebuke', at5: 'darkness' },
+    abyssal: { name: 'Abyssal', resist: 'Poison', spells: ['poison-spray'], at3: 'ray-of-sickness', at5: 'hold-person' },
+    chthonic: { name: 'Chthonic', resist: 'Necrotic', spells: ['chill-touch'], at3: 'false-life', at5: 'ray-of-enfeeblement' },
+    infernal: { name: 'Infernal', resist: 'Fire', spells: ['fire-bolt'], at3: 'hellish-rebuke', at5: 'darkness' },
   } },
 };
 
@@ -206,10 +215,11 @@ export const at = (steps, level) => steps.findLast(([from]) => level >= from)?.[
 export const ATTACKS = {
   barbarian: [[5, 2]], monk: [[5, 2]], paladin: [[5, 2]], ranger: [[5, 2]], fighter: [[5, 2], [11, 3], [20, 4]],
 };
-/** Feet added to Speed: a barbarian out of heavy armor, a monk in none. */
+/** Feet added to Speed: a barbarian or a ranger (Roving) out of heavy armor, a monk in none. */
 export const SWIFT = {
   barbarian: [[5, 10]],
   monk: [[2, 10], [6, 15], [10, 20], [14, 25], [18, 30]],
+  ranger: [[6, 10]],
 };
 export const RAGES = [[1, 2], [3, 3], [6, 4], [12, 5], [17, 6]];
 export const RAGE_DAMAGE = [[1, 2], [9, 3], [16, 4]];
@@ -229,15 +239,22 @@ export const CAPSTONE = { barbarian: ['str', 'con'], monk: ['dex', 'wis'] };
 /** Fighting Style feats, and the level each class first chooses one. A Champion chooses another at 7. */
 export const FIGHTING_STYLE_AT = { fighter: 1, paladin: 2, ranger: 2 };
 
+/** The Grappler feat (General; level 4 and Strength or Dexterity 13): one point to Strength or Dexterity, to 20 at most. */
+export const GRAPPLER_NEEDS = 13;
 /** Epic Boons (level 19). `raise`: the abilities one more point may go to; none listed means any. */
 export const BOONS = {
   prowess: { name: 'Boon of Combat Prowess' },
   travel: { name: 'Boon of Dimensional Travel' },
   fate: { name: 'Boon of Fate' },
   offense: { name: 'Boon of Irresistible Offense', raise: ['str', 'dex'] },
+  // It needs the Spellcasting feature, which a warlock (Pact Magic) has not.
   recall: { name: 'Boon of Spell Recall', raise: ['int', 'wis', 'cha'], casters: true },
   night: { name: 'Boon of the Night Spirit' },
   truesight: { name: 'Boon of Truesight' },
+  // "Or another feat of your choice for which you qualify": the two General feats of the SRD. `instead`: no boon,
+  // and never the ring's choice. `cap`: neither takes a score past 20. `two`: two points. `feat`: a feat by name.
+  improvement: { name: 'Ability Score Improvement, in place of a boon', instead: true, cap: 20, two: true },
+  grappler: { name: 'Grappler, in place of a boon', instead: true, cap: 20, raise: ['str', 'dex'], feat: 'Grappler' },
 };
 
 /** Spells a subclass always has prepared, by the class level they come at (ids in `spells.js`). */
@@ -247,14 +264,42 @@ export const SUBCLASS_SPELLS = {
   sorcerer: { 3: ['alter-self', 'chromatic-orb', 'command', 'dragon-s-breath'], 5: ['fear', 'fly'], 7: ['arcane-eye', 'charm-monster'], 9: ['legend-lore', 'summon-dragon'] },
   warlock: { 3: ['burning-hands', 'command', 'scorching-ray', 'suggestion'], 5: ['fireball', 'stinking-cloud'], 7: ['fire-shield', 'wall-of-fire'], 9: ['geas', 'insect-plague'] },
 };
-/** A Circle of the Land druid chooses a kind of land (each Long Rest) and has its spells prepared. */
+/**
+ * Spells a class feature always has prepared: the class level, the feature, the spells (ids in `spells.js`),
+ * and what else the feature says of casting them. Checked against the SRD 5.2.1 on 2026-12-06.
+ * @type {Record<string, [number, string, string[], string][]>}
+ */
+export const FEATURE_SPELLS = {
+  bard: [[20, 'Words of Creation', ['power-word-heal', 'power-word-kill'], 'Either can take a second creature within 10 feet of the first.']],
+  druid: [[1, 'Druidic', ['speak-with-animals'], '']],
+  paladin: [
+    [2, 'Paladin’s Smite', ['divine-smite'], 'Can be cast once without a slot, and again after a Long Rest.'],
+    [5, 'Faithful Steed', ['find-steed'], 'Can be cast once without a slot, and again after a Long Rest.'],
+  ],
+  ranger: [[1, 'Favored Enemy', ['hunter-s-mark'], 'Can be cast without a slot as many times a day as Favored Enemy gives.']],
+  warlock: [[9, 'Contact Patron', ['contact-other-plane'], 'Can be cast once without a slot to reach the patron, with its saving throw passed; and again after a Long Rest.']],
+};
+/** A warlock's Mystic Arcanum: the class levels at which a spell of level 6, 7, 8 and 9 comes. */
+export const ARCANUM_AT = [11, 13, 15, 17];
+/** A Circle of the Land druid chooses a kind of land (each Long Rest) and has its spells prepared. `resist`: the damage it resists from level 10 (Nature's Ward). */
 export const LANDS = {
-  arid: { name: 'Arid Land', spells: { 3: ['blur', 'burning-hands', 'fire-bolt'], 5: ['fireball'], 7: ['blight'], 9: ['wall-of-stone'] } },
-  polar: { name: 'Polar Land', spells: { 3: ['fog-cloud', 'hold-person', 'ray-of-frost'], 5: ['sleet-storm'], 7: ['ice-storm'], 9: ['cone-of-cold'] } },
-  temperate: { name: 'Temperate Land', spells: { 3: ['misty-step', 'shocking-grasp', 'sleep'], 5: ['lightning-bolt'], 7: ['freedom-of-movement'], 9: ['tree-stride'] } },
-  tropical: { name: 'Tropical Land', spells: { 3: ['acid-splash', 'ray-of-sickness', 'web'], 5: ['stinking-cloud'], 7: ['polymorph'], 9: ['insect-plague'] } },
+  arid: { name: 'Arid Land', resist: 'Fire', spells: { 3: ['blur', 'burning-hands', 'fire-bolt'], 5: ['fireball'], 7: ['blight'], 9: ['wall-of-stone'] } },
+  polar: { name: 'Polar Land', resist: 'Cold', spells: { 3: ['fog-cloud', 'hold-person', 'ray-of-frost'], 5: ['sleet-storm'], 7: ['ice-storm'], 9: ['cone-of-cold'] } },
+  temperate: { name: 'Temperate Land', resist: 'Lightning', spells: { 3: ['misty-step', 'shocking-grasp', 'sleep'], 5: ['lightning-bolt'], 7: ['freedom-of-movement'], 9: ['tree-stride'] } },
+  tropical: { name: 'Tropical Land', resist: 'Poison', spells: { 3: ['acid-splash', 'ray-of-sickness', 'web'], 5: ['stinking-cloud'], 7: ['polymorph'], 9: ['insect-plague'] } },
 };
 
+/**
+ * The other choices of starting equipment: gold in its place (a fighter's B is a second set, and C the gold).
+ * Checked against the SRD 5.2.1 on 2026-12-06.
+ */
+export const KITS_B = {
+  barbarian: '75 GP', bard: '90 GP', cleric: '110 GP', druid: '50 GP',
+  fighter: "Studded Leather Armor, Scimitar, Shortsword, Longbow, 20 Arrows, Quiver, Dungeoneer's Pack, 11 GP",
+  monk: '50 GP', paladin: '150 GP', ranger: '150 GP', rogue: '100 GP', sorcerer: '50 GP', warlock: '100 GP', wizard: '55 GP',
+  acolyte: '50 GP', criminal: '50 GP', sage: '50 GP', soldier: '50 GP',
+};
+export const KITS_C = { fighter: '155 GP' };
 /** What a class and a background start with: the book's choice A of each. */
 export const KITS = {
   barbarian: "Greataxe, 4 Handaxes, Explorer's Pack, 15 GP",

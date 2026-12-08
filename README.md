@@ -25,6 +25,9 @@ Playwright, for the browser tests only (`npm install`).
   described for everybody in `format.html` (schema: `docs/character.schema.json`).
 - `src/state.js`: the page's state and every way it changes (`step`), and the link there and back.
   Pure, so it is tested by long made-up runs; `page.js` only reads what was done and draws.
+- `src/choices.js`: the smaller choices the rules give (a dragonborn's dragon, Fighting Styles,
+  invocations and the like), read from the SRD. After changing it, run
+  `node scripts/make-choices.mjs`, which writes their rows and descriptions into `index.html`.
 - `src/srd.js`: rules facts, checked against the SRD by hand.
 - `src/spells.js`, `src/levels.js`: made from the SRD's text by the scripts in `scripts/`.
 - `src/flavor.js`, `src/spell-lean.js`: our own part, the leanings that join things to rules.

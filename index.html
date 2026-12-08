@@ -197,6 +197,33 @@
             </li>
           </ul>
           </fieldset>
+          <fieldset id="improve-part" hidden>
+            <legend>Ability Score Improvements</legend>
+            <p class="small" id="improve-help">Each is two points: both to one ability, or one each to two. None takes a score past 20. In place of one you may take the Grappler feat (choose it as the first point): it needs Strength or Dexterity 13, and gives one point to Strength or Dexterity.</p>
+            <ul id="improve-list"></ul>
+            <p class="warn" id="improve-warning" role="status"></p>
+          </fieldset>
+          <fieldset id="boon-part" hidden>
+            <legend>Epic Boon</legend>
+            <p class="boon-choice"><label for="k-boon">Boon</label> <select id="k-boon" aria-describedby="d-boon"></select> <label for="k-boon-to">Its point goes to</label> <select id="k-boon-to" aria-describedby="boon-help"></select> <span id="boon-second" hidden><label for="k-boon-to2">and a second to</label> <select id="k-boon-to2" aria-describedby="boon-help"></select></span></p>
+            <p class="small" id="d-boon"></p>
+            <p class="small" id="boon-help">A boon comes at level 19, and gives one more point to an ability, which may take it past 20 (to 30 at most). In its place you may take an Ability Score Improvement or the Grappler feat, neither of which takes a score past 20.</p>
+            <p class="warn" id="boon-warning" role="status"></p>
+            <details class="what">
+              <summary>What each boon is</summary>
+              <dl id="about-boon">
+                <dt data-id="prowess">Boon of Combat Prowess</dt><dd>Peerless Aim: when you miss with an attack roll, you can hit instead; then not again until the start of your next turn. One more point to any ability.</dd>
+                <dt data-id="travel">Boon of Dimensional Travel</dt><dd>Blink Steps: right after you take the Attack action or the Magic action, you can teleport up to 30 feet to a space you can see. One more point to any ability.</dd>
+                <dt data-id="fate">Boon of Fate</dt><dd>Improve Fate: when you or another creature within 60 feet succeeds or fails on a D20 Test, roll 2d4 and add or take away the total; then not again until you roll Initiative or finish a rest. One more point to any ability.</dd>
+                <dt data-id="offense">Boon of Irresistible Offense</dt><dd>Overcome Defenses: your Bludgeoning, Piercing and Slashing damage ignores Resistance. Overwhelming Strike: on a roll of 20 to attack, deal extra damage equal to the score this boon raised. One more point to Strength or Dexterity.</dd>
+                <dt data-id="recall">Boon of Spell Recall</dt><dd>For those with the Spellcasting feature. Free Casting: when you cast with a slot of level 1 to 4, roll 1d4; if it shows the slot's level, the slot is not used up. One more point to Intelligence, Wisdom or Charisma.</dd>
+                <dt data-id="night">Boon of the Night Spirit</dt><dd>Merge with Shadows: in Dim Light or Darkness, become Invisible as a Bonus Action, until you take an action, a Bonus Action or a Reaction. Shadowy Form: there, Resistance to all damage but Psychic and Radiant. One more point to any ability.</dd>
+                <dt data-id="truesight">Boon of Truesight</dt><dd>Truesight out to 60 feet. One more point to any ability.</dd>
+                <dt data-id="improvement">Ability Score Improvement, in place of a boon</dt><dd>Two points: both to one ability, or one each to two. Neither takes a score past 20.</dd>
+                <dt data-id="grappler">Grappler, in place of a boon</dt><dd>Needs Strength or Dexterity 13. One point to Strength or Dexterity, to 20 at most. Punch and Grab: once a turn, an Unarmed Strike in the Attack action both damages and grapples. Advantage on attacks against a creature you have Grappled, and no extra movement to move one your size or smaller.</dd>
+              </dl>
+            </details>
+          </fieldset>
           <details class="how how-roll" id="typed">
             <summary>Rolled at the table? Type your six</summary>
             <ul class="typed-scores">
@@ -235,9 +262,460 @@
                 <dt data-id="skilled">Skilled</dt><dd>Three more skills or tools of your choice. Here they are taken as skills. Can be taken again.</dd>
               </dl>
             </details></dd>
-          <dt class="rough">Hit points</dt><dd class="rough" id="f-hitPoints"></dd>
+          <!-- choices: made by scripts/make-choices.mjs from src/choices.js; do not edit by hand -->
+          <dt class="full chosen-row" id="pick-name-size" hidden><label for="p-size">Size</label></dt>
+          <dd class="full chosen-row" id="pick-size" hidden><span class="choice"><select id="p-size" data-pick="size" aria-describedby="d-size w-size"></select> <label class="check"><input type="checkbox" id="keep-size" data-keep-pick="size"> Keep<span class="unseen"> size</span></label></span> <div class="says"><small id="d-size"></small> <small class="warn" id="w-size" role="status"></small></div>
+            <details class="what">
+              <summary>What each is</summary>
+              <dl id="about-size">
+                <dt data-id="medium">Medium</dt><dd>About 4 to 7 feet tall.</dd>
+                <dt data-id="small">Small</dt><dd>About 2 to 4 feet tall for a human, 3 to 4 for a tiefling.</dd>
+              </dl>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-ancestry" hidden><label for="p-ancestry">Draconic Ancestry</label></dt>
+          <dd class="full chosen-row" id="pick-ancestry" hidden><span class="choice"><select id="p-ancestry" data-pick="ancestry" aria-describedby="d-ancestry w-ancestry"></select> <label class="check"><input type="checkbox" id="keep-ancestry" data-keep-pick="ancestry"> Keep<span class="unseen"> draconic ancestry</span></label></span> <div class="says"><small id="d-ancestry"></small> <small class="warn" id="w-ancestry" role="status"></small></div>
+            <details class="what">
+              <summary>What each is</summary>
+              <dl id="about-ancestry">
+                <dt data-id="black">Black (Acid)</dt><dd>Your Breath Weapon deals Acid damage, and you have Resistance to Acid damage.</dd>
+                <dt data-id="blue">Blue (Lightning)</dt><dd>Your Breath Weapon deals Lightning damage, and you have Resistance to Lightning damage.</dd>
+                <dt data-id="brass">Brass (Fire)</dt><dd>Your Breath Weapon deals Fire damage, and you have Resistance to Fire damage.</dd>
+                <dt data-id="bronze">Bronze (Lightning)</dt><dd>Your Breath Weapon deals Lightning damage, and you have Resistance to Lightning damage.</dd>
+                <dt data-id="copper">Copper (Acid)</dt><dd>Your Breath Weapon deals Acid damage, and you have Resistance to Acid damage.</dd>
+                <dt data-id="gold">Gold (Fire)</dt><dd>Your Breath Weapon deals Fire damage, and you have Resistance to Fire damage.</dd>
+                <dt data-id="green">Green (Poison)</dt><dd>Your Breath Weapon deals Poison damage, and you have Resistance to Poison damage.</dd>
+                <dt data-id="red">Red (Fire)</dt><dd>Your Breath Weapon deals Fire damage, and you have Resistance to Fire damage.</dd>
+                <dt data-id="silver">Silver (Cold)</dt><dd>Your Breath Weapon deals Cold damage, and you have Resistance to Cold damage.</dd>
+                <dt data-id="white">White (Cold)</dt><dd>Your Breath Weapon deals Cold damage, and you have Resistance to Cold damage.</dd>
+              </dl>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-gift" hidden><label for="p-gift">Giant Ancestry</label></dt>
+          <dd class="full chosen-row" id="pick-gift" hidden><span class="choice"><select id="p-gift" data-pick="gift" aria-describedby="d-gift w-gift"></select> <label class="check"><input type="checkbox" id="keep-gift" data-keep-pick="gift"> Keep<span class="unseen"> giant ancestry</span></label></span> <div class="says"><small id="d-gift"></small> <small class="warn" id="w-gift" role="status"></small></div>
+            <details class="what">
+              <summary>What each is</summary>
+              <dl id="about-gift">
+                <dt data-id="cloud">Cloud’s Jaunt (Cloud Giant)</dt><dd>As a Bonus Action, teleport up to 30 feet to a space you can see.</dd>
+                <dt data-id="fire">Fire’s Burn (Fire Giant)</dt><dd>When you hit with an attack roll and deal damage, deal 1d10 Fire damage as well.</dd>
+                <dt data-id="frost">Frost’s Chill (Frost Giant)</dt><dd>When you hit with an attack roll and deal damage, deal 1d6 Cold damage as well and slow the target by 10 feet until your next turn.</dd>
+                <dt data-id="hill">Hill’s Tumble (Hill Giant)</dt><dd>When you hit a Large or smaller creature with an attack roll and deal damage, knock it Prone.</dd>
+                <dt data-id="stone">Stone’s Endurance (Stone Giant)</dt><dd>When you take damage, use your Reaction to roll 1d12, add your Constitution modifier, and take that much less.</dd>
+                <dt data-id="storm">Storm’s Thunder (Storm Giant)</dt><dd>When a creature within 60 feet damages you, use your Reaction to deal 1d8 Thunder damage to it.</dd>
+              </dl>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-order" hidden><label for="p-order">Order</label></dt>
+          <dd class="full chosen-row" id="pick-order" hidden><span class="choice"><select id="p-order" data-pick="order" aria-describedby="d-order w-order"></select> <label class="check"><input type="checkbox" id="keep-order" data-keep-pick="order"> Keep<span class="unseen"> order</span></label></span> <div class="says"><small id="d-order"></small> <small class="warn" id="w-order" role="status"></small></div>
+            <details class="what">
+              <summary>What each is</summary>
+              <dl id="about-order">
+                <dt data-id="protector">Protector</dt><dd>Trained for battle: proficiency with Martial weapons and training with Heavy armor.</dd>
+                <dt data-id="thaumaturge">Thaumaturge</dt><dd>One more cleric cantrip, and your Wisdom modifier (at least 1) added to Intelligence (Arcana or Religion) checks.</dd>
+                <dt data-id="magician">Magician</dt><dd>One more druid cantrip, and your Wisdom modifier (at least 1) added to Intelligence (Arcana or Nature) checks.</dd>
+                <dt data-id="warden">Warden</dt><dd>Trained for battle: proficiency with Martial weapons and training with Medium armor.</dd>
+              </dl>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-style" hidden>Fighting Style</dt>
+          <dd class="full chosen-row" id="pick-style" hidden><span id="f-pick-style"></span>
+            <details class="change" id="change-style">
+              <summary>Change<span class="unseen"> fighting style</span></summary>
+              <p class="small">A Fighting Style feat. A fighter has one from level 1 and another at 7; a paladin and a ranger have one from level 2.</p>
+              <p class="count" id="c-style"></p>
+              <fieldset><legend>Fighting Style</legend><ul class="pick-list" id="p-style" data-pick="style"></ul></fieldset>
+              <p class="warn" id="w-style" role="status"></p>
+              <p><label class="check"><input type="checkbox" id="keep-style" data-keep-pick="style"> Keep<span class="unseen"> fighting style</span></label></p>
+            </details>
+            <details class="what">
+              <summary>What each is</summary>
+              <dl id="about-style">
+                <dt data-id="archery">Archery</dt><dd>+2 to attack rolls with Ranged weapons.</dd>
+                <dt data-id="defense">Defense</dt><dd>+1 to Armor Class while wearing Light, Medium or Heavy armor.</dd>
+                <dt data-id="great-weapon">Great Weapon Fighting</dt><dd>With a Melee weapon held in two hands (Two-Handed or Versatile), any 1 or 2 on a damage die counts as a 3.</dd>
+                <dt data-id="two-weapon">Two-Weapon Fighting</dt><dd>Add your ability modifier to the damage of the extra attack a Light weapon gives.</dd>
+                <dt data-id="blessed-warrior">Blessed Warrior</dt><dd>A paladin only, in place of a feat: two cleric cantrips, which count as paladin spells and are cast with Charisma.</dd>
+                <dt data-id="druidic-warrior">Druidic Warrior</dt><dd>A ranger only, in place of a feat: two druid cantrips, which count as ranger spells and are cast with Wisdom.</dd>
+              </dl>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-land" hidden><label for="p-land">Circle of the Land</label></dt>
+          <dd class="full chosen-row" id="pick-land" hidden><span class="choice"><select id="p-land" data-pick="land" aria-describedby="d-land w-land"></select> <label class="check"><input type="checkbox" id="keep-land" data-keep-pick="land"> Keep<span class="unseen"> circle of the land</span></label></span> <div class="says"><small id="d-land"></small> <small class="warn" id="w-land" role="status"></small></div>
+            <details class="what">
+              <summary>What each land gives</summary>
+              <dl id="about-land">
+                <dt data-id="arid">Arid Land</dt><dd>Always prepared: Blur, Burning Hands, Fire Bolt (from level 3); Fireball (from level 5); Blight (from level 7); Wall of Stone (from level 9).</dd>
+                <dt data-id="polar">Polar Land</dt><dd>Always prepared: Fog Cloud, Hold Person, Ray of Frost (from level 3); Sleet Storm (from level 5); Ice Storm (from level 7); Cone of Cold (from level 9).</dd>
+                <dt data-id="temperate">Temperate Land</dt><dd>Always prepared: Misty Step, Shocking Grasp, Sleep (from level 3); Lightning Bolt (from level 5); Freedom of Movement (from level 7); Tree Stride (from level 9).</dd>
+                <dt data-id="tropical">Tropical Land</dt><dd>Always prepared: Acid Splash, Ray of Sickness, Web (from level 3); Stinking Cloud (from level 5); Polymorph (from level 7); Insect Plague (from level 9).</dd>
+              </dl>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-expertise" hidden>Expertise</dt>
+          <dd class="full chosen-row" id="pick-expertise" hidden><span id="f-pick-expertise"></span>
+            <details class="change" id="change-expertise">
+              <summary>Change<span class="unseen"> expertise</span></summary>
+              <p class="small">Skills this character has in which the Proficiency Bonus counts twice.</p>
+              <p class="count" id="c-expertise"></p>
+              <fieldset><legend>Expertise</legend><ul class="pick-list" id="p-expertise" data-pick="expertise"></ul></fieldset>
+              <p class="warn" id="w-expertise" role="status"></p>
+              <p><label class="check"><input type="checkbox" id="keep-expertise" data-keep-pick="expertise"> Keep<span class="unseen"> expertise</span></label></p>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-mastery" hidden>Weapon Mastery</dt>
+          <dd class="full chosen-row" id="pick-mastery" hidden><span id="f-pick-mastery"></span>
+            <details class="change" id="change-mastery">
+              <summary>Change<span class="unseen"> weapon mastery</span></summary>
+              <p class="small">Kinds of weapon whose mastery property this character can use. The property is given after each weapon.</p>
+              <p class="count" id="c-mastery"></p>
+              <fieldset><legend>Weapon Mastery</legend><ul class="pick-list" id="p-mastery" data-pick="mastery"></ul></fieldset>
+              <p class="warn" id="w-mastery" role="status"></p>
+              <p><label class="check"><input type="checkbox" id="keep-mastery" data-keep-pick="mastery"> Keep<span class="unseen"> weapon mastery</span></label></p>
+            </details>
+            <details class="what">
+              <summary>What each mastery property is</summary>
+              <dl id="about-mastery">
+                <dt data-id="cleave">Cleave</dt><dd>Once a turn, when you hit a creature, attack a second creature within 5 feet of it and in your reach; on a hit it takes the weapon’s damage without your ability modifier.</dd>
+                <dt data-id="graze">Graze</dt><dd>When you miss a creature, it still takes damage equal to the ability modifier you attacked with.</dd>
+                <dt data-id="nick">Nick</dt><dd>The extra attack of the Light property is made as part of the Attack action, not as a Bonus Action; once a turn.</dd>
+                <dt data-id="push">Push</dt><dd>When you hit a Large or smaller creature, push it up to 10 feet straight away from you.</dd>
+                <dt data-id="sap">Sap</dt><dd>When you hit a creature, it has Disadvantage on its next attack roll before your next turn.</dd>
+                <dt data-id="slow">Slow</dt><dd>When you hit a creature and deal damage, its Speed is 10 feet less until your next turn.</dd>
+                <dt data-id="topple">Topple</dt><dd>When you hit a creature, it makes a Constitution saving throw or falls Prone.</dd>
+                <dt data-id="vex">Vex</dt><dd>When you hit a creature and deal damage, you have Advantage on your next attack roll against it before the end of your next turn.</dd>
+              </dl>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-languages" hidden>Languages</dt>
+          <dd class="full chosen-row" id="pick-languages" hidden><span id="f-pick-languages"></span>
+            <details class="change" id="change-languages">
+              <summary>Change<span class="unseen"> languages</span></summary>
+              <p class="small">Besides Common. Two of the standard languages, and any a class adds, which may be the rare ones (from Abyssal on).</p>
+              <p class="count" id="c-languages"></p>
+              <fieldset><legend>Languages</legend><ul class="pick-list" id="p-languages" data-pick="languages"></ul></fieldset>
+              <p class="warn" id="w-languages" role="status"></p>
+              <p><label class="check"><input type="checkbox" id="keep-languages" data-keep-pick="languages"> Keep<span class="unseen"> languages</span></label></p>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-gaming" hidden><label for="p-gaming">Gaming set</label></dt>
+          <dd class="full chosen-row" id="pick-gaming" hidden><span class="choice"><select id="p-gaming" data-pick="gaming" aria-describedby="d-gaming w-gaming"></select> <label class="check"><input type="checkbox" id="keep-gaming" data-keep-pick="gaming"> Keep<span class="unseen"> gaming set</span></label></span> <div class="says"><small id="d-gaming"></small> <small class="warn" id="w-gaming" role="status"></small></div>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-instruments" hidden>Musical instruments</dt>
+          <dd class="full chosen-row" id="pick-instruments" hidden><span id="f-pick-instruments"></span>
+            <details class="change" id="change-instruments">
+              <summary>Change<span class="unseen"> musical instruments</span></summary>
+              <p class="small">Three kinds of Musical Instrument a bard can play.</p>
+              <p class="count" id="c-instruments"></p>
+              <fieldset><legend>Musical instruments</legend><ul class="pick-list" id="p-instruments" data-pick="instruments"></ul></fieldset>
+              <p class="warn" id="w-instruments" role="status"></p>
+              <p><label class="check"><input type="checkbox" id="keep-instruments" data-keep-pick="instruments"> Keep<span class="unseen"> musical instruments</span></label></p>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-craft" hidden><label for="p-craft">Tool or instrument</label></dt>
+          <dd class="full chosen-row" id="pick-craft" hidden><span class="choice"><select id="p-craft" data-pick="craft" aria-describedby="d-craft w-craft"></select> <label class="check"><input type="checkbox" id="keep-craft" data-keep-pick="craft"> Keep<span class="unseen"> tool or instrument</span></label></span> <div class="says"><small id="d-craft"></small> <small class="warn" id="w-craft" role="status"></small></div>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-invocations" hidden>Eldritch Invocations</dt>
+          <dd class="full chosen-row" id="pick-invocations" hidden><span id="f-pick-invocations"></span>
+            <details class="change" id="change-invocations">
+              <summary>Change<span class="unseen"> eldritch invocations</span></summary>
+              <p class="small">Some need a warlock level, and some need another invocation first.</p>
+              <p class="count" id="c-invocations"></p>
+              <fieldset><legend>Eldritch Invocations</legend><ul class="pick-list" id="p-invocations" data-pick="invocations"></ul></fieldset>
+              <p class="warn" id="w-invocations" role="status"></p>
+              <p><label class="check"><input type="checkbox" id="keep-invocations" data-keep-pick="invocations"> Keep<span class="unseen"> eldritch invocations</span></label></p>
+            </details>
+            <details class="what">
+              <summary>What each invocation is</summary>
+              <dl id="about-invocations">
+                <dt data-id="agonizing-blast">Agonizing Blast</dt><dd>Add your Charisma modifier to the damage of one of your warlock cantrips that deals damage.</dd>
+                <dt data-id="agonizing-blast-2">Agonizing Blast (a second cantrip)</dt><dd>Agonizing Blast again, for a different damaging cantrip.</dd>
+                <dt data-id="armor-of-shadows">Armor of Shadows</dt><dd>Cast Mage Armor on yourself without a spell slot.</dd>
+                <dt data-id="ascendant-step">Ascendant Step</dt><dd>Cast Levitate on yourself without a spell slot.</dd>
+                <dt data-id="devil-s-sight">Devil’s Sight</dt><dd>See normally in Dim Light and Darkness, magical or not, within 120 feet.</dd>
+                <dt data-id="devouring-blade">Devouring Blade</dt><dd>Thirsting Blade gives two extra attacks, not one.</dd>
+                <dt data-id="eldritch-mind">Eldritch Mind</dt><dd>Advantage on Constitution saving throws to keep Concentration.</dd>
+                <dt data-id="eldritch-smite">Eldritch Smite</dt><dd>Once a turn when you hit with your pact weapon, spend a Pact Magic slot for 1d8 Force damage and 1d8 more for each level of the slot, and knock a Huge or smaller target Prone.</dd>
+                <dt data-id="eldritch-spear">Eldritch Spear</dt><dd>One of your damaging warlock cantrips with a range of 10 feet or more reaches 30 feet further for each warlock level.</dd>
+                <dt data-id="eldritch-spear-2">Eldritch Spear (a second cantrip)</dt><dd>Eldritch Spear again, for a different damaging cantrip.</dd>
+                <dt data-id="fiendish-vigor">Fiendish Vigor</dt><dd>Cast False Life on yourself without a spell slot, for the most Temporary Hit Points it can give.</dd>
+                <dt data-id="gaze-of-two-minds">Gaze of Two Minds</dt><dd>As a Bonus Action, touch a willing creature and perceive through its senses; within 60 feet you can cast spells from its space.</dd>
+                <dt data-id="gift-of-the-depths">Gift of the Depths</dt><dd>Breathe underwater, swim at your Speed, and cast Water Breathing once a day without a spell slot.</dd>
+                <dt data-id="gift-of-the-protectors">Gift of the Protectors</dt><dd>Creatures who write their names in your Book of Shadows drop to 1 Hit Point instead of 0, once between Long Rests.</dd>
+                <dt data-id="investment-of-the-chain-master">Investment of the Chain Master</dt><dd>Your familiar flies or swims at 40 feet, attacks as your Bonus Action, can deal Necrotic or Radiant damage, uses your save DC, and can be given Resistance with your Reaction.</dd>
+                <dt data-id="lessons-of-the-first-ones">Lessons of the First Ones</dt><dd>One Origin feat of your choice.</dd>
+                <dt data-id="lessons-of-the-first-ones-2">Lessons of the First Ones (a second feat)</dt><dd>Another Origin feat of your choice, different from the first.</dd>
+                <dt data-id="lifedrinker">Lifedrinker</dt><dd>Once a turn when you hit with your pact weapon, deal 1d6 Necrotic, Psychic or Radiant damage more, and you can spend a Hit Point Die to heal.</dd>
+                <dt data-id="mask-of-many-faces">Mask of Many Faces</dt><dd>Cast Disguise Self without a spell slot.</dd>
+                <dt data-id="master-of-myriad-forms">Master of Myriad Forms</dt><dd>Cast Alter Self without a spell slot.</dd>
+                <dt data-id="misty-visions">Misty Visions</dt><dd>Cast Silent Image without a spell slot.</dd>
+                <dt data-id="one-with-shadows">One with Shadows</dt><dd>In Dim Light or Darkness, cast Invisibility on yourself without a spell slot.</dd>
+                <dt data-id="otherworldly-leap">Otherworldly Leap</dt><dd>Cast Jump on yourself without a spell slot.</dd>
+                <dt data-id="pact-of-the-blade">Pact of the Blade</dt><dd>Conjure a pact weapon as a Bonus Action: you are proficient with it, it is a Spellcasting Focus, and you can attack with Charisma and deal Necrotic, Psychic or Radiant damage.</dd>
+                <dt data-id="pact-of-the-chain">Pact of the Chain</dt><dd>Learn Find Familiar and cast it without a spell slot, with special forms to choose from; your familiar can attack in place of one of your attacks.</dd>
+                <dt data-id="pact-of-the-tome">Pact of the Tome</dt><dd>A Book of Shadows that holds three cantrips and two level 1 Ritual spells from any class’s list, and is a Spellcasting Focus.</dd>
+                <dt data-id="repelling-blast">Repelling Blast</dt><dd>When one of your warlock cantrips that needs an attack roll hits a Large or smaller creature, push it up to 10 feet away.</dd>
+                <dt data-id="repelling-blast-2">Repelling Blast (a second cantrip)</dt><dd>Repelling Blast again, for a different cantrip.</dd>
+                <dt data-id="thirsting-blade">Thirsting Blade</dt><dd>Extra Attack with your pact weapon: attack twice when you take the Attack action.</dd>
+                <dt data-id="visions-of-distant-realms">Visions of Distant Realms</dt><dd>Cast Arcane Eye without a spell slot.</dd>
+                <dt data-id="whispers-of-the-grave">Whispers of the Grave</dt><dd>Cast Speak with Dead without a spell slot.</dd>
+                <dt data-id="witch-sight">Witch Sight</dt><dd>Truesight out to 30 feet.</dd>
+              </dl>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-metamagic" hidden>Metamagic</dt>
+          <dd class="full chosen-row" id="pick-metamagic" hidden><span id="f-pick-metamagic"></span>
+            <details class="change" id="change-metamagic">
+              <summary>Change<span class="unseen"> metamagic</span></summary>
+              <p class="small">Ways for a sorcerer to change a spell as it is cast, each for Sorcery Points.</p>
+              <p class="count" id="c-metamagic"></p>
+              <fieldset><legend>Metamagic</legend><ul class="pick-list" id="p-metamagic" data-pick="metamagic"></ul></fieldset>
+              <p class="warn" id="w-metamagic" role="status"></p>
+              <p><label class="check"><input type="checkbox" id="keep-metamagic" data-keep-pick="metamagic"> Keep<span class="unseen"> metamagic</span></label></p>
+            </details>
+            <details class="what">
+              <summary>What each option is</summary>
+              <dl id="about-metamagic">
+                <dt data-id="careful">Careful Spell</dt><dd>1 point: some creatures of your choice succeed on their save against your spell, and take no damage where they would take half.</dd>
+                <dt data-id="distant">Distant Spell</dt><dd>1 point: double a spell’s range, or make a Touch spell reach 30 feet.</dd>
+                <dt data-id="empowered">Empowered Spell</dt><dd>1 point: reroll some of a spell’s damage dice. Can be used with another option.</dd>
+                <dt data-id="extended">Extended Spell</dt><dd>1 point: double a spell’s duration (24 hours at most), with Advantage on saves to keep Concentration on it.</dd>
+                <dt data-id="heightened">Heightened Spell</dt><dd>2 points: one target has Disadvantage on saves against the spell.</dd>
+                <dt data-id="quickened">Quickened Spell</dt><dd>2 points: cast a spell that takes an action as a Bonus Action.</dd>
+                <dt data-id="seeking">Seeking Spell</dt><dd>1 point: reroll a spell attack that missed. Can be used with another option.</dd>
+                <dt data-id="subtle">Subtle Spell</dt><dd>1 point: cast with no Verbal, Somatic or free Material components.</dd>
+                <dt data-id="transmuted">Transmuted Spell</dt><dd>1 point: change a spell’s Acid, Cold, Fire, Lightning, Poison or Thunder damage to another of those.</dd>
+                <dt data-id="twinned">Twinned Spell</dt><dd>1 point: a spell that a higher slot would let reach one more creature is cast as if one level higher.</dd>
+              </dl>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-arcanum" hidden>Mystic Arcanum</dt>
+          <dd class="full chosen-row" id="pick-arcanum" hidden><span id="f-pick-arcanum"></span>
+            <details class="change" id="change-arcanum">
+              <summary>Change<span class="unseen"> mystic arcanum</span></summary>
+              <p class="small">One warlock spell of level 6 from level 11, and one of level 7, 8 and 9 from levels 13, 15 and 17. Each can be cast once a day without a slot.</p>
+              <p class="count" id="c-arcanum"></p>
+              <fieldset><legend>Mystic Arcanum</legend><ul class="pick-list" id="p-arcanum" data-pick="arcanum"></ul></fieldset>
+              <p class="warn" id="w-arcanum" role="status"></p>
+              <p><label class="check"><input type="checkbox" id="keep-arcanum" data-keep-pick="arcanum"> Keep<span class="unseen"> mystic arcanum</span></label></p>
+            </details>
+            <details class="what">
+              <summary>What each spell does</summary>
+              <dl id="about-arcanum">
+                <dt data-id="circle-of-death">Circle of Death (level 6)</dt><dd>Negative energy ripples out in a 60-foot-radius Sphere from a point you choose within range. Each creature in that area makes a Constitution saving throw, taking 8d8 Necrotic damage on a failed save or half as much damage on a successful one.</dd>
+                <dt data-id="create-undead">Create Undead (level 6)</dt><dd>You can cast this spell only at night. Choose up to three corpses of Medium or Small Humanoids within range. Each one becomes a Ghoul under your control (see “Monsters” for its stat block).</dd>
+                <dt data-id="eyebite">Eyebite (level 6)</dt><dd>For the duration, your eyes become an inky void. One creature of your choice within 60 feet of you that you can see must succeed on a Wisdom saving throw or be affected by one of the following effects of your choice for the duration.</dd>
+                <dt data-id="true-seeing">True Seeing (level 6)</dt><dd>For the duration, the willing creature you touch has Truesight with a range of 120 feet.</dd>
+                <dt data-id="etherealness">Etherealness (level 7)</dt><dd>You step into the border regions of the Ethereal Plane, where it overlaps with your current plane. You remain in the Border Ethereal for the duration. During this time, you can move in any direction. If you move up or down, every foot of movement costs an extra foot.</dd>
+                <dt data-id="finger-of-death">Finger of Death (level 7)</dt><dd>You unleash negative energy toward a creature you can see within range. The target makes a Constitution saving throw, taking 7d8 + 30 Necrotic damage on a failed save or half as much damage on a successful one.</dd>
+                <dt data-id="forcecage">Forcecage (level 7)</dt><dd>An immobile, Invisible, Cube-shaped prison composed of magical force springs into existence around an area you choose within range. The prison can be a cage or a solid box, as you choose. A prison in the shape of a cage can be up to 20 feet on a side and is made from 1/2-inch diameter bars spaced 1/2 inch apart.</dd>
+                <dt data-id="plane-shift">Plane Shift (level 7)</dt><dd>You and up to eight willing creatures who link hands in a circle are transported to a different plane of existence.</dd>
+                <dt data-id="befuddlement">Befuddlement (level 8)</dt><dd>You blast the mind of a creature that you can see within range. The target makes an Intelligence saving throw. On a failed save, the target takes 10d12 Psychic damage and can’t cast spells or take the Magic action. At the end of every 30 days, the target repeats the save, ending the effect on a success.</dd>
+                <dt data-id="demiplane">Demiplane (level 8)</dt><dd>You create a shadowy Medium door on a flat solid surface that you can see within range. This door can be opened and closed, and it leads to a demiplane that is an empty room 30 feet in each dimension, made of wood or stone (your choice).</dd>
+                <dt data-id="dominate-monster">Dominate Monster (level 8)</dt><dd>One creature you can see within range must succeed on a Wisdom saving throw or have the Charmed condition for the duration. The target has Advantage on the save if you or your allies are fighting it. Whenever the target takes damage, it repeats the save, ending the spell on itself on a success.</dd>
+                <dt data-id="glibness">Glibness (level 8)</dt><dd>Until the spell ends, when you make a Charisma check, you can replace the number you roll with a 15. Additionally, no matter what you say, magic that would determine if you are telling the truth indicates that you are being truthful.</dd>
+                <dt data-id="power-word-stun">Power Word Stun (level 8)</dt><dd>You overwhelm the mind of one creature you can see within range. If the target has 150 Hit Points or fewer, it has the Stunned condition. Otherwise, its Speed is 0 until the start of your next turn.</dd>
+                <dt data-id="astral-projection">Astral Projection (level 9)</dt><dd>You and up to eight willing creatures within range project your astral bodies into the Astral Plane (the spell ends instantly if you are already on that plane). Each target’s body is left behind in a state of suspended animation; it has the Unconscious condition, doesn’t need food or air, and doesn’t age.</dd>
+                <dt data-id="foresight">Foresight (level 9)</dt><dd>You touch a willing creature and bestow a limited ability to see into the immediate future. For the duration, the target has Advantage on D20 Tests, and other creatures have Disadvantage on attack rolls against it. The spell ends early if you cast it again.</dd>
+                <dt data-id="gate">Gate (level 9)</dt><dd>You conjure a portal linking an unoccupied space you can see within range to a precise location on a different plane of existence. The portal is a circular opening, which you can make 5 to 20 feet in diameter. You can orient the portal in any direction you choose.</dd>
+                <dt data-id="imprisonment">Imprisonment (level 9)</dt><dd>You create a magical restraint to hold a creature that you can see within range. The target must make a Wisdom saving throw. On a successful save, the target is unaffected, and it is immune to this spell for the next 24 hours. On a failed save, the target is imprisoned.</dd>
+                <dt data-id="power-word-kill">Power Word Kill (level 9)</dt><dd>You compel one creature you can see within range to die. If the target has 100 Hit Points or fewer, it dies. Otherwise, it takes 12d12 Psychic damage.</dd>
+                <dt data-id="true-polymorph">True Polymorph (level 9)</dt><dd>Choose one creature or nonmagical object that you can see within range. The creature shape-shifts into a different creature or a nonmagical object, or the object shape-shifts into a creature (the object must be neither worn nor carried).</dd>
+                <dt data-id="weird">Weird (level 9)</dt><dd>You try to create illusory terrors in others’ minds. Each creature of your choice in a 30-foot-radius Sphere centered on a point within range makes a Wisdom saving throw. On a failed save, a target takes 10d10 Psychic damage and has the Frightened condition for the duration.</dd>
+              </dl>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-strikes" hidden><label for="p-strikes">Blessed Strikes</label></dt>
+          <dd class="full chosen-row" id="pick-strikes" hidden><span class="choice"><select id="p-strikes" data-pick="strikes" aria-describedby="d-strikes w-strikes"></select> <label class="check"><input type="checkbox" id="keep-strikes" data-keep-pick="strikes"> Keep<span class="unseen"> blessed strikes</span></label></span> <div class="says"><small id="d-strikes"></small> <small class="warn" id="w-strikes" role="status"></small></div>
+            <details class="what">
+              <summary>What each is</summary>
+              <dl id="about-strikes">
+                <dt data-id="divine">Divine Strike</dt><dd>Once on each of your turns when you hit with a weapon, 1d8 more Necrotic or Radiant damage; 2d8 from level 14.</dd>
+                <dt data-id="potent">Potent Spellcasting</dt><dd>Your Wisdom modifier is added to the damage of any cleric cantrip. From level 14, a cantrip that deals damage also gives you or another within 60 feet Temporary Hit Points of twice your Wisdom modifier.</dd>
+              </dl>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-fury" hidden><label for="p-fury">Elemental Fury</label></dt>
+          <dd class="full chosen-row" id="pick-fury" hidden><span class="choice"><select id="p-fury" data-pick="fury" aria-describedby="d-fury w-fury"></select> <label class="check"><input type="checkbox" id="keep-fury" data-keep-pick="fury"> Keep<span class="unseen"> elemental fury</span></label></span> <div class="says"><small id="d-fury"></small> <small class="warn" id="w-fury" role="status"></small></div>
+            <details class="what">
+              <summary>What each is</summary>
+              <dl id="about-fury">
+                <dt data-id="potent">Potent Spellcasting</dt><dd>Your Wisdom modifier is added to the damage of any druid cantrip. From level 15, a druid cantrip with a range of 10 feet or more reaches 300 feet further.</dd>
+                <dt data-id="primal">Primal Strike</dt><dd>Once on each of your turns when you hit with a weapon or a Beast form’s attack, 1d8 more Cold, Fire, Lightning or Thunder damage; 2d8 from level 15.</dd>
+              </dl>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-affinity" hidden><label for="p-affinity">Elemental Affinity</label></dt>
+          <dd class="full chosen-row" id="pick-affinity" hidden><span class="choice"><select id="p-affinity" data-pick="affinity" aria-describedby="d-affinity w-affinity"></select> <label class="check"><input type="checkbox" id="keep-affinity" data-keep-pick="affinity"> Keep<span class="unseen"> elemental affinity</span></label></span> <div class="says"><small id="d-affinity"></small> <small class="warn" id="w-affinity" role="status"></small></div>
+            <details class="what">
+              <summary>What each is</summary>
+              <dl id="about-affinity">
+                <dt data-id="acid">Acid</dt><dd>Resistance to Acid damage, and your Charisma modifier added to one damage roll of a spell that deals it.</dd>
+                <dt data-id="cold">Cold</dt><dd>Resistance to Cold damage, and your Charisma modifier added to one damage roll of a spell that deals it.</dd>
+                <dt data-id="fire">Fire</dt><dd>Resistance to Fire damage, and your Charisma modifier added to one damage roll of a spell that deals it.</dd>
+                <dt data-id="lightning">Lightning</dt><dd>Resistance to Lightning damage, and your Charisma modifier added to one damage roll of a spell that deals it.</dd>
+                <dt data-id="poison">Poison</dt><dd>Resistance to Poison damage, and your Charisma modifier added to one damage roll of a spell that deals it.</dd>
+              </dl>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-lessons" hidden><label for="p-lessons">Lessons of the First Ones</label></dt>
+          <dd class="full chosen-row" id="pick-lessons" hidden><span class="choice"><select id="p-lessons" data-pick="lessons" aria-describedby="d-lessons w-lessons"></select> <label class="check"><input type="checkbox" id="keep-lessons" data-keep-pick="lessons"> Keep<span class="unseen"> lessons of the first ones</span></label></span> <div class="says"><small id="d-lessons"></small> <small class="warn" id="w-lessons" role="status"></small></div>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-lessons2" hidden><label for="p-lessons2">Lessons of the First Ones, again</label></dt>
+          <dd class="full chosen-row" id="pick-lessons2" hidden><span class="choice"><select id="p-lessons2" data-pick="lessons2" aria-describedby="d-lessons2 w-lessons2"></select> <label class="check"><input type="checkbox" id="keep-lessons2" data-keep-pick="lessons2"> Keep<span class="unseen"> lessons of the first ones, again</span></label></span> <div class="says"><small id="d-lessons2"></small> <small class="warn" id="w-lessons2" role="status"></small></div>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-tome" hidden>Book of Shadows</dt>
+          <dd class="full chosen-row" id="pick-tome" hidden><span id="f-pick-tome"></span>
+            <details class="change" id="change-tome">
+              <summary>Change<span class="unseen"> book of shadows</span></summary>
+              <p class="small">Three cantrips and two level 1 spells with the Ritual tag, from any class’s list, that are not prepared already.</p>
+              <p class="count" id="c-tome"></p>
+              <fieldset><legend>Book of Shadows</legend><ul class="pick-list" id="p-tome" data-pick="tome"></ul></fieldset>
+              <p class="warn" id="w-tome" role="status"></p>
+              <p><label class="check"><input type="checkbox" id="keep-tome" data-keep-pick="tome"> Keep<span class="unseen"> book of shadows</span></label></p>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-discoveries" hidden>Magical Discoveries</dt>
+          <dd class="full chosen-row" id="pick-discoveries" hidden><span id="f-pick-discoveries"></span>
+            <details class="change" id="change-discoveries">
+              <summary>Change<span class="unseen"> magical discoveries</span></summary>
+              <p class="small">Two spells from the cleric, druid or wizard list: cantrips, or of a level there are spell slots for. Always prepared.</p>
+              <p class="count" id="c-discoveries"></p>
+              <fieldset><legend>Magical Discoveries</legend><ul class="pick-list" id="p-discoveries" data-pick="discoveries"></ul></fieldset>
+              <p class="warn" id="w-discoveries" role="status"></p>
+              <p><label class="check"><input type="checkbox" id="keep-discoveries" data-keep-pick="discoveries"> Keep<span class="unseen"> magical discoveries</span></label></p>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-prey" hidden><label for="p-prey">Hunter’s Prey</label></dt>
+          <dd class="full chosen-row" id="pick-prey" hidden><span class="choice"><select id="p-prey" data-pick="prey" aria-describedby="d-prey w-prey"></select> <label class="check"><input type="checkbox" id="keep-prey" data-keep-pick="prey"> Keep<span class="unseen"> hunter’s prey</span></label></span> <div class="says"><small id="d-prey"></small> <small class="warn" id="w-prey" role="status"></small></div>
+            <details class="what">
+              <summary>What each is</summary>
+              <dl id="about-prey">
+                <dt data-id="colossus">Colossus Slayer</dt><dd>Once a turn, a weapon hit deals 1d8 more damage to a creature that is missing any of its Hit Points.</dd>
+                <dt data-id="horde">Horde Breaker</dt><dd>Once a turn when you attack with a weapon, attack again with it a different creature within 5 feet of the first and in range, that you have not attacked this turn.</dd>
+              </dl>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-tactics" hidden><label for="p-tactics">Defensive Tactics</label></dt>
+          <dd class="full chosen-row" id="pick-tactics" hidden><span class="choice"><select id="p-tactics" data-pick="tactics" aria-describedby="d-tactics w-tactics"></select> <label class="check"><input type="checkbox" id="keep-tactics" data-keep-pick="tactics"> Keep<span class="unseen"> defensive tactics</span></label></span> <div class="says"><small id="d-tactics"></small> <small class="warn" id="w-tactics" role="status"></small></div>
+            <details class="what">
+              <summary>What each is</summary>
+              <dl id="about-tactics">
+                <dt data-id="escape">Escape the Horde</dt><dd>Opportunity Attacks have Disadvantage against you.</dd>
+                <dt data-id="multiattack">Multiattack Defense</dt><dd>A creature that hits you with an attack roll has Disadvantage on all its other attack rolls against you this turn.</dd>
+              </dl>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-warrior" hidden>Warrior cantrips</dt>
+          <dd class="full chosen-row" id="pick-warrior" hidden><span id="f-pick-warrior"></span>
+            <details class="change" id="change-warrior">
+              <summary>Change<span class="unseen"> warrior cantrips</span></summary>
+              <p class="small">Two cantrips: cleric cantrips for a Blessed Warrior, druid cantrips for a Druidic Warrior.</p>
+              <p class="count" id="c-warrior"></p>
+              <fieldset><legend>Warrior cantrips</legend><ul class="pick-list" id="p-warrior" data-pick="warrior"></ul></fieldset>
+              <p class="warn" id="w-warrior" role="status"></p>
+              <p><label class="check"><input type="checkbox" id="keep-warrior" data-keep-pick="warrior"> Keep<span class="unseen"> warrior cantrips</span></label></p>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-cantrip" hidden><label for="p-cantrip">High Elf cantrip</label></dt>
+          <dd class="full chosen-row" id="pick-cantrip" hidden><span class="choice"><select id="p-cantrip" data-pick="cantrip" aria-describedby="d-cantrip w-cantrip"></select> <label class="check"><input type="checkbox" id="keep-cantrip" data-keep-pick="cantrip"> Keep<span class="unseen"> high elf cantrip</span></label></span> <div class="says"><small id="d-cantrip"></small> <small class="warn" id="w-cantrip" role="status"></small></div>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-castline" hidden><label for="p-castline">Lineage spells cast with</label></dt>
+          <dd class="full chosen-row" id="pick-castline" hidden><span class="choice"><select id="p-castline" data-pick="castline" aria-describedby="d-castline w-castline"></select> <label class="check"><input type="checkbox" id="keep-castline" data-keep-pick="castline"> Keep<span class="unseen"> lineage spells cast with</span></label></span> <div class="says"><small id="d-castline"></small> <small class="warn" id="w-castline" role="status"></small></div>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-initiate2" hidden>Second Magic Initiate</dt>
+          <dd class="full chosen-row" id="pick-initiate2" hidden><span id="f-pick-initiate2"></span>
+            <details class="change" id="change-initiate2">
+              <summary>Change<span class="unseen"> second magic initiate</span></summary>
+              <p class="small">Two cantrips and one level 1 spell from the list of this Magic Initiate feat.</p>
+              <p class="count" id="c-initiate2"></p>
+              <fieldset><legend>Second Magic Initiate</legend><ul class="pick-list" id="p-initiate2" data-pick="initiate2"></ul></fieldset>
+              <p class="warn" id="w-initiate2" role="status"></p>
+              <p><label class="check"><input type="checkbox" id="keep-initiate2" data-keep-pick="initiate2"> Keep<span class="unseen"> second magic initiate</span></label></p>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-initiate3" hidden>Third Magic Initiate</dt>
+          <dd class="full chosen-row" id="pick-initiate3" hidden><span id="f-pick-initiate3"></span>
+            <details class="change" id="change-initiate3">
+              <summary>Change<span class="unseen"> third magic initiate</span></summary>
+              <p class="small">Two cantrips and one level 1 spell from the list of this Magic Initiate feat.</p>
+              <p class="count" id="c-initiate3"></p>
+              <fieldset><legend>Third Magic Initiate</legend><ul class="pick-list" id="p-initiate3" data-pick="initiate3"></ul></fieldset>
+              <p class="warn" id="w-initiate3" role="status"></p>
+              <p><label class="check"><input type="checkbox" id="keep-initiate3" data-keep-pick="initiate3"> Keep<span class="unseen"> third magic initiate</span></label></p>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-castfeat" hidden><label for="p-castfeat">Feat spells cast with</label></dt>
+          <dd class="full chosen-row" id="pick-castfeat" hidden><span class="choice"><select id="p-castfeat" data-pick="castfeat" aria-describedby="d-castfeat w-castfeat"></select> <label class="check"><input type="checkbox" id="keep-castfeat" data-keep-pick="castfeat"> Keep<span class="unseen"> feat spells cast with</span></label></span> <div class="says"><small id="d-castfeat"></small> <small class="warn" id="w-castfeat" role="status"></small></div>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-book" hidden>Also in the spellbook</dt>
+          <dd class="full chosen-row" id="pick-book" hidden><span id="f-pick-book"></span>
+            <details class="change" id="change-book">
+              <summary>Change<span class="unseen"> also in the spellbook</span></summary>
+              <p class="small">The spells in the book that are not prepared today: six spells at level 1 and two more each level, counting those prepared. An Evoker adds two Evocation spells at level 3 and one more with each new level of spell slots.</p>
+              <p class="count" id="c-book"></p>
+              <fieldset><legend>Also in the spellbook</legend><ul class="pick-list" id="p-book" data-pick="book"></ul></fieldset>
+              <p class="warn" id="w-book" role="status"></p>
+              <p><label class="check"><input type="checkbox" id="keep-book" data-keep-pick="book"> Keep<span class="unseen"> also in the spellbook</span></label></p>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-mastered" hidden>Spell Mastery</dt>
+          <dd class="full chosen-row" id="pick-mastered" hidden><span id="f-pick-mastered"></span>
+            <details class="change" id="change-mastered">
+              <summary>Change<span class="unseen"> spell mastery</span></summary>
+              <p class="small">One level 1 and one level 2 spell from the book, each cast with an action: always prepared, and cast at will at their lowest level.</p>
+              <p class="count" id="c-mastered"></p>
+              <fieldset><legend>Spell Mastery</legend><ul class="pick-list" id="p-mastered" data-pick="mastered"></ul></fieldset>
+              <p class="warn" id="w-mastered" role="status"></p>
+              <p><label class="check"><input type="checkbox" id="keep-mastered" data-keep-pick="mastered"> Keep<span class="unseen"> spell mastery</span></label></p>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-signature" hidden>Signature Spells</dt>
+          <dd class="full chosen-row" id="pick-signature" hidden><span id="f-pick-signature"></span>
+            <details class="change" id="change-signature">
+              <summary>Change<span class="unseen"> signature spells</span></summary>
+              <p class="small">Two level 3 spells from the book: always prepared, each cast once without a slot between rests.</p>
+              <p class="count" id="c-signature"></p>
+              <fieldset><legend>Signature Spells</legend><ul class="pick-list" id="p-signature" data-pick="signature"></ul></fieldset>
+              <p class="warn" id="w-signature" role="status"></p>
+              <p><label class="check"><input type="checkbox" id="keep-signature" data-keep-pick="signature"> Keep<span class="unseen"> signature spells</span></label></p>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-kit" hidden><label for="p-kit">Class equipment</label></dt>
+          <dd class="full chosen-row" id="pick-kit" hidden><span class="choice"><select id="p-kit" data-pick="kit" aria-describedby="d-kit w-kit"></select> <label class="check"><input type="checkbox" id="keep-kit" data-keep-pick="kit"> Keep<span class="unseen"> class equipment</span></label></span> <div class="says"><small id="d-kit"></small> <small class="warn" id="w-kit" role="status"></small></div>
+            <details class="what">
+              <summary>What each is</summary>
+              <dl id="about-kit">
+                <dt data-id="a">Choice A</dt><dd>The class’s own equipment, with a little gold.</dd>
+                <dt data-id="b">Choice B</dt><dd>Gold to buy your own with (for a fighter, a second set of equipment).</dd>
+                <dt data-id="c">Choice C</dt><dd>A fighter only: gold to buy your own with.</dd>
+              </dl>
+            </details>
+          </dd>
+          <dt class="full chosen-row" id="pick-name-pack" hidden><label for="p-pack">Background equipment</label></dt>
+          <dd class="full chosen-row" id="pick-pack" hidden><span class="choice"><select id="p-pack" data-pick="pack" aria-describedby="d-pack w-pack"></select> <label class="check"><input type="checkbox" id="keep-pack" data-keep-pick="pack"> Keep<span class="unseen"> background equipment</span></label></span> <div class="says"><small id="d-pack"></small> <small class="warn" id="w-pack" role="status"></small></div>
+            <details class="what">
+              <summary>What each is</summary>
+              <dl id="about-pack">
+                <dt data-id="a">Choice A</dt><dd>The background’s own equipment, with a little gold.</dd>
+                <dt data-id="b">Choice B</dt><dd>50 GP to buy your own with.</dd>
+              </dl>
+            </details>
+          </dd>
+          <!-- /choices -->
+          <dt class="full">Tools</dt><dd class="full" id="f-tools"></dd>
+          <dt class="rough">Hit points</dt>
+          <dd class="rough"><span id="f-hitPoints"></span>
+            <details class="change by-hand" id="change-hp">
+              <summary>Roll for hit points</summary>
+              <p class="small" id="hp-help">After level 1 the rules let you roll your Hit Die each level in place of the fixed value. Type what you rolled for level 2, then level 3, and so on, with spaces between. A level with no roll keeps the fixed value. Your Constitution modifier is added for you.</p>
+              <p><label for="hp-rolls">Rolled, level by level</label> <input id="hp-rolls" type="text" inputmode="numeric" autocomplete="off" aria-describedby="hp-help hp-warning"></p>
+              <p class="warn" id="hp-warning" role="status"></p>
+            </details>
+          </dd>
           <dt class="full fine">Armor class</dt><dd class="full fine" id="f-armorClass"></dd>
           <dt class="rough">Speed</dt><dd class="rough" id="f-speed"></dd>
+          <dt class="full fine">Initiative</dt><dd class="full fine" id="f-initiative"></dd>
+          <dt class="full">Passive Perception</dt><dd class="full" id="f-passive"></dd>
           <dt class="full">Saving throws</dt><dd class="full" id="f-saves"></dd>
           <dt class="full fine">Skills</dt>
           <dd class="full fine"><span id="f-skills"></span>
@@ -271,6 +749,9 @@
               <p class="warn" id="skill-warning" role="status"></p>
               <p><label class="check"><input type="checkbox" id="keep-skills"> Keep these skills</label></p>
             </details></dd>
+          <dt class="full">Other skills</dt><dd class="full" id="f-otherSkills"></dd>
+          <dt class="full">Senses</dt><dd class="full" id="f-senses"></dd>
+          <dt class="full">Resistances</dt><dd class="full" id="f-resistances"></dd>
           <dt class="full fine"><label for="k-weapon">Weapon</label></dt>
           <dd class="full fine"><span class="choice"><select id="k-weapon" aria-describedby="f-weaponDetail"></select> <label class="check"><input type="checkbox" id="keep-weapon"> Keep<span class="unseen"> the weapon</span></label></span> <div class="says"><small id="f-weaponDetail"></small></div></dd>
           <dt class="short rough" id="key-spells-name">Spells</dt><dd class="short rough" id="f-keySpells"></dd>

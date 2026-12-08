@@ -25,7 +25,9 @@
     "armor",
     "equipment",
     "spellcasting",
-    "madeWith"
+    "madeWith",
+    "languages",
+    "choices"
   ],
   "properties": {
     "format": {
@@ -218,6 +220,18 @@
     "armorClass": {
       "type": "integer"
     },
+    "initiative": {
+      "type": "integer"
+    },
+    "passivePerception": {
+      "type": "integer"
+    },
+    "skillModifiers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
     "speed": {
       "type": "object",
       "required": [
@@ -228,10 +242,19 @@
         "walk": {
           "type": "integer"
         },
+        "climb": {
+          "type": "integer"
+        },
+        "swim": {
+          "type": "integer"
+        },
         "unit": {
           "const": "ft"
         }
       }
+    },
+    "savingThrowBonus": {
+      "type": "integer"
     },
     "proficiencies": {
       "type": "object",
@@ -261,6 +284,12 @@
           }
         },
         "tools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expertise": {
           "type": "array",
           "items": {
             "type": "string"
@@ -460,6 +489,87 @@
             },
             "failures": {
               "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "senses": {
+      "type": "object",
+      "properties": {
+        "darkvision": {
+          "type": "integer"
+        },
+        "blindsight": {
+          "type": "integer"
+        },
+        "truesight": {
+          "type": "integer"
+        }
+      }
+    },
+    "resistances": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "weaponMasteries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "weapon",
+          "property"
+        ],
+        "properties": {
+          "weapon": {
+            "type": "string"
+          },
+          "property": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "choices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "chosen"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "chosen": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
             }
           }
         }

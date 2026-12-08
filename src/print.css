@@ -20,7 +20,7 @@ h1, h2, h3, h4, .sheet dt, .sheet abbr, .sheet .name > label[for] { color: #000;
 .top, .controls, .by-ring, .by-hand, .done-only, #before-part, .what, .change, .keep-spells, .kept-note,
 .sheet label:has(> [id^="keep-"]), .sheet .name > label[for], .spell-about, .about, #f-kit + small, .sheet > p.small { display: none !important; }
 
-.bench { display: block; margin: 0; }
+main.charlab .bench { display: block; margin: 0; }
 .sheet { padding: 0; border: 0; background: none; box-shadow: none; }
 .sheet .changed { animation: none; }
 
@@ -43,8 +43,10 @@ h1, h2, h3, h4, .sheet dt, .sheet abbr, .sheet .name > label[for] { color: #000;
 /* The six scores in a row of boxes. */
 .sheet .scores { grid-template-columns: repeat(6, 1fr); gap: 2mm; margin-block: 3mm; }
 .sheet .scores li { padding: 1.5mm; border: 0.3mm solid #000; background: none; font-size: 12pt; }
-.sheet dl, .sheet .scores, .spellcraft h4 { break-inside: avoid; }
-.sheet dt, .sheet h3, .sheet h4 { break-after: avoid; }
+/* A list may run on to the next page, between its rows and never through one. */
+/* A name and its value are one row of a grid, so nothing need hold the name to it: said of the name, "no break after" would forbid a break after every row. */
+.sheet dl > dt, .sheet dl > dd, .sheet .scores, .spellcraft h4, footer { break-inside: avoid; }
+.sheet h3, .sheet h4 { break-after: avoid; }
 
 /* Spells: their names in columns; what each does is not printed. */
 /* Spells begin a page of their own, so the heading is never left behind at the foot of the first. */

@@ -129,7 +129,7 @@ test('skills chosen by hand are had with the background\'s, and any there is no 
   // A wizard's two and an elf's one, besides Arcana and History.
   assert.deepEqual([auto.skillChoice.allowed, auto.skillChoice.own.length, auto.skillChoice.unplaced.length, auto.skillChoice.byHand], [3, 3, 0, false]);
   const mine = sage({ skills: 'insight.religion.perception' });
-  assert.equal(mine.skills, 'Arcana, History, Insight, Perception, Religion');
+  assert.deepEqual(mine.raw.skills, ['Arcana', 'History', 'Insight', 'Perception', 'Religion']);
   assert.deepEqual(mine.skillChoice.unplaced, []);
   // Stealth is on neither a wizard's list nor an elf's.
   assert.deepEqual(sage({ skills: 'insight.religion.stealth' }).skillChoice.unplaced, ['Stealth']);
@@ -152,7 +152,7 @@ test('a human\'s origin feat can be chosen by hand', () => {
   assert.equal(human({ feat: 'magic-initiate-druid' }).extras.find((e) => e.list).source, 'Magic Initiate (Druid)');
   // The background's over again is said; so is a second Magic Initiate.
   assert.equal(human({ feat: 'savage-attacker' }).feat.again, true);
-  assert.equal(human({ feat: 'magic-initiate-druid', background: 'sage' }).feat.second, true);
+  assert.ok(human({ feat: 'magic-initiate-druid', background: 'sage' }).extras.some((extra) => extra.source === 'Magic Initiate (Druid)' && extra.spells.length === 3));
   // It means nothing to a species that gives no feat.
   assert.equal(generate({ brawn: 1 }, 1, 7, { species: 'orc', feat: 'skilled' }).feat, null);
   assert.deepEqual(keepable({ feat: 'lucky' }), {});
@@ -169,6 +169,8 @@ test('the page says what every species, class, background, lineage, feat and ski
   assert.deepEqual(said('background'), Object.keys(BACKGROUNDS).sort());
   assert.deepEqual(said('lineage'), Object.values(LINEAGES).flatMap((l) => Object.keys(l.choices)).sort());
   assert.deepEqual(said('feat'), ORIGIN_FEATS.map(featId).sort());
+  const { BOONS } = await import('../src/srd.js');
+  assert.deepEqual(said('boon'), Object.keys(BOONS).sort());
   const ticks = [...page.split('id="skill-pick"')[1].split('</ul>')[0].matchAll(/value="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ticks, SKILLS.map(skillId));
 });
@@ -182,4 +184,18 @@ test('standing at a thing, every class and every species can turn up', () => {
   const at = Object.values(BAG).map((thing) => generate(thing.lean, 1, 7).chosen);
   assert.deepEqual([...new Set(at.map((c) => c.class))].sort(), Object.keys(CLASSES).sort());
   assert.deepEqual([...new Set(at.map((c) => c.species))].sort(), Object.keys(SPECIES).sort());
+});
+
+test('the rows for the further choices in the page are what the script would write, and say what each thing is', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { withRows } = await import('../scripts/make-choices.mjs');
+  const { CHOICE_TABLES } = await import('../src/make.js');
+  const page = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.equal(withRows(page), page, 'run: node scripts/make-choices.mjs');
+  for (const id of Object.keys(CHOICE_TABLES)) assert.ok(page.includes(`id="pick-${id}"`) && page.includes(`id="p-${id}"`) && page.includes(`id="keep-${id}"`), id);
+  // Every invocation, Metamagic option, dragon, giant's gift, order and Fighting Style has its words in the page.
+  for (const id of ['invocations', 'metamagic', 'ancestry', 'gift', 'order', 'style', 'size']) {
+    const said = [...page.split(`id="about-${id}"`)[1].split('</dl>')[0].matchAll(/data-id="([^"]+)"/g)].map((m) => m[1]).sort();
+    assert.deepEqual(said, Object.keys(CHOICE_TABLES[id]).sort(), id);
+  }
 });

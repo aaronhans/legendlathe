@@ -133,6 +133,91 @@ test('by hand: the three ways to set ability scores, and what the background add
   await context.close();
 });
 
+test('by hand: Ability Score Improvements point by point, and the Epic Boon', async () => {
+  const { page, errors, context } = await open('#ring=mirror.wraps.bow.spellbook.beads.pelt.key.hammer&at=0.23,-0.55&seed=7&level=19&class=wizard&species=orc&background=acolyte&scores=15.10.14.10.10.10&raise=wis.cha&mode=plain');
+  await page.click('#change-scores > summary');
+  const final = (ability) => page.textContent(`#t-${ability}`);
+  // A wizard's four improvements, at 4, 8, 12 and 16; left alone they go to the highest score until it is 20.
+  assert.deepEqual(await page.locator('#improve-list .at').allTextContents(), ['Level 4', 'Level 8', 'Level 12', 'Level 16']);
+  assert.equal(await page.inputValue('#i-0-0'), 'str');
+  // One point each to Dexterity and Constitution at level 4.
+  assert.equal(await final('dex'), '10 (+0)');
+  await page.selectOption('#i-0-0', 'dex');
+  await page.selectOption('#i-0-1', 'con');
+  assert.equal(await final('dex'), '11 (+0)');
+  assert.ok(page.url().includes('rises=dex.con.'));
+  // The boon: Spell Recall, whose point may go only to Intelligence, Wisdom or Charisma.
+  assert.ok(await page.isVisible('#k-boon'));
+  await page.selectOption('#k-boon', 'recall');
+  assert.deepEqual(await page.locator('#k-boon-to option').evaluateAll((all) => all.map((o) => o.value)), ['int', 'wis', 'cha']);
+  const was = await final('int');
+  await page.selectOption('#k-boon-to', 'int');
+  assert.match(await page.textContent('#d-boon'), /Free Casting/);
+  assert.match(await page.textContent('#f-features'), /Epic Boon: Boon of Spell Recall/);
+  assert.equal(parseInt(await final('int'), 10), 11, `Intelligence was ${was}`);
+  // At a lower level there is no boon, and fewer improvements.
+  await page.selectOption('#level', '5');
+  assert.equal(await page.isVisible('#k-boon'), false);
+  assert.equal(await page.locator('#improve-list li').count(), 1);
+  assert.equal(await page.inputValue('#i-0-0'), 'dex', 'what was chosen at level 4 holds');
+  await page.selectOption('#level', '3');
+  assert.equal(await page.isVisible('#improve-part'), false);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('by hand: the further choices are there for those who have them, change the sheet, and are in the file', async () => {
+  const ring = '#ring=mirror.wraps.bow.spellbook.beads.pelt.key.hammer&at=0.23,-0.55&seed=7';
+  const { page, errors, context } = await open(`${ring}&level=6&class=rogue&species=dragonborn&background=soldier&mode=plain`);
+  const shown = async () => page.evaluate(() => [...document.querySelectorAll('dd.chosen-row')].filter((row) => !row.hidden).map((row) => row.id.replace('pick-', '')));
+  assert.deepEqual(await shown(), ['ancestry', 'expertise', 'mastery', 'languages', 'gaming', 'kit', 'pack']);
+  // One of a list: a dragonborn's dragon, with what it means beside it.
+  await page.selectOption('#p-ancestry', 'silver');
+  assert.match(await page.textContent('#d-ancestry'), /Cold damage/);
+  assert.ok(page.url().includes('ancestry=silver'));
+  // Several to tick: Expertise, four for a rogue of level 6, from the skills they have.
+  await page.click('#change-expertise > summary');
+  assert.match(await page.textContent('#c-expertise'), /Chosen: 4 of 4/);
+  await page.locator('#p-expertise input:checked').first().uncheck();
+  assert.match(await page.textContent('#c-expertise'), /Chosen: 3 of 4/);
+  assert.match(await page.textContent('#w-expertise'), /has 4, not 3/);
+  assert.equal(((await page.textContent('#f-skills')).match(/Expertise/g) ?? []).length, 3);
+  // Languages: Common and Thieves' Cant are always there; a rare one is open to a rogue, who has one more.
+  assert.match(await page.textContent('#f-pick-languages'), /^Common, .*Thieves’ Cant$/);
+  // A soldier's gaming set is among the tools.
+  await page.selectOption('#p-gaming', 'dragonchess');
+  assert.match(await page.textContent('#f-tools'), /Gaming Set \(Dragonchess\), Thieves’ Tools/);
+  // The file has them all.
+  await page.goto(`${page.url()}&pass=3`.replace('mode=plain&', ''));
+  await page.reload();
+  await page.waitForSelector('#save');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#save')]);
+  const file = JSON.parse(await readFile(await download.path(), 'utf8'));
+  assert.deepEqual(file.choices.find((choice) => choice.id === 'ancestry').chosen, [{ id: 'silver', name: 'Silver (Cold)' }]);
+  assert.equal(file.proficiencies.expertise.length, 3);
+  assert.ok(file.languages.includes('Common') && file.languages.includes('Thieves’ Cant'));
+  assert.ok(file.proficiencies.tools.includes('Gaming Set (Dragonchess)'));
+  assert.equal(file.weaponMasteries.length, 2);
+
+  // A warlock: an invocation that needs another is said to, not refused.
+  await page.goto(`${site.url}/index.html${ring}&level=5&class=warlock&species=human&background=sage&mode=plain&invocations=thirsting-blade.eldritch-mind`);
+  await page.reload();
+  await page.waitForSelector('#k-name');
+  assert.match(await page.textContent('#w-invocations'), /has 5, not 2.*Not open.*Thirsting Blade/);
+  assert.equal(await page.isVisible('#p-size'), true, 'a human is Medium or Small');
+  await page.selectOption('#p-size', 'small');
+  assert.ok(page.url().includes('size=small'));
+  // A cleric: a Thaumaturge has one more cantrip than a Protector.
+  await page.goto(`${site.url}/index.html${ring}&level=1&class=cleric&species=orc&background=acolyte&mode=plain&order=protector`);
+  await page.reload();
+  await page.waitForSelector('#k-name');
+  const cantrips = await page.locator('#s-cantrips li').count();
+  await page.selectOption('#p-order', 'thaumaturge');
+  assert.equal(await page.locator('#s-cantrips li').count(), cantrips + 1);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('on a phone nothing is wider than the screen, by the ring, by hand, or done', async () => {
   for (const width of [320, 375]) for (const mode of ['', '&pass=2', '&mode=plain', '&pass=3']) {
     const { page, errors, context } = await open(WIZARD + mode, { viewport: { width, height: 740 }, isMobile: true, hasTouch: true });
@@ -166,11 +251,14 @@ test('asked for less movement, the page goes straight to what follows', async ()
   await context.close();
 });
 
-test('the finished sheet prints on two pages, black on white', async () => {
+// How many pages is not held to (Aaron, 2026-12-06: not to be cramped to a page count; it may run on if it must).
+// The sheet is one part and the spells begin a page of their own, so a caster's is never less than two.
+test('the finished sheet prints, black on white, with the spells on a page of their own', async () => {
   const { page, context } = await open(`${WIZARD}&pass=3`);
   await page.emulateMedia({ media: 'print' });
   const pdf = (await page.pdf({ format: 'Letter' })).toString('latin1');
-  assert.equal((pdf.match(/\/Type\s*\/Page[^s]/g) ?? []).length, 2);
+  const pages = (pdf.match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+  assert.ok(pages >= 2, `${pages} pages`);
   assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(255, 255, 255)');
   assert.equal(await page.isVisible('#print'), false);
   await context.close();

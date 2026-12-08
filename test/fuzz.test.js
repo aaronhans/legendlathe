@@ -9,10 +9,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ABILITIES, SPECIES, CLASSES, BACKGROUNDS, ALIGNMENTS, WEAPONS, LINEAGES, SKILLS } from '../src/srd.js';
+import { ABILITIES, SPECIES, CLASSES, BACKGROUNDS, ALIGNMENTS, WEAPONS, LINEAGES, SKILLS, SKILL_ABILITY } from '../src/srd.js';
 import { SPELLS } from '../src/spells.js';
 import { LEANINGS } from '../src/flavor.js';
-import { generate, keepable, rng, skillId, FEAT_CHOICES } from '../src/make.js';
+import { generate, keepable, rng, skillId, FEAT_CHOICES, CHOICE_TABLES } from '../src/make.js';
 import { toCharacter } from '../src/format.js';
 import { wrong } from './schema.js';
 
@@ -54,12 +54,17 @@ function choices(rand) {
     lineage: maybe(() => one(rand, LINEAGE_IDS)),
     feat: maybe(() => one(rand, Object.keys(FEAT_CHOICES))),
     method: maybe(() => one(rand, ['array', 'buy', 'roll'])),
+    rises: maybe(() => Array.from({ length: whole(rand, 12) }, () => one(rand, [...ABILITIES, ...ABILITIES, 'grappler'])).join('.')),
+    hp: maybe(() => Array.from({ length: whole(rand, 20) }, () => 1 + whole(rand, 12)).join('.')),
+    boon: maybe(() => `${one(rand, ['prowess', 'travel', 'fate', 'offense', 'recall', 'night', 'truesight', 'improvement', 'grappler'])}${rand() < 0.6 ? `.${one(rand, ABILITIES)}` : ''}${rand() < 0.3 ? `.${one(rand, ABILITIES)}` : ''}`),
     scores: maybe(() => ABILITIES.map(() => 3 + whole(rand, 16)).join('.')),
     raise: maybe(() => some(rand, ABILITIES, 3).join('.')),
     skills: maybe(() => some(rand, SKILLS, 8).map(skillId).join('.')),
     spells: maybe(() => some(rand, SPELL_IDS, 12).join('.')),
     initiate: maybe(() => some(rand, SPELL_IDS.filter((id) => SPELLS[id].level <= 1), 4).join('.')),
   };
+  // The further choices: any of them, for anybody, of any number.
+  for (const [choice, table] of Object.entries(CHOICE_TABLES)) if (rand() < 0.3) given[choice] = some(rand, Object.keys(table), 5).join('.');
   return keepable(given);
 }
 
@@ -83,6 +88,13 @@ function sound(c, said) {
   assert.ok(Number.isInteger(raw.hitPoints) && raw.hitPoints >= c.level, `hit points ${raw.hitPoints} at level ${c.level}: ${said}`);
   assert.ok(Number.isInteger(raw.armorClass), `armor class: ${said}`);
   assert.equal(new Set(raw.skills).size, raw.skills.length, `a skill twice: ${said}`);
+  // A skill they have adds at least the Proficiency Bonus to its ability's modifier, and with Expertise at least twice that; none adds less than the modifier.
+  for (const skill of SKILLS) {
+    const least = raw.mods[SKILL_ABILITY[skill]] + (raw.expertise.includes(skill) ? 2 : raw.skills.includes(skill) ? 1 : 0) * raw.proficiency;
+    assert.ok(Number.isInteger(raw.skillBonuses[skill]) && raw.skillBonuses[skill] >= least, `${skill} is ${raw.skillBonuses[skill]}: ${said}`);
+  }
+  assert.equal(raw.passivePerception, 10 + raw.skillBonuses.Perception, `Passive Perception: ${said}`);
+  assert.ok(raw.initiative === raw.mods.dex || raw.initiative === raw.mods.dex + raw.proficiency, `Initiative: ${said}`);
   const spells = [...(c.spells ? [...c.spells.cantrips, ...c.spells.prepared, ...c.spells.book] : []), ...c.extras.flatMap((e) => e.spells)];
   for (const id of spells) assert.ok(SPELLS[id], `no such spell as ${id}: ${said}`);
   if (c.spells && !c.spells.byHand) {
@@ -90,7 +102,11 @@ function sound(c, said) {
     const said2 = c.extras.flatMap((e) => e.twice ?? []);
     const twice = spells.filter((id, i) => spells.indexOf(id) !== i);
     assert.deepEqual(twice.filter((id) => !said2.includes(id)), [], `a spell twice and not said to be: ${said}`);
-    assert.equal(c.spells.cantrips.length, c.spells.allowed.cantrips, `cantrips: ${said}`);
+    // As many cantrips as the class allows; or fewer only where every cantrip on its list is had already, from here or elsewhere.
+    if (c.spells.cantrips.length !== c.spells.allowed.cantrips) {
+      assert.ok(c.spells.cantrips.length < c.spells.allowed.cantrips, `too many cantrips: ${said}`);
+      assert.deepEqual(c.spells.list[0].filter((id) => !spells.includes(id)), [], `cantrips left unchosen: ${said}`);
+    }
     assert.equal(c.spells.prepared.length, c.spells.allowed.prepared, `prepared spells: ${said}`);
   }
   assert.deepEqual(wrong(toCharacter(c), schema, schema), [], `not a character by the schema: ${said}`);
@@ -135,10 +151,10 @@ test('fuzz: a level more never takes away hit points, proficiency or spell slots
 
 /** Anything at all that might be found in a link, or sent to a server: the right keys and the wrong, of any kind. */
 function junk(rand) {
-  const keys = ['name', 'species', 'class', 'background', 'alignment', 'weapon', 'spells', 'lineage', 'initiate', 'scores', 'raise', 'skills', 'feat', 'method', 'constructor', '__proto__', 'toString', 'x'];
+  const keys = [...Object.keys(CHOICE_TABLES), 'name', 'species', 'class', 'background', 'alignment', 'weapon', 'spells', 'lineage', 'initiate', 'scores', 'raise', 'skills', 'feat', 'method', 'rises', 'boon', 'constructor', '__proto__', 'toString', 'x'];
   const value = () => one(rand, [
     () => undefined, () => null, () => whole(rand, 100) - 50, () => rand() < 0.5, () => [], () => ({}), () => [1, 'a'], () => '',
-    () => one(rand, ['wizard', 'elf', 'sage', 'lg', 'dagger', 'drow', 'skilled', 'buy', 'fire-bolt', 'stealth']),
+    () => one(rand, ['wizard', 'elf', 'sage', 'lg', 'dagger', 'drow', 'skilled', 'buy', 'fire-bolt', 'stealth', 'red', 'small', 'archery.defense', 'elvish.abyssal', 'lute', 'pact-of-the-blade.thirsting-blade']),
     () => Array.from({ length: whole(rand, 9) }, () => one(rand, ['15', '8', '-1', '3.5', 'str', 'dex', 'fire-bolt', 'light', 'stealth', '', '99', 'NaN', '__proto__'])).join('.'),
     () => String.fromCharCode(...Array.from({ length: whole(rand, 60) }, () => whole(rand, 0x3000))),
     () => '<script>alert(1)</script>'.repeat(whole(rand, 4)),
@@ -147,7 +163,7 @@ function junk(rand) {
 }
 
 test('fuzz: whatever a link holds is cleaned to choices that make sense, and the same if cleaned again', () => {
-  const KNOWN = ['name', 'species', 'class', 'background', 'alignment', 'weapon', 'spells', 'lineage', 'initiate', 'scores', 'raise', 'skills', 'feat', 'method'];
+  const KNOWN = [...Object.keys(CHOICE_TABLES), 'name', 'species', 'class', 'background', 'alignment', 'weapon', 'spells', 'lineage', 'initiate', 'scores', 'raise', 'skills', 'feat', 'method', 'rises', 'boon', 'hp'];
   many((rand) => {
     const given = junk(rand), said = JSON.stringify(given);
     const kept = keepable(given);

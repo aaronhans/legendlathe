@@ -52,8 +52,18 @@ export function toCharacter(made, recipe) {
     // As they stand in play. Legend Lathe writes a character fresh from a Long Rest: nothing spent, nothing lost.
     hitPoints: { max: raw.hitPoints, current: raw.hitPoints, temporary: 0 },
     armorClass: raw.armorClass,
-    speed: { walk: raw.speed, unit: 'ft' },
-    proficiencies: { savingThrows: raw.saves, skills: raw.skills, tools: [raw.tool] },
+    initiative: raw.initiative,
+    passivePerception: raw.passivePerception,
+    speed: { walk: raw.speed, ...(raw.roving ? { climb: raw.speed, swim: raw.speed } : {}), unit: 'ft' },
+    proficiencies: { savingThrows: raw.saves, skills: raw.skills, expertise: raw.expertise, tools: raw.tools },
+    // Added to every saving throw, whether or not the character is proficient in it (a paladin's Aura of Protection).
+    ...(raw.saveBonus ? { savingThrowBonus: raw.saveBonus } : {}),
+    // What is added to a check with each of the eighteen skills, everything counted.
+    skillModifiers: raw.skillBonuses,
+    // Senses beyond the ordinary, in feet; and the kinds of damage resisted.
+    senses: raw.senses,
+    resistances: raw.resistances,
+    languages: raw.languages,
     feats: raw.feats,
     features: raw.features,
     ...(raw.styles.length ? { fightingStyles: raw.styles } : {}),
@@ -61,9 +71,12 @@ export function toCharacter(made, recipe) {
       name: raw.weapon.name, weapon: raw.weapon.id, bonus: raw.weapon.toHit, proficient: raw.weapon.trained,
       damage: { dice: raw.weapon.die, modifier: raw.weapon.modifier, type: raw.weapon.type },
     }],
+    weaponMasteries: raw.masteries,
     armor: { ...(raw.armor ? { name: raw.armor } : {}), shield: raw.shield },
     equipment: raw.kit,
     spellcasting: casting,
+    // Every further choice made, whatever it is of: a reader that knows one by its id may use it, and one that does not may show its name.
+    choices: made.picks.map((pick) => ({ id: pick.id, name: pick.label, chosen: pick.chosen.map((id, i) => ({ id, name: pick.names[i] })) })),
     // What changes in play and has no greatest value to sit beside. A human wakes with Heroic Inspiration (Resourceful).
     inPlay: { conditions: [], exhaustion: 0, heroicInspiration: chosen.species === 'human', deathSaves: { successes: 0, failures: 0 } },
     madeWith: { tool: 'Legend Lathe', ...(recipe ? { recipe } : {}) },

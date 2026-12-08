@@ -10,7 +10,7 @@
 
 import { BAG } from './flavor.js';
 import { ABILITIES, ARRAY, POINT_COST, POINTS, BACKGROUNDS, TOP_LEVEL } from './srd.js';
-import { SLOTS, LIMIT, pulls, blend, deal, generate, keepable } from './make.js';
+import { SLOTS, LIMIT, pulls, blend, deal, generate, keepable, CHOICE_TABLES } from './make.js';
 
 /** @typedef {import('./make.js').Kept} Kept */
 /**
@@ -22,7 +22,7 @@ import { SLOTS, LIMIT, pulls, blend, deal, generate, keepable } from './make.js'
 /** The ring a fresh page starts on. */
 export const START = ['mirror', 'wraps', 'bow', 'spellbook', 'beads', 'pelt', 'key', 'hammer'];
 /** The parts of a link that are choices kept by hand. */
-const PARTS = ['name', 'species', 'class', 'background', 'alignment', 'weapon', 'spells', 'lineage', 'initiate', 'scores', 'raise', 'skills', 'feat', 'method'];
+const PARTS = ['name', 'species', 'class', 'background', 'alignment', 'weapon', 'spells', 'lineage', 'initiate', 'scores', 'raise', 'skills', 'feat', 'method', 'rises', 'boon', 'hp', ...Object.keys(CHOICE_TABLES)];
 
 /**
  * A place for the marker: no further out than it may go, and no finer than the link can say,
@@ -205,19 +205,19 @@ export function step(state, action) {
       return withKept({ ...state.kept, raise: follow(added(chosen().raise), [...three], action.ability, action.to) });
     }
     // One tick keeps both the scores and what the background raises, or lets both go.
-    case 'keepScores': return withKept(action.on ? { ...without(['method']), scores: chosen().scores, raise: chosen().raise } : without(['scores', 'raise', 'method']));
+    case 'keepScores': return withKept(action.on ? { ...without(['method']), scores: chosen().scores, raise: chosen().raise, rises: chosen().rises, boon: chosen().boon } : without(['scores', 'raise', 'method', 'rises', 'boon']));
 
-    // The second pass. Who they are (class, species, background, ability scores) is kept as it stands, the ring is
+    // The second pass. Who they are (class, species, background, ability scores and all that raises them) is kept as it stands, the ring is
     // dealt anew with nothing held and the marker in the middle, and from there it turns only the details.
     case 'refine': {
       const now = chosen();
       return {
         ...state, pass: 2, at: [0, 0], held: [], ring: deal(action.seed, [], state.ring),
-        kept: keepable({ ...state.kept, class: now.class, species: now.species, background: now.background, scores: now.scores, raise: now.raise }),
+        kept: keepable({ ...state.kept, class: now.class, species: now.species, background: now.background, scores: now.scores, raise: now.raise, rises: now.rises, boon: now.boon }),
       };
     }
     // Back: as it was before, where that is still known; otherwise those are let go again.
-    case 'rough': return action.was ? { ...action.was, plain: state.plain } : { ...state, pass: 1, kept: keepable(without(['class', 'species', 'background', 'scores', 'raise'])) };
+    case 'rough': return action.was ? { ...action.was, plain: state.plain } : { ...state, pass: 1, kept: keepable(without(['class', 'species', 'background', 'scores', 'raise', 'rises', 'boon'])) };
     case 'done': return { ...state, pass: 3 };
     case 'undone': return { ...state, pass: 2 };
     // From the finished sheet to the form: back from there is to refining.
