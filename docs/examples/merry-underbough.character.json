@@ -1,0 +1,778 @@
+{
+  "format": "legend-lathe-character",
+  "version": "0.2",
+  "rules": {
+    "system": "dnd5e",
+    "source": "SRD 5.2.1"
+  },
+  "name": "Merry Underbough",
+  "size": "Small",
+  "species": {
+    "id": "halfling",
+    "name": "Halfling",
+    "traits": [
+      "Brave",
+      "Halfling Nimbleness",
+      "Luck",
+      "Naturally Stealthy"
+    ]
+  },
+  "classes": [
+    {
+      "id": "paladin",
+      "name": "Paladin",
+      "level": 11,
+      "hitDie": "d10",
+      "subclass": "Oath of Devotion"
+    }
+  ],
+  "level": 11,
+  "background": {
+    "id": "sage",
+    "name": "Sage"
+  },
+  "alignment": {
+    "id": "ln",
+    "name": "Lawful Neutral"
+  },
+  "abilities": {
+    "str": {
+      "name": "Strength",
+      "score": 19,
+      "modifier": 4
+    },
+    "dex": {
+      "name": "Dexterity",
+      "score": 8,
+      "modifier": -1
+    },
+    "con": {
+      "name": "Constitution",
+      "score": 10,
+      "modifier": 0
+    },
+    "int": {
+      "name": "Intelligence",
+      "score": 16,
+      "modifier": 3
+    },
+    "wis": {
+      "name": "Wisdom",
+      "score": 13,
+      "modifier": 1
+    },
+    "cha": {
+      "name": "Charisma",
+      "score": 13,
+      "modifier": 1
+    }
+  },
+  "proficiencyBonus": 4,
+  "hitPoints": {
+    "max": 70,
+    "current": 70,
+    "temporary": 0
+  },
+  "armorClass": 18,
+  "initiative": -1,
+  "passivePerception": 11,
+  "speed": {
+    "walk": 30,
+    "unit": "ft"
+  },
+  "proficiencies": {
+    "savingThrows": [
+      "wis",
+      "cha"
+    ],
+    "skills": [
+      "Arcana",
+      "History",
+      "Insight",
+      "Medicine"
+    ],
+    "expertise": [],
+    "tools": [
+      "Calligrapher’s Supplies"
+    ]
+  },
+  "savingThrowBonus": 1,
+  "skillModifiers": {
+    "Acrobatics": -1,
+    "Animal Handling": 1,
+    "Arcana": 7,
+    "Athletics": 4,
+    "Deception": 1,
+    "History": 7,
+    "Insight": 5,
+    "Intimidation": 1,
+    "Investigation": 3,
+    "Medicine": 5,
+    "Nature": 3,
+    "Perception": 1,
+    "Performance": 1,
+    "Persuasion": 1,
+    "Religion": 3,
+    "Sleight of Hand": -1,
+    "Stealth": -1,
+    "Survival": 1
+  },
+  "senses": {},
+  "resistances": [],
+  "languages": [
+    "Common",
+    "Halfling",
+    "Goblin"
+  ],
+  "feats": [
+    "Magic Initiate (Wizard)"
+  ],
+  "features": [
+    "Lay On Hands",
+    "Spellcasting",
+    "Weapon Mastery",
+    "Fighting Style",
+    "Paladin’s Smite",
+    "Channel Divinity",
+    "Ability Score Improvement",
+    "Extra Attack",
+    "Faithful Steed",
+    "Aura of Protection",
+    "Abjure Foes",
+    "Aura of Courage",
+    "Radiant Strikes",
+    "Oath of Devotion Spells",
+    "Sacred Weapon",
+    "Aura of Devotion"
+  ],
+  "fightingStyles": [
+    "Defense"
+  ],
+  "attacks": [
+    {
+      "name": "Quarterstaff",
+      "weapon": "quarterstaff",
+      "bonus": 8,
+      "proficient": true,
+      "damage": {
+        "dice": "1d6",
+        "modifier": 4,
+        "type": "bludgeoning"
+      }
+    }
+  ],
+  "weaponMasteries": [
+    {
+      "weapon": "Quarterstaff",
+      "property": "Topple"
+    },
+    {
+      "weapon": "Mace",
+      "property": "Sap"
+    }
+  ],
+  "armor": {
+    "name": "Chain Mail",
+    "shield": true
+  },
+  "equipment": [
+    "Chain Mail, Shield, Longsword, 6 Javelins, Holy Symbol, Priest's Pack, 9 GP",
+    "Quarterstaff, Calligrapher's Supplies, Book (history), Parchment (8 sheets), Robe, 8 GP"
+  ],
+  "spellcasting": [
+    {
+      "source": "Paladin",
+      "ability": "cha",
+      "attackBonus": 5,
+      "saveDC": 13,
+      "slots": [
+        4,
+        3,
+        3,
+        0,
+        0
+      ],
+      "slotsAre": "spell",
+      "cantrips": [],
+      "prepared": [
+        {
+          "id": "bless",
+          "name": "Bless",
+          "level": 1,
+          "school": "Enchantment",
+          "castingTime": "Action",
+          "range": "30 feet",
+          "duration": "Concentration, up to 1 minute",
+          "description": "You bless up to three creatures within range. Whenever a target makes an attack roll or a saving throw before the spell ends, the target adds 1d4 to the attack roll or save.\nUsing a Higher-Level Spell Slot. You can target one additional creature for each spell slot level above 1."
+        },
+        {
+          "id": "cure-wounds",
+          "name": "Cure Wounds",
+          "level": 1,
+          "school": "Abjuration",
+          "castingTime": "Action",
+          "range": "Touch",
+          "duration": "Instantaneous",
+          "description": "A creature you touch regains a number of Hit Points equal to 2d8 plus your spellcasting ability modifier.\nUsing a Higher-Level Spell Slot. The healing increases by 2d8 for each spell slot level above 1."
+        },
+        {
+          "id": "detect-evil-and-good",
+          "name": "Detect Evil and Good",
+          "level": 1,
+          "school": "Divination",
+          "castingTime": "Action",
+          "range": "Self",
+          "duration": "Concentration, up to 10 minutes",
+          "description": "For the duration, you sense the location of any Aberration, Celestial, Elemental, Fey, Fiend, or Undead within 30 feet of yourself. You also sense whether the Hallow spell is active there and, if so, where.\nThe spell is blocked by 1 foot of stone, dirt, or wood; 1 inch of metal; or a thin sheet of lead."
+        },
+        {
+          "id": "detect-magic",
+          "name": "Detect Magic",
+          "level": 1,
+          "school": "Divination",
+          "castingTime": "Action or Ritual",
+          "range": "Self",
+          "duration": "Concentration, up to 10 minutes",
+          "description": "For the duration, you sense the presence of magical effects within 30 feet of yourself. If you sense such effects, you can take the Magic action to see a faint aura around any visible creature or object in the area that bears the magic, and if an effect was created by a spell, you learn the spell’s school of magic.\nThe spell is blocked by 1 foot of stone, dirt, or wood; 1 inch of metal; or a thin sheet of lead."
+        },
+        {
+          "id": "detect-poison-and-disease",
+          "name": "Detect Poison and Disease",
+          "level": 1,
+          "school": "Divination",
+          "castingTime": "Action or Ritual",
+          "range": "Self",
+          "duration": "Concentration, up to 10 minutes",
+          "description": "For the duration, you sense the location of poisons, poisonous or venomous creatures, and magical contagions within 30 feet of yourself. You sense the kind of poison, creature, or contagion in each case.\nThe spell is blocked by 1 foot of stone, dirt, or wood; 1 inch of metal; or a thin sheet of lead."
+        },
+        {
+          "id": "lesser-restoration",
+          "name": "Lesser Restoration",
+          "level": 2,
+          "school": "Abjuration",
+          "castingTime": "Bonus Action",
+          "range": "Touch",
+          "duration": "Instantaneous",
+          "description": "You touch a creature and end one condition on it: Blinded, Deafened, Paralyzed, or Poisoned."
+        },
+        {
+          "id": "locate-object",
+          "name": "Locate Object",
+          "level": 2,
+          "school": "Divination",
+          "castingTime": "Action",
+          "range": "Self",
+          "duration": "Concentration, up to 10 minutes",
+          "description": "Describe or name an object that is familiar to you. You sense the direction to the object’s location if that object is within 1,000 feet of you. If the object is in motion, you know the direction of its movement.\nThe spell can locate a specific object known to you if you have seen it up close—within 30 feet—at least once. Alternatively, the spell can locate the nearest object of a particular kind, such as a certain kind of apparel, jewelry, furniture, tool, or weapon.\nThis spell can’t locate an object if any thickness of lead blocks a direct path between you and the object."
+        },
+        {
+          "id": "prayer-of-healing",
+          "name": "Prayer of Healing",
+          "level": 2,
+          "school": "Abjuration",
+          "castingTime": "10 minutes",
+          "range": "30 feet",
+          "duration": "Instantaneous",
+          "description": "Up to five creatures of your choice who remain within range for the spell’s entire casting gain the benefits of a Short Rest and also regain 2d8 Hit Points. A creature can’t be affected by this spell again until that creature finishes a Long Rest.\nUsing a Higher-Level Spell Slot. The healing increases by 1d8 for each spell slot level above 2."
+        },
+        {
+          "id": "magic-circle",
+          "name": "Magic Circle",
+          "level": 3,
+          "school": "Abjuration",
+          "castingTime": "1 minute",
+          "range": "10 feet",
+          "duration": "1 hour",
+          "description": "You create a 10-foot-radius, 20-foot-tall Cylinder of magical energy centered on a point on the ground that you can see within range. Glowing runes appear wherever the Cylinder intersects with the floor or other surface.\nChoose one or more of the following types of creatures: Celestials, Elementals, Fey, Fiends, or Undead. The circle affects a creature of the chosen type in the following ways:\n• The creature can’t willingly enter the Cylinder by nonmagical means. If the creature tries to use teleportation or interplanar travel to do so, it must first succeed on a Charisma saving throw.\n• The creature has Disadvantage on attack rolls against targets within the Cylinder.\n• Targets within the Cylinder can’t be possessed by or gain the Charmed or Frightened condition from the creature.\nEach time you cast this spell, you can cause its magic to operate in the reverse direction, preventing a creature of the specified type from leaving the Cylinder and protecting targets outside it.\nUsing a Higher-Level Spell Slot. The duration increases by 1 hour for each spell slot level above 3."
+        },
+        {
+          "id": "remove-curse",
+          "name": "Remove Curse",
+          "level": 3,
+          "school": "Abjuration",
+          "castingTime": "Action",
+          "range": "Touch",
+          "duration": "Instantaneous",
+          "description": "At your touch, all curses affecting one creature or object end. If the object is a cursed magic item, its curse remains, but the spell breaks its owner’s Attunement to the object so it can be removed or discarded."
+        }
+      ]
+    },
+    {
+      "source": "Oath of Devotion",
+      "ability": "cha",
+      "attackBonus": 5,
+      "saveDC": 13,
+      "cantrips": [],
+      "prepared": [
+        {
+          "id": "protection-from-evil-and-good",
+          "name": "Protection from Evil and Good",
+          "level": 1,
+          "school": "Abjuration",
+          "castingTime": "Action",
+          "range": "Touch",
+          "duration": "Concentration up to 10 minutes",
+          "description": "Until the spell ends, one willing creature you touch is protected against creatures that are Aberrations, Celestials, Elementals, Fey, Fiends, or Undead.\nThe protection grants several benefits. Creatures of those types have Disadvantage on attack rolls against the target. The target also can’t be possessed by or gain the Charmed or Frightened conditions from them. If the target is already possessed, Charmed, or Frightened by such a creature, the target has Advantage on any new saving throw against the relevant effect."
+        },
+        {
+          "id": "shield-of-faith",
+          "name": "Shield of Faith",
+          "level": 1,
+          "school": "Abjuration",
+          "castingTime": "Bonus Action",
+          "range": "60 feet",
+          "duration": "Concentration, up to 10 minutes",
+          "description": "A shimmering field surrounds a creature of your choice within range, granting it a +2 bonus to AC for the duration."
+        },
+        {
+          "id": "aid",
+          "name": "Aid",
+          "level": 2,
+          "school": "Abjuration",
+          "castingTime": "Action",
+          "range": "30 feet",
+          "duration": "8 hours",
+          "description": "Choose up to three creatures within range. Each target’s Hit Point maximum and current Hit Points increase by 5 for the duration.\nUsing a Higher-Level Spell Slot. Each target’s Hit Points increase by 5 for each spell slot level above 2."
+        },
+        {
+          "id": "zone-of-truth",
+          "name": "Zone of Truth",
+          "level": 2,
+          "school": "Enchantment",
+          "castingTime": "Action",
+          "range": "60 feet",
+          "duration": "10 minutes",
+          "description": "You create a magical zone that guards against deception in a 15-foot-radius Sphere centered on a point within range. Until the spell ends, a creature that enters the spell’s area for the first time on a turn or starts its turn there makes a Charisma saving throw. On a failed save, a creature can’t speak a deliberate lie while in the radius. You know whether a creature succeeds or fails on this save.\nAn affected creature is aware of the spell and can avoid answering questions to which it would normally respond with a lie. Such a creature can be evasive yet must be truthful."
+        },
+        {
+          "id": "beacon-of-hope",
+          "name": "Beacon of Hope",
+          "level": 3,
+          "school": "Abjuration",
+          "castingTime": "Action",
+          "range": "30 feet",
+          "duration": "Concentration, up to 1 minute",
+          "description": "Choose any number of creatures within range. For the duration, each target has Advantage on Wisdom saving throws and Death Saving Throws and regains the maximum number of Hit Points possible from any healing."
+        },
+        {
+          "id": "dispel-magic",
+          "name": "Dispel Magic",
+          "level": 3,
+          "school": "Abjuration",
+          "castingTime": "Action",
+          "range": "120 feet",
+          "duration": "Instantaneous",
+          "description": "Choose one creature, object, or magical effect within range. Any ongoing spell of level 3 or lower on the target ends. For each ongoing spell of level 4 or higher on the target, make an ability check using your spellcasting ability (DC 10 plus that spell’s level). On a successful check, the spell ends.\nUsing a Higher-Level Spell Slot. You automatically end a spell on the target if the spell’s level is equal to or less than the level of the spell slot you use."
+        }
+      ]
+    },
+    {
+      "source": "Paladin’s Smite",
+      "ability": "cha",
+      "attackBonus": 5,
+      "saveDC": 13,
+      "cantrips": [],
+      "prepared": [
+        {
+          "id": "divine-smite",
+          "name": "Divine Smite",
+          "level": 1,
+          "school": "Evocation",
+          "castingTime": "Bonus Action, which you take immediately after hitting a target with a Melee weapon or an Unarmed Strike",
+          "range": "Self",
+          "duration": "Instantaneous",
+          "description": "The target takes an extra 2d8 Radiant damage from the attack. The damage increases by 1d8 if the target is a Fiend or an Undead.\nUsing a Higher-Level Spell Slot. The damage increases by 1d8 for each spell slot level above 1."
+        }
+      ]
+    },
+    {
+      "source": "Faithful Steed",
+      "ability": "cha",
+      "attackBonus": 5,
+      "saveDC": 13,
+      "cantrips": [],
+      "prepared": [
+        {
+          "id": "find-steed",
+          "name": "Find Steed",
+          "level": 2,
+          "school": "Conjuration",
+          "castingTime": "Action",
+          "range": "30 feet",
+          "duration": "Instantaneous",
+          "description": "You summon an otherworldly being that appears as a loyal steed in an unoccupied space of your choice within range. This creature uses the Otherworldly Steed stat block. If you already have a steed from this spell, the steed is replaced by the new one.\nThe steed resembles a Large, rideable animal of your choice, such as a horse, a camel, a dire wolf, or an elk. Whenever you cast the spell, choose the steed’s creature type—Celestial, Fey, or Fiend—which determines certain traits in the stat block.\nCombat. The steed is an ally to you and your allies. In combat, it shares your Initiative count, and it functions as a controlled mount while you ride it (as defined in the rules on mounted combat). If you have the Incapacitated condition, the steed takes its turn immediately after yours and acts independently, focusing on protecting you.\nDisappearance of the Steed. The steed disappears if it drops to 0 Hit Points or if you die. When it disappears, it leaves behind anything it was wearing or carrying. If you cast this spell again, you decide whether you summon the steed that disappeared or a different one.\nUsing a Higher-Level Spell Slot. Use the spell slot’s level for the spell’s level in the stat block.\nOtherworldly Steed\nLarge Celestial, Fey, or Fiend (Your Choice), Neutral\nAC 10 + 1 per spell level\nHP 5 + 10 per spell level (the steed has a number of Hit Dice [d10s] equal to the spell’s level)\nSpeed 60 ft., Fly 60 ft. (requires level 4+ spell)\nStr 18 (+4, save +4); Dex 12 (+1, save +1); Con 14 (+2, save +2); Int 6 (−2, save −2); Wis 12 (+1, save +1); Cha 8 (−1, save −1)\nSenses Passive Perception 11\nLanguages Telepathy 1 mile (works only with you)\nCR None (XP 0; PB equals your Proficiency Bonus)\nTraits\nLife Bond. When you regain Hit Points from a level 1+ spell, the steed regains the same number of Hit Points if you’re within 5 feet of it.\nActions\nOtherworldly Slam. Melee Attack Roll: Bonus equals your spell attack modifier, reach 5 ft. Hit: 1d8 plus the spell’s level of Radiant (Celestial), Psychic (Fey), or Necrotic (Fiend) damage.\nBonus Actions\nFell Glare (Fiend Only; Recharges after a Long Rest). Wisdom Saving Throw: DC equals your spell save DC, one creature within 60 feet the steed can see. Failure: The target has the Frightened condition until the end of your next turn.\nFey Step (Fey Only; Recharges after a Long Rest). The steed teleports, along with its rider, to an unoccupied space of your choice up to 60 feet away from itself.\nHealing Touch (Celestial Only; Recharges after a Long Rest). One creature within 5 feet of the steed regains a number of Hit Points equal to 2d8 plus the spell’s level."
+        }
+      ]
+    },
+    {
+      "source": "Magic Initiate (Wizard)",
+      "ability": "int",
+      "attackBonus": 7,
+      "saveDC": 15,
+      "cantrips": [
+        {
+          "id": "mage-hand",
+          "name": "Mage Hand",
+          "level": 0,
+          "school": "Conjuration",
+          "castingTime": "Action",
+          "range": "30 feet",
+          "duration": "1 minute",
+          "description": "A spectral, floating hand appears at a point you choose within range. The hand lasts for the duration. The hand vanishes if it is ever more than 30 feet away from you or if you cast this spell again.\nWhen you cast the spell, you can use the hand to manipulate an object, open an unlocked door or container, stow or retrieve an item from an open container, or pour the contents out of a vial.\nAs a Magic action on your later turns, you can control the hand thus again. As part of that action, you can move the hand up to 30 feet.\nThe hand can’t attack, activate magic items, or carry more than 10 pounds."
+        },
+        {
+          "id": "ray-of-frost",
+          "name": "Ray of Frost",
+          "level": 0,
+          "school": "Evocation",
+          "castingTime": "Action",
+          "range": "60 feet",
+          "duration": "Instantaneous",
+          "description": "A frigid beam of blue-white light streaks toward a creature within range. Make a ranged spell attack against the target. On a hit, it takes 1d8 Cold damage, and its Speed is reduced by 10 feet until the start of your next turn.\nCantrip Upgrade. The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8)."
+        }
+      ],
+      "prepared": [
+        {
+          "id": "mage-armor",
+          "name": "Mage Armor",
+          "level": 1,
+          "school": "Abjuration",
+          "castingTime": "Action",
+          "range": "Touch",
+          "duration": "8 hours",
+          "description": "You touch a willing creature who isn’t wearing armor. Until the spell ends, the target’s base AC becomes 13 plus its Dexterity modifier. The spell ends early if the target dons armor."
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "id": "kit",
+      "name": "Class equipment",
+      "chosen": [
+        {
+          "id": "a",
+          "name": "Choice A"
+        }
+      ]
+    },
+    {
+      "id": "pack",
+      "name": "Background equipment",
+      "chosen": [
+        {
+          "id": "a",
+          "name": "Choice A"
+        }
+      ]
+    },
+    {
+      "id": "languages",
+      "name": "Languages",
+      "chosen": [
+        {
+          "id": "halfling",
+          "name": "Halfling"
+        },
+        {
+          "id": "goblin",
+          "name": "Goblin"
+        }
+      ]
+    },
+    {
+      "id": "mastery",
+      "name": "Weapon Mastery",
+      "chosen": [
+        {
+          "id": "quarterstaff",
+          "name": "Quarterstaff (Topple)"
+        },
+        {
+          "id": "mace",
+          "name": "Mace (Sap)"
+        }
+      ]
+    },
+    {
+      "id": "style",
+      "name": "Fighting Style",
+      "chosen": [
+        {
+          "id": "defense",
+          "name": "Defense"
+        }
+      ]
+    },
+    {
+      "id": "castfeat",
+      "name": "Feat spells cast with",
+      "chosen": [
+        {
+          "id": "int",
+          "name": "Intelligence"
+        }
+      ]
+    }
+  ],
+  "rolls": [
+    {
+      "id": "initiative",
+      "name": "Initiative",
+      "kind": "initiative",
+      "dice": "1d20-1"
+    },
+    {
+      "id": "attack-quarterstaff",
+      "name": "Quarterstaff",
+      "kind": "attack",
+      "dice": "1d20+8"
+    },
+    {
+      "id": "damage-quarterstaff",
+      "name": "Quarterstaff damage",
+      "kind": "damage",
+      "dice": "1d6+4"
+    },
+    {
+      "id": "spell-attack-cha",
+      "name": "Spell attack (Charisma)",
+      "kind": "attack",
+      "dice": "1d20+5"
+    },
+    {
+      "id": "spell-attack-int",
+      "name": "Spell attack (Intelligence)",
+      "kind": "attack",
+      "dice": "1d20+7"
+    },
+    {
+      "id": "save-str",
+      "name": "Strength save",
+      "kind": "save",
+      "dice": "1d20+5"
+    },
+    {
+      "id": "save-dex",
+      "name": "Dexterity save",
+      "kind": "save",
+      "dice": "1d20"
+    },
+    {
+      "id": "save-con",
+      "name": "Constitution save",
+      "kind": "save",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "save-int",
+      "name": "Intelligence save",
+      "kind": "save",
+      "dice": "1d20+4"
+    },
+    {
+      "id": "save-wis",
+      "name": "Wisdom save",
+      "kind": "save",
+      "dice": "1d20+6"
+    },
+    {
+      "id": "save-cha",
+      "name": "Charisma save",
+      "kind": "save",
+      "dice": "1d20+6"
+    },
+    {
+      "id": "skill-acrobatics",
+      "name": "Acrobatics",
+      "kind": "skill",
+      "dice": "1d20-1"
+    },
+    {
+      "id": "skill-animal-handling",
+      "name": "Animal Handling",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-arcana",
+      "name": "Arcana",
+      "kind": "skill",
+      "dice": "1d20+7"
+    },
+    {
+      "id": "skill-athletics",
+      "name": "Athletics",
+      "kind": "skill",
+      "dice": "1d20+4"
+    },
+    {
+      "id": "skill-deception",
+      "name": "Deception",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-history",
+      "name": "History",
+      "kind": "skill",
+      "dice": "1d20+7"
+    },
+    {
+      "id": "skill-insight",
+      "name": "Insight",
+      "kind": "skill",
+      "dice": "1d20+5"
+    },
+    {
+      "id": "skill-intimidation",
+      "name": "Intimidation",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-investigation",
+      "name": "Investigation",
+      "kind": "skill",
+      "dice": "1d20+3"
+    },
+    {
+      "id": "skill-medicine",
+      "name": "Medicine",
+      "kind": "skill",
+      "dice": "1d20+5"
+    },
+    {
+      "id": "skill-nature",
+      "name": "Nature",
+      "kind": "skill",
+      "dice": "1d20+3"
+    },
+    {
+      "id": "skill-perception",
+      "name": "Perception",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-performance",
+      "name": "Performance",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-persuasion",
+      "name": "Persuasion",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-religion",
+      "name": "Religion",
+      "kind": "skill",
+      "dice": "1d20+3"
+    },
+    {
+      "id": "skill-sleight-of-hand",
+      "name": "Sleight of Hand",
+      "kind": "skill",
+      "dice": "1d20-1"
+    },
+    {
+      "id": "skill-stealth",
+      "name": "Stealth",
+      "kind": "skill",
+      "dice": "1d20-1"
+    },
+    {
+      "id": "skill-survival",
+      "name": "Survival",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "check-str",
+      "name": "Strength check",
+      "kind": "check",
+      "dice": "1d20+4"
+    },
+    {
+      "id": "check-dex",
+      "name": "Dexterity check",
+      "kind": "check",
+      "dice": "1d20-1"
+    },
+    {
+      "id": "check-con",
+      "name": "Constitution check",
+      "kind": "check",
+      "dice": "1d20"
+    },
+    {
+      "id": "check-int",
+      "name": "Intelligence check",
+      "kind": "check",
+      "dice": "1d20+3"
+    },
+    {
+      "id": "check-wis",
+      "name": "Wisdom check",
+      "kind": "check",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "check-cha",
+      "name": "Charisma check",
+      "kind": "check",
+      "dice": "1d20+1"
+    }
+  ],
+  "counters": [
+    {
+      "id": "spell-slots-1",
+      "name": "Level 1 spell slots",
+      "max": 4,
+      "current": 4
+    },
+    {
+      "id": "spell-slots-2",
+      "name": "Level 2 spell slots",
+      "max": 3,
+      "current": 3
+    },
+    {
+      "id": "spell-slots-3",
+      "name": "Level 3 spell slots",
+      "max": 3,
+      "current": 3
+    },
+    {
+      "id": "hit-dice-d10",
+      "name": "Hit Point Dice (d10)",
+      "max": 11,
+      "current": 11
+    }
+  ],
+  "inPlay": {
+    "conditions": [],
+    "exhaustion": 0,
+    "heroicInspiration": false,
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    }
+  },
+  "madeWith": {
+    "tool": "Legend Lathe",
+    "url": "https://legendlathe.ink/#ring=mirror.wraps.bow.spellbook.beads.pelt.key.hammer&held=&at=0.20%2C0.40&seed=5c&level=11&name=Merry+Underbough&species=halfling&class=paladin",
+    "recipe": {
+      "ring": "mirror.wraps.bow.spellbook.beads.pelt.key.hammer",
+      "at": "0.20,0.40",
+      "seed": "5c",
+      "level": "11",
+      "name": "Merry Underbough",
+      "species": "halfling",
+      "class": "paladin"
+    }
+  }
+}

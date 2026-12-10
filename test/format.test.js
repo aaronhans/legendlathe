@@ -5,6 +5,8 @@ import { CLASSES, SPECIES } from '../src/srd.js';
 import { generate } from '../src/make.js';
 import { toCharacter, fileName, FORMAT, VERSION } from '../src/format.js';
 import { wrong as wrongBy } from './schema.js';
+import { SPELLS } from '../src/spells.js';
+import { SPELL_TEXT } from '../src/spell-text.js';
 
 const schema = JSON.parse(readFileSync(new URL('../docs/character.schema.json', import.meta.url), 'utf8'));
 const wrong = (value, rule) => wrongBy(value, rule, schema);
@@ -35,6 +37,9 @@ test('a character says what it is, and what a tabletop needs of it', () => {
   assert.equal(c.species.name, 'Halfling');
   assert.deepEqual(c.classes.map((each) => [each.name, each.level, each.subclass]), [['Rogue', 3, 'Thief']]);
   assert.deepEqual(c.madeWith, { tool: 'Legend Lathe', recipe: { seed: '7' } });
+  // The way back to its own page, where the tool is told its address; and what a tabletop rolls, already worked out.
+  assert.deepEqual(toCharacter(generate({ grace: 1 }, 1, 7), undefined, 'https://example.test/#seed=7').madeWith, { tool: 'Legend Lathe', url: 'https://example.test/#seed=7' });
+  assert.deepEqual(c.rolls.slice(0, 3).map((roll) => roll.kind), ['initiative', 'attack', 'damage']);
   assert.equal(fileName(c), 'pip.character.json');
   assert.equal(fileName({ name: '!!!' }), 'character.json'.replace(/^/, 'character.'));
 });
@@ -61,14 +66,25 @@ test('a character is written fresh from a Long Rest, with a place for all that c
   const made = generate({ arcane: 1 }, 1, 7, { class: 'wizard', species: 'human' }, 5);
   const c = toCharacter(made);
   assert.deepEqual(c.hitPoints, { max: Number(made.hitPoints), current: Number(made.hitPoints), temporary: 0 });
-  assert.equal(c.classes[0].hitDiceSpent, 0);
-  assert.deepEqual(c.spellcasting[0].slotsSpent, c.spellcasting[0].slots.map(() => 0));
+  assert.deepEqual(c.counters, [
+    { id: 'spell-slots-1', name: 'Level 1 spell slots', max: 4, current: 4 },
+    { id: 'spell-slots-2', name: 'Level 2 spell slots', max: 3, current: 3 },
+    { id: 'spell-slots-3', name: 'Level 3 spell slots', max: 2, current: 2 },
+    { id: 'hit-dice-d6', name: 'Hit Point Dice (d6)', max: 5, current: 5 },
+  ]);
+  // A warlock's slots are one counter, at their own level, and by another name.
+  assert.deepEqual(toCharacter(generate({ arcane: 1 }, 1, 7, { class: 'warlock' }, 5)).counters[0], { id: 'pact-slots', name: 'Pact Magic slots (level 3)', max: 2, current: 2 });
+  // The schema holds what is counted to 0 or more, asks every counter for an id, and takes a kind of roll it has not heard of.
+  assert.ok(wrong({ ...c, hitPoints: { max: 10, current: -1 } }, schema).length);
+  assert.ok(wrong({ ...c, counters: [{ id: 'x', name: 'X', max: -1 }] }, schema).length);
+  assert.ok(wrong({ ...c, counters: [{ name: 'X', max: 1 }] }, schema).length);
+  assert.deepEqual(wrong({ ...c, rolls: [{ name: 'Hit Point Die', dice: '1d6+2', kind: 'healing' }] }, schema), []);
   assert.deepEqual(c.inPlay, { conditions: [], exhaustion: 0, heroicInspiration: true, deathSaves: { successes: 0, failures: 0 } });
   assert.equal(toCharacter(generate({ brawn: 1 }, 1, 7, { species: 'orc' })).inPlay.heroicInspiration, false);
   // A file from the middle of a game, and one with none of this, are both characters by the schema.
   const hurt = { ...c, hitPoints: { max: c.hitPoints.max, current: 3, temporary: 5 }, inPlay: { ...c.inPlay, conditions: ['Poisoned'], exhaustion: 2 } };
   assert.deepEqual(wrong(hurt, schema), []);
-  const { inPlay: _p, ...bare } = { ...c, hitPoints: { max: c.hitPoints.max } };
+  const { inPlay: _p, rolls: _r, counters: _n, ...bare } = { ...c, hitPoints: { max: c.hitPoints.max } };
   assert.deepEqual(wrong(bare, schema), []);
   assert.ok(wrong({ ...c, hitPoints: { max: 10, current: 'low' } }, schema).length);
 });
@@ -82,11 +98,36 @@ test('the example in format.html is what the code writes for its own recipe, and
   const { ring, at, seed, level, ...kept } = example.madeWith.recipe;
   const [x, y] = at.split(',').map(Number);
   const made = generate(blend(ring.split('.'), pulls(x, y)), Math.hypot(x, y) / LIMIT, parseInt(seed, 16), keepable(kept), Number(level));
-  assert.deepEqual(toCharacter(made, example.madeWith.recipe), example);
+  assert.deepEqual(toCharacter(made, example.madeWith.recipe, undefined, SPELL_TEXT), example);
   // Every key of the schema, at the top and one step down, is named somewhere on the page.
   const words = page.split('<pre id="example-file">')[0];
   for (const [key, rule] of Object.entries(schema.properties)) {
     assert.ok(words.includes(`<code>${key}</code>`), key);
     for (const sub of Object.keys(rule.properties ?? rule.items?.properties ?? {})) assert.ok(words.includes(sub), `${key}.${sub}`);
   }
+});
+
+test('the example files are what the page saves for their links, and each is a character by the schema', async () => {
+  const { examples } = await import('../scripts/make-examples.mjs');
+  for (const [name, text] of examples()) {
+    assert.equal(readFileSync(new URL(`../docs/examples/${name}`, import.meta.url), 'utf8'), text, `${name}: run node scripts/make-examples.mjs`);
+    assert.deepEqual(wrong(JSON.parse(text), schema), [], name);
+  }
+});
+
+test('every spell has its whole description: plain text that opens as the spell does and stops where it ends', () => {
+  const letters = (text) => text.replace(/[^A-Za-z0-9]/g, '');
+  assert.deepEqual(Object.keys(SPELL_TEXT).sort(), Object.keys(SPELLS).sort());
+  for (const [id, text] of Object.entries(SPELL_TEXT)) {
+    // The opening already on the page is the opening of the whole; where there is said to be more, there is.
+    assert.ok(letters(text).startsWith(letters(SPELLS[id].gist).slice(0, 60)), `${id} does not open as its gist does`);
+    assert.ok(text.length >= SPELLS[id].gist.length && (!SPELLS[id].more || text.length > SPELLS[id].gist.length + 5), `${id}: said to have more, and has not`);
+    assert.ok(text.length <= 10_000 && !/[<>]|\n\n|^\s|\s$|  |-\s|System Reference|Rules Glossary|MOD SAVE/.test(text), `${id} is not clean`);
+    for (const line of text.split('\n')) assert.ok(/^[A-Z0-9•“+]/.test(line), `${id}: a paragraph that begins oddly: ${line.slice(0, 40)}`);
+  }
+  // In a file where the text is given, and not where it is not.
+  const made = generate({ arcane: 1 }, 1, 7, { class: 'wizard', species: 'elf' }, 5);
+  const [first] = toCharacter(made, undefined, undefined, SPELL_TEXT).spellcasting[0].cantrips;
+  assert.equal(first.description, SPELL_TEXT[first.id]);
+  assert.equal('description' in toCharacter(made).spellcasting[0].cantrips[0], false);
 });

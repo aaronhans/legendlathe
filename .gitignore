@@ -9,3 +9,9 @@ docs/addons.md
 
 node_modules/
 .DS_Store
+
+# Characters kept by the keeping server on this machine.
+keep/kept/
+
+# What is packaged for AWS (see infra/keep.yml).
+build/

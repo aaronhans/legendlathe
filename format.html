@@ -14,13 +14,14 @@
     <p><a href="./">Legend Lathe</a></p>
     <h1>The Legend Lathe character format</h1>
     <p>A D&amp;D 5e character written down as one JSON file, so that it can be made in one tool and used in another: a character maker, a tabletop, a sheet, a tracker of hit points. The file holds who the character is, every number worked out, and where they stand in the middle of a game.</p>
-    <p class="status"><strong>Version 0.1, a draft.</strong> Anything may still change, and this page will say when it does. If you build on it now, check for the exact version.</p>
+    <p class="status"><strong>Version 0.2, a draft.</strong> Anything may still change, and this page will say when it does. If you build on it now, check for the exact version.</p>
 
     <nav aria-label="On this page">
       <ul>
         <li><a href="#glance">At a glance</a></li>
         <li><a href="#reading">Reading a file</a></li>
         <li><a href="#keys">Every key</a></li>
+        <li><a href="#rolls">Rolls and counters</a></li>
         <li><a href="#play">A character in play</a></li>
         <li><a href="#writing">Writing a file</a></li>
         <li><a href="#versions">Versions</a></li>
@@ -34,18 +35,19 @@
       <li>A file says what it is: <code>"format": "legend-lathe-character"</code> and a <code>"version"</code>.</li>
       <li>The numbers are final. Ability scores, hit points, armor class and attack bonuses are already worked out, so a reader needs no rules to show a sheet.</li>
       <li>Choices are given twice: an <code>id</code> for a program (<code>"wizard"</code>) and a <code>name</code> for a person (<code>"Wizard"</code>).</li>
-      <li>What changes in play (current hit points, spell slots spent, conditions) has a place, so the same file can pass from tool to tool during a game.</li>
+      <li>What changes in play (current hit points, spell slots left, conditions) has a place, so the same file can pass from tool to tool during a game.</li>
+      <li>A tool that knows no rules at all can still roll for the character and keep count for them: <code>rolls</code> and <code>counters</code> are plain lists.</li>
       <li>The rules are those of the System Reference Document 5.2.1. A file names its rules in <code>rules</code>.</li>
     </ul>
     <p>The start of a file:</p>
 <pre><code>{
   "format": "legend-lathe-character",
-  "version": "0.1",
+  "version": "0.2",
   "rules": { "system": "dnd5e", "source": "SRD 5.2.1" },
   "name": "Thessaly",
   "size": "Medium",
   "species": { "id": "elf", "name": "Elf", "lineage": { "id": "wood", "name": "Wood Elf" }, "traits": ["Darkvision", "…"] },
-  "classes": [{ "id": "ranger", "name": "Ranger", "level": 3, "hitDie": "d10", "hitDiceSpent": 0, "subclass": "Hunter" }],
+  "classes": [{ "id": "ranger", "name": "Ranger", "level": 3, "hitDie": "d10", "subclass": "Hunter" }],
   "hitPoints": { "max": 28, "current": 28, "temporary": 0 },
   "armorClass": 15,
   "…": "and the rest, below"
@@ -74,7 +76,7 @@
     <p>In JavaScript, that reader is a few lines:</p>
 <pre><code>function tokenFrom(text) {
   const file = JSON.parse(text);
-  if (file?.format !== 'legend-lathe-character' || file.version !== '0.1') return null;
+  if (file?.format !== 'legend-lathe-character' || file.version !== '0.2') return null;
   const words = (value, most) =&gt; (typeof value === 'string' ? value.slice(0, most) : '');
   return {
     name: words(file.name, 40),
@@ -83,6 +85,7 @@
     class: words(file.classes?.[0]?.name, 40),
   };
 }</code></pre>
+    <p>A tabletop that also rolls dice and keeps count needs three more, each described under <a href="#rolls">Rolls and counters</a>: <code>rolls</code>, <code>hitPoints</code> with <code>counters</code>, and <code>madeWith.url</code>.</p>
     <p>To check a whole file, use the schema: <a href="docs/character.schema.json"><code>character.schema.json</code></a> (JSON Schema, draft 2020-12).</p>
 
     <h2 id="keys">Every key</h2>
@@ -94,9 +97,9 @@
       <thead><tr><th scope="col">Key</th><th scope="col">Type</th><th scope="col">What it is</th></tr></thead>
       <tbody>
         <tr><td><code>format</code></td><td>string</td><td>Always <code>"legend-lathe-character"</code>.</td></tr>
-        <tr><td><code>version</code></td><td>string</td><td>The version of this format: <code>"0.1"</code>.</td></tr>
+        <tr><td><code>version</code></td><td>string</td><td>The version of this format: <code>"0.2"</code>.</td></tr>
         <tr><td><code>rules</code></td><td>object</td><td><code>system</code> (<code>"dnd5e"</code>) and <code>source</code> (<code>"SRD 5.2.1"</code>): the rules the numbers follow.</td></tr>
-        <tr><td><code>madeWith</code></td><td>object</td><td><code>tool</code>, the name of whatever wrote the file. Legend Lathe adds <code>recipe</code>: the parts of its link that make the same character again there. Other tools leave <code>recipe</code> out.</td></tr>
+        <tr><td><code>madeWith</code></td><td>object</td><td><code>tool</code>, the name of whatever wrote the file. <code>url</code>, optional: the address of this character's own page in that tool, where it can be opened and changed. Legend Lathe adds <code>recipe</code>: the parts of its link that make the same character again there. Other tools leave <code>recipe</code> out; a character need not have begun as one.</td></tr>
       </tbody>
     </table>
     </div>
@@ -166,10 +169,9 @@
         <tr><td><code>source</code></td><td>string</td><td>Where the spells come from, in words: <code>"Ranger"</code>, <code>"Elven Lineage: Wood Elf"</code>.</td></tr>
         <tr><td><code>ability</code></td><td>string</td><td><code>int</code>, <code>wis</code> or <code>cha</code>.</td></tr>
         <tr><td><code>attackBonus</code>, <code>saveDC</code></td><td>number</td><td>Worked out.</td></tr>
-        <tr><td><code>cantrips</code>, <code>prepared</code></td><td>list</td><td>Spells, each <code>id</code>, <code>name</code> and <code>level</code> (0 for a cantrip).</td></tr>
+        <tr><td><code>cantrips</code>, <code>prepared</code></td><td>list</td><td>Spells, each <code>id</code>, <code>name</code> and <code>level</code> (0 for a cantrip); and, optional, in the SRD's own words: <code>school</code> (<code>"Evocation"</code>), <code>castingTime</code> (<code>"Action"</code>, <code>"Action or Ritual"</code>), <code>range</code> (<code>"60 feet"</code>) and <code>duration</code> (<code>"Concentration, up to 1 minute"</code>). <code>castingTime</code> begins as the SRD has it (<code>Action</code>, <code>Bonus Action</code>, <code>Reaction</code>, or a length of time), so a reader may sort spells by it. Also optional, <code>description</code>: what the spell does, whole, as plain text with a new line between paragraphs and no markup; what a higher-level slot or a cantrip's upgrade adds is part of it. Legend Lathe writes it for every spell.</td></tr>
         <tr><td><code>spellbook</code></td><td>list</td><td>Optional. A wizard's spells that are in the book and not prepared.</td></tr>
-        <tr><td><code>slots</code></td><td>list</td><td>Optional; only the class's own entry has it. How many slots of each spell level, starting at level 1: <code>[4, 3, 2]</code> is four of level 1, three of level 2, two of level 3. Trailing zeros may be there.</td></tr>
-        <tr><td><code>slotsSpent</code></td><td>list</td><td>Optional. How many of each are used, in the same order.</td></tr>
+        <tr><td><code>slots</code></td><td>list</td><td>Optional; only the class's own entry has it. How many slots of each spell level at most, starting at level 1: <code>[4, 3, 2]</code> is four of level 1, three of level 2, two of level 3. Trailing zeros may be there. How many are left is in <code>counters</code>.</td></tr>
         <tr><td><code>slotsAre</code></td><td>string</td><td><code>"spell"</code>, or <code>"pact"</code> for a warlock, whose slots come back on a Short Rest.</td></tr>
       </tbody>
     </table>
@@ -215,6 +217,79 @@
     <h3>Ids and names</h3>
     <p>An id is the SRD's English name in lower case, with a hyphen wherever there is anything but a letter or a digit: <code>wizard</code>, <code>fire-bolt</code>, <code>hunter-s-mark</code>. A few short ones are Legend Lathe's own (<code>high</code> for High Elf, <code>lg</code> for Lawful Good). Use ids to match things in your own data, and names to show to people. A reader that does not know an id should fall back on the name.</p>
 
+    <h2 id="rolls">Rolls and counters</h2>
+    <p>Two plain lists for a tool that knows no rules: a tabletop, a dice roller, a tracker. Everything in them is already worked out. Both are optional, and a tool that writes a file should write them if it can.</p>
+
+    <h3>Rolls</h3>
+    <p><code>rolls</code> is a list of the rolls the character makes often. Show each by its <code>name</code> as a thing to press, and roll its <code>dice</code>.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">Key</th><th scope="col">Type</th><th scope="col">What it is</th></tr></thead>
+      <tbody>
+        <tr><td><code>name</code></td><td>string</td><td>What to show: <code>"Longbow"</code>, <code>"Dexterity save"</code>, <code>"Stealth"</code>.</td></tr>
+        <tr><td><code>dice</code></td><td>string</td><td>What to roll, with every bonus added in: <code>"1d20+5"</code>, <code>"1d8-1"</code>, <code>"2d6+1d4+3"</code>. Terms are joined by <code>+</code> and <code>-</code> with no spaces; a term is <code>NdS</code> (N dice of S sides) or a whole number; the first term is dice; nothing is ever multiplied.</td></tr>
+        <tr><td><code>kind</code></td><td>string</td><td>Optional. One of <code>initiative</code>, <code>attack</code>, <code>damage</code>, <code>save</code>, <code>skill</code>, <code>check</code>, <code>other</code>. More may be added, so the schema takes any word here: treat one you do not know as <code>other</code>.</td></tr>
+        <tr><td><code>id</code></td><td>string</td><td>Optional. A name for programs, different for each roll in a file: <code>save-dex</code>, <code>skill-sleight-of-hand</code>.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <ul>
+      <li><strong>At most one roll has the kind <code>initiative</code>.</strong> That is the one to roll when a fight begins. With none, roll <code>1d20</code>.</li>
+      <li>A roll's result is the sum. Skip a roll whose <code>dice</code> you cannot read.</li>
+      <li>Legend Lathe writes, in this order: Initiative; the attack with the weapon in hand, then its damage; a spell attack for each ability the character casts with; the six saving throws; the eighteen skills; a plain check with each ability.</li>
+      <li>What depends on the moment is not here: Advantage, a Critical Hit, a rogue's Sneak Attack, the damage of a spell. A person rolls those themselves.</li>
+    </ul>
+
+    <h3>Counters</h3>
+    <p>Hit points are in <code>hitPoints</code>: <code>max</code>, <code>current</code> and <code>temporary</code>. Everything else that runs down in play and comes back is in <code>counters</code>, each in the same shape.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">Key</th><th scope="col">Type</th><th scope="col">What it is</th></tr></thead>
+      <tbody>
+        <tr><td><code>name</code></td><td>string</td><td>What to show: <code>"Level 1 spell slots"</code>.</td></tr>
+        <tr><td><code>max</code></td><td>number</td><td>How many at most. A whole number, 0 or more. It may differ from one file of a character to the next.</td></tr>
+        <tr><td><code>current</code></td><td>number</td><td>Optional. How many are left now, from 0 to <code>max</code>. Missing means all of them.</td></tr>
+        <tr><td><code>id</code></td><td>string</td><td>A name for programs, different for each counter in a file, and <strong>the same from one file of a character to the next</strong>: when a character gains a level, a reader carries what is left across by it.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Legend Lathe writes these:</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th scope="col"><code>id</code></th><th scope="col"><code>name</code></th><th scope="col">Who has it</th></tr></thead>
+      <tbody>
+        <tr><td><code>spell-slots-1</code> to <code>spell-slots-9</code></td><td>Level 1 spell slots</td><td>Spellcasters, one for each spell level they have slots of</td></tr>
+        <tr><td><code>pact-slots</code></td><td>Pact Magic slots (level 3)</td><td>Warlocks: one counter, since their slots are all of one level. The level is in the name, and rises.</td></tr>
+        <tr><td><code>hit-dice-d6</code> to <code>hit-dice-d12</code></td><td>Hit Point Dice (d10)</td><td>Everyone: as many as their level</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>The uses of a class's features (a barbarian's Rages, a cleric's Channel Divinity) are not counters yet. They will be added to this list in the same shape, so a reader that shows every counter it finds needs no change.</p>
+
+    <h3>The way back</h3>
+    <p><code>madeWith.url</code>, where a file has it, is the address of the character's own page in the tool that made it: the place to change the character or raise their level. A tabletop can show it as a link on the token. Use it only if it begins <code>https://</code> (or <code>http://</code>), and only as a link for a person to follow. It may be long, since a tool may keep the whole character in it.</p>
+
+    <h3 id="limits">What every reader takes</h3>
+    <p>A file within these limits is read whole by any reader. A reader may take more; past them it may leave out the rest, or treat the value as missing. Legend Lathe writes well inside every one.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">What</th><th scope="col">At most</th></tr></thead>
+      <tbody>
+        <tr><td>The whole file</td><td>256 KB</td></tr>
+        <tr><td><code>rolls</code></td><td>100 rolls</td></tr>
+        <tr><td><code>counters</code></td><td>40 counters</td></tr>
+        <tr><td>A name to show (<code>name</code>, a roll's, a counter's)</td><td>40 characters</td></tr>
+        <tr><td>An <code>id</code></td><td>64 characters: letters, digits, <code>-</code> and <code>_</code></td></tr>
+        <tr><td><code>dice</code></td><td>60 characters and 8 terms; 1 to 100 dice in a term, of 2 to 1,000 sides; a plain number up to 10,000</td></tr>
+        <tr><td>A counter's <code>max</code></td><td>9,999</td></tr>
+        <tr><td><code>madeWith.url</code></td><td>2,000 characters</td></tr>
+        <tr><td>Spells, over all of <code>spellcasting</code></td><td>120 spells</td></tr>
+        <tr><td>A spell's <code>description</code></td><td>10,000 characters; a longer one may be cut short</td></tr>
+        <tr><td>A spell's <code>castingTime</code>, <code>range</code>, <code>duration</code></td><td>200 characters each; <code>school</code>, 40</td></tr>
+      </tbody>
+    </table>
+    </div>
+
     <h2 id="play">A character in play</h2>
     <p>The same file carries a character as they stand in the middle of a game, so it can be handed from one tool to another and back. What changes in play is written in one of two places.</p>
     <p><strong>Beside its greatest value</strong>, where it has one:</p>
@@ -224,8 +299,7 @@
       <tbody>
         <tr><td><code>hitPoints.current</code></td><td><code>hitPoints.max</code></td><td>Hit points now.</td></tr>
         <tr><td><code>hitPoints.temporary</code></td><td><code>hitPoints.max</code></td><td>Temporary hit points now.</td></tr>
-        <tr><td><code>classes[].hitDiceSpent</code></td><td><code>classes[].level</code></td><td>Hit dice of that class used since the last Long Rest.</td></tr>
-        <tr><td><code>spellcasting[].slotsSpent</code></td><td><code>spellcasting[].slots</code></td><td>Slots used, by spell level.</td></tr>
+        <tr><td><code>counters[].current</code></td><td><code>counters[].max</code></td><td>How many are left of each <a href="#rolls">counter</a>: spell slots, Hit Point Dice.</td></tr>
       </tbody>
     </table>
     </div>
@@ -241,7 +315,7 @@
       </tbody>
     </table>
     </div>
-    <p>Every one of these is optional. <strong>A missing one means a character fresh from a Long Rest</strong>: current hit points at the greatest, nothing temporary, nothing spent, no conditions. Legend Lathe writes them all, fresh.</p>
+    <p>Every one of these is optional. <strong>A missing one means a character fresh from a Long Rest</strong>: current hit points at the greatest, nothing temporary, every counter full, no conditions. Legend Lathe writes them all, fresh.</p>
     <p>A tool that tracks play should change these and nothing else, and keep every key it does not know.</p>
 
     <h2 id="writing">Writing a file</h2>
@@ -260,13 +334,15 @@
       <li><strong>From <code>1.0</code></strong>, a reader of <code>1.x</code> can read any <code>1.y</code>: keys are only added, never removed or changed in meaning.</li>
       <li>A change that would break a reader makes <code>2.0</code>.</li>
     </ul>
-    <p>Not in version 0.1: what a feature or a trait does (only its name is given); coins, apart from the equipment lines; a picture; more than one class (the list is there, but Legend Lathe does not fill it yet).</p>
+    <p>Changed from 0.1 to 0.2: <code>rolls</code>, <code>counters</code>, <code>madeWith.url</code> and <a href="#limits">the limits every reader takes</a> are new; <code>classes[].hitDiceSpent</code> and <code>spellcasting[].slotsSpent</code> are gone, and what they held is in <code>counters</code>.</p>
+    <p>Not in version 0.2: what a feature or a trait does (only its name is given); coins, apart from the equipment lines; a picture; more than one class (the list is there, but Legend Lathe does not fill it yet).</p>
 
     <h2 id="example">A whole character</h2>
     <p>A level 3 wood elf ranger, exactly as Legend Lathe saves her.</p>
+    <p>Four more to try a reader on, each a file as saved: <a href="docs/examples/brakka.character.json">a fighter of level 1</a> (no spells), <a href="docs/examples/ilverin.character.json">a wizard of level 5</a> (spell slots), <a href="docs/examples/sable.character.json">a warlock of level 5</a> (Pact Magic) and <a href="docs/examples/merry-underbough.character.json">a Small paladin of level 11</a> (two spell attacks, a bonus to every save).</p>
 <pre id="example-file"><code>{
   "format": "legend-lathe-character",
-  "version": "0.1",
+  "version": "0.2",
   "rules": {
     "system": "dnd5e",
     "source": "SRD 5.2.1"
@@ -294,7 +370,6 @@
       "name": "Ranger",
       "level": 3,
       "hitDie": "d10",
-      "hitDiceSpent": 0,
       "subclass": "Hunter"
     }
   ],
@@ -462,35 +537,48 @@
         0,
         0
       ],
-      "slotsSpent": [
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
       "slotsAre": "spell",
       "cantrips": [],
       "prepared": [
         {
           "id": "animal-friendship",
           "name": "Animal Friendship",
-          "level": 1
+          "level": 1,
+          "school": "Enchantment",
+          "castingTime": "Action",
+          "range": "30 feet",
+          "duration": "24 hours",
+          "description": "Target a Beast that you can see within range. The target must succeed on a Wisdom saving throw or have the Charmed condition for the duration. If you or one of your allies deals damage to the target, the spells ends.\nUsing a Higher-Level Spell Slot. You can target one additional Beast for each spell slot level above 1."
         },
         {
           "id": "entangle",
           "name": "Entangle",
-          "level": 1
+          "level": 1,
+          "school": "Conjuration",
+          "castingTime": "Action",
+          "range": "90 feet",
+          "duration": "Concentration, up to 1 minute",
+          "description": "Grasping plants sprout from the ground in a 20-foot square within range. For the duration, these plants turn the ground in the area into Difficult Terrain. They disappear when the spell ends.\nEach creature (other than you) in the area when you cast the spell must succeed on a Strength saving throw or have the Restrained condition until the spell ends. A Restrained creature can take an action to make a Strength (Athletics) check against your spell save DC. On a success, it frees itself from the grasping plants and is no longer Restrained by them."
         },
         {
           "id": "goodberry",
           "name": "Goodberry",
-          "level": 1
+          "level": 1,
+          "school": "Conjuration",
+          "castingTime": "Action",
+          "range": "Self",
+          "duration": "24 hours",
+          "description": "Ten berries appear in your hand and are infused with magic for the duration. A creature can take a Bonus Action to eat one berry. Eating a berry restores 1 Hit Point, and the berry provides enough nourishment to sustain a creature for one day.\nUneaten berries disappear when the spell ends."
         },
         {
           "id": "speak-with-animals",
           "name": "Speak with Animals",
-          "level": 1
+          "level": 1,
+          "school": "Divination",
+          "castingTime": "Action or Ritual",
+          "range": "Self",
+          "duration": "10 minutes",
+          "description": "For the duration, you can comprehend and verbally communicate with Beasts, and you can use any of the Influence action’s skill options with them.\nMost Beasts have little to say about topics that don’t pertain to survival or companionship, but at minimum, a Beast can give you information about nearby locations and monsters, including whatever it has perceived within the past day."
         }
       ]
     },
@@ -504,7 +592,12 @@
         {
           "id": "hunter-s-mark",
           "name": "Hunter’s Mark",
-          "level": 1
+          "level": 1,
+          "school": "Divination",
+          "castingTime": "Bonus Action",
+          "range": "90 feet",
+          "duration": "Concentration, up to 1 hour",
+          "description": "You magically mark one creature you can see within range as your quarry. Until the spell ends, you deal an extra 1d6 Force damage to the target whenever you hit it with an attack roll. You also have Advantage on any Wisdom (Perception or Survival) check you make to find it.\nIf the target drops to 0 Hit Points before this spell ends, you can take a Bonus Action to move the mark to a new creature you can see within range.\nUsing a Higher-Level Spell Slot. Your Concentration can last longer with a spell slot of level 3–4 (up to 8 hours) or 5+ (up to 24 hours)."
         }
       ]
     },
@@ -517,14 +610,24 @@
         {
           "id": "druidcraft",
           "name": "Druidcraft",
-          "level": 0
+          "level": 0,
+          "school": "Transmutation",
+          "castingTime": "Action",
+          "range": "30 feet",
+          "duration": "Instantaneous",
+          "description": "Whispering to the spirits of nature, you create one of the following effects within range.\nWeather Sensor. You create a Tiny, harmless sensory effect that predicts what the weather will be at your location for the next 24 hours. The effect might manifest as a golden orb for clear skies, a cloud for rain, falling snowflakes for snow, and so on. This effect persists for 1 round.\nBloom. You instantly make a flower blossom, a seed pod open, or a leaf bud bloom.\nSensory Effect. You create a harmless sensory effect, such as falling leaves, spectral dancing fairies, a gentle breeze, the sound of an animal, or the faint odor of skunk. The effect must fit in a 5-foot Cube.\nFire Play. You light or snuff out a candle, a torch, or a campfire."
         }
       ],
       "prepared": [
         {
           "id": "longstrider",
           "name": "Longstrider",
-          "level": 1
+          "level": 1,
+          "school": "Transmutation",
+          "castingTime": "Action",
+          "range": "Touch",
+          "duration": "1 hour",
+          "description": "You touch a creature. The target’s Speed increases by 10 feet until the spell ends.\nUsing a Higher-Level Spell Slot. You can target one additional creature for each spell slot level above 1."
         }
       ]
     }
@@ -625,6 +728,226 @@
           "name": "Wisdom"
         }
       ]
+    }
+  ],
+  "rolls": [
+    {
+      "id": "initiative",
+      "name": "Initiative",
+      "kind": "initiative",
+      "dice": "1d20+5"
+    },
+    {
+      "id": "attack-sling",
+      "name": "Sling",
+      "kind": "attack",
+      "dice": "1d20+7"
+    },
+    {
+      "id": "damage-sling",
+      "name": "Sling damage",
+      "kind": "damage",
+      "dice": "1d4+3"
+    },
+    {
+      "id": "spell-attack-wis",
+      "name": "Spell attack",
+      "kind": "attack",
+      "dice": "1d20+4"
+    },
+    {
+      "id": "save-str",
+      "name": "Strength save",
+      "kind": "save",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "save-dex",
+      "name": "Dexterity save",
+      "kind": "save",
+      "dice": "1d20+5"
+    },
+    {
+      "id": "save-con",
+      "name": "Constitution save",
+      "kind": "save",
+      "dice": "1d20+2"
+    },
+    {
+      "id": "save-int",
+      "name": "Intelligence save",
+      "kind": "save",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "save-wis",
+      "name": "Wisdom save",
+      "kind": "save",
+      "dice": "1d20+2"
+    },
+    {
+      "id": "save-cha",
+      "name": "Charisma save",
+      "kind": "save",
+      "dice": "1d20"
+    },
+    {
+      "id": "skill-acrobatics",
+      "name": "Acrobatics",
+      "kind": "skill",
+      "dice": "1d20+3"
+    },
+    {
+      "id": "skill-animal-handling",
+      "name": "Animal Handling",
+      "kind": "skill",
+      "dice": "1d20+6"
+    },
+    {
+      "id": "skill-arcana",
+      "name": "Arcana",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-athletics",
+      "name": "Athletics",
+      "kind": "skill",
+      "dice": "1d20-1"
+    },
+    {
+      "id": "skill-deception",
+      "name": "Deception",
+      "kind": "skill",
+      "dice": "1d20"
+    },
+    {
+      "id": "skill-history",
+      "name": "History",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-insight",
+      "name": "Insight",
+      "kind": "skill",
+      "dice": "1d20+2"
+    },
+    {
+      "id": "skill-intimidation",
+      "name": "Intimidation",
+      "kind": "skill",
+      "dice": "1d20"
+    },
+    {
+      "id": "skill-investigation",
+      "name": "Investigation",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-medicine",
+      "name": "Medicine",
+      "kind": "skill",
+      "dice": "1d20+2"
+    },
+    {
+      "id": "skill-nature",
+      "name": "Nature",
+      "kind": "skill",
+      "dice": "1d20+3"
+    },
+    {
+      "id": "skill-perception",
+      "name": "Perception",
+      "kind": "skill",
+      "dice": "1d20+4"
+    },
+    {
+      "id": "skill-performance",
+      "name": "Performance",
+      "kind": "skill",
+      "dice": "1d20"
+    },
+    {
+      "id": "skill-persuasion",
+      "name": "Persuasion",
+      "kind": "skill",
+      "dice": "1d20"
+    },
+    {
+      "id": "skill-religion",
+      "name": "Religion",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-sleight-of-hand",
+      "name": "Sleight of Hand",
+      "kind": "skill",
+      "dice": "1d20+5"
+    },
+    {
+      "id": "skill-stealth",
+      "name": "Stealth",
+      "kind": "skill",
+      "dice": "1d20+5"
+    },
+    {
+      "id": "skill-survival",
+      "name": "Survival",
+      "kind": "skill",
+      "dice": "1d20+4"
+    },
+    {
+      "id": "check-str",
+      "name": "Strength check",
+      "kind": "check",
+      "dice": "1d20-1"
+    },
+    {
+      "id": "check-dex",
+      "name": "Dexterity check",
+      "kind": "check",
+      "dice": "1d20+3"
+    },
+    {
+      "id": "check-con",
+      "name": "Constitution check",
+      "kind": "check",
+      "dice": "1d20+2"
+    },
+    {
+      "id": "check-int",
+      "name": "Intelligence check",
+      "kind": "check",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "check-wis",
+      "name": "Wisdom check",
+      "kind": "check",
+      "dice": "1d20+2"
+    },
+    {
+      "id": "check-cha",
+      "name": "Charisma check",
+      "kind": "check",
+      "dice": "1d20"
+    }
+  ],
+  "counters": [
+    {
+      "id": "spell-slots-1",
+      "name": "Level 1 spell slots",
+      "max": 3,
+      "current": 3
+    },
+    {
+      "id": "hit-dice-d10",
+      "name": "Hit Point Dice (d10)",
+      "max": 3,
+      "current": 3
     }
   ],
   "inPlay": {

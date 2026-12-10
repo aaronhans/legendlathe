@@ -1,31 +1,88 @@
 /**
  * The Legend Lathe character format: a character written down as one JSON
  * document, for any tool to read. Pure: no DOM. The format is described in
- * `docs/format.md` and its schema is `docs/character.schema.json`; change all
+ * `format.html` and its schema is `docs/character.schema.json`; change all
  * three together, and the version with them.
  */
 
-import { ABILITIES, ABILITY_NAMES } from './srd.js';
+import { ABILITIES, ABILITY_NAMES, SKILLS } from './srd.js';
 import { SPELLS } from './spells.js';
 
 export const FORMAT = 'legend-lathe-character';
 /** 0.x while it is a draft: anything may still change. From 1.0, a reader of 1.x can read any 1.y. */
-export const VERSION = '0.1';
+export const VERSION = '0.2';
 
-const spell = (/** @type {string} */ id) => ({ id, name: SPELLS[id].name, level: SPELLS[id].level });
+/**
+ * A spell with what is needed to cast it at a glance, in the SRD's words; and what it does, whole, where the
+ * text is given (`spell-text.js`, which is large: the page fetches it only to write a file).
+ * @param {Record<string, string>} [texts]
+ */
+export const spellWith = (texts) => (/** @type {string} */ id) => {
+  const { name, level, school, time, range, duration } = SPELLS[id];
+  return { id, name, level, school, castingTime: time, range, duration, ...(texts?.[id] ? { description: texts[id] } : {}) };
+};
+/** An id from a name: lower case, a hyphen wherever there is anything but a letter or a digit. */
+const slug = (/** @type {string} */ name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+/** An id as the format writes them, from one of ours: `lightCrossbow` is `light-crossbow`. */
+const kebab = (/** @type {string} */ id) => id.replace(/[A-Z]/g, (capital) => `-${capital.toLowerCase()}`);
+/** Dice with a number added, as any roller reads them: `1d20+5`, `1d8-1`, `1d20`. */
+const dice = (/** @type {string} */ die, /** @type {number} */ add) => `${die}${add > 0 ? `+${add}` : add < 0 ? add : ''}`;
+
+/**
+ * Every roll the character makes often, each with its dice worked out, so that a tool that
+ * knows no rules can roll them. Exactly one is of the kind `initiative`.
+ * @param {ReturnType<typeof import('./make.js').generate>} made
+ */
+export function rolls(made) {
+  const { raw, spells, extras } = made;
+  const { weapon, mods } = raw;
+  const save = (/** @type {string} */ a) => mods[a] + (raw.saves.includes(a) ? raw.proficiency : 0) + (raw.saveBonus ?? 0);
+  // One spell attack for each ability cast with: spells from several places that share an ability share its bonus.
+  const casts = [...new Map([...(spells ? [spells] : []), ...extras].map((from) => [from.abilityId, from.attackBonus]))];
+  return [
+    { id: 'initiative', name: 'Initiative', kind: 'initiative', dice: dice('1d20', raw.initiative) },
+    { id: `attack-${kebab(weapon.id)}`, name: weapon.name, kind: 'attack', dice: dice('1d20', weapon.toHit) },
+    { id: `damage-${kebab(weapon.id)}`, name: `${weapon.name} damage`, kind: 'damage', dice: dice(weapon.die, weapon.modifier) },
+    ...casts.map(([a, bonus]) => ({ id: `spell-attack-${a}`, name: casts.length > 1 ? `Spell attack (${ABILITY_NAMES[a]})` : 'Spell attack', kind: 'attack', dice: dice('1d20', bonus) })),
+    ...ABILITIES.map((a) => ({ id: `save-${a}`, name: `${ABILITY_NAMES[a]} save`, kind: 'save', dice: dice('1d20', save(a)) })),
+    ...SKILLS.map((skill) => ({ id: `skill-${slug(skill)}`, name: skill, kind: 'skill', dice: dice('1d20', raw.skillBonuses[skill]) })),
+    ...ABILITIES.map((a) => ({ id: `check-${a}`, name: `${ABILITY_NAMES[a]} check`, kind: 'check', dice: dice('1d20', mods[a]) })),
+  ];
+}
+
+/**
+ * What runs down in play and comes back, hit points apart (they are in `hitPoints`): a name,
+ * how many at most, how many now. Written fresh from a Long Rest: every one full.
+ * An id must not change as the character gains levels: a reader carries what is left across
+ * by it. So a warlock's slots, which are all of one level that rises, are plain `pact-slots`.
+ * @param {ReturnType<typeof import('./make.js').generate>} made
+ */
+export function counters(made) {
+  const { raw } = made;
+  const full = (/** @type {string} */ id, /** @type {string} */ name, /** @type {number} */ max) => ({ id, name, max, current: max });
+  return [
+    ...(raw.slots ?? []).flatMap((/** @type {number} */ n, /** @type {number} */ i) => (n
+      ? [raw.pact ? full('pact-slots', `Pact Magic slots (level ${i + 1})`, n) : full(`spell-slots-${i + 1}`, `Level ${i + 1} spell slots`, n)]
+      : [])),
+    full(`hit-dice-d${raw.hitDie}`, `Hit Point Dice (d${raw.hitDie})`, made.level),
+  ];
+}
 
 /**
  * A character in the format.
  * @param {ReturnType<typeof import('./make.js').generate>} made the character, as the generator gives it
  * @param {Record<string, string>} [recipe] what made it in Legend Lathe (the link's parts), so it can be made again
+ * @param {string} [url] the address of this character's own page, where it can be opened and changed
+ * @param {Record<string, string>} [texts] each spell's whole description by its id (`SPELL_TEXT`); left out, a spell has none
  */
-export function toCharacter(made, recipe) {
+export function toCharacter(made, recipe, url, texts) {
+  const spell = spellWith(texts);
   const { raw, chosen, spells, extras } = made;
   const { names } = raw;
   const casting = [
     ...(spells ? [{
       source: names.class, ability: spells.abilityId, attackBonus: spells.attackBonus, saveDC: spells.saveDC,
-      ...(raw.slots ? { slots: raw.slots, slotsSpent: raw.slots.map(() => 0), slotsAre: raw.pact ? 'pact' : 'spell' } : {}),
+      ...(raw.slots ? { slots: raw.slots, slotsAre: raw.pact ? 'pact' : 'spell' } : {}),
       cantrips: spells.cantrips.map(spell), prepared: spells.prepared.map(spell),
       ...(spells.book.length ? { spellbook: spells.book.map(spell) } : {}),
     }] : []),
@@ -43,7 +100,7 @@ export function toCharacter(made, recipe) {
     size: raw.size,
     species: { id: chosen.species, name: names.species, ...(names.lineage ? { lineage: { id: chosen.lineage, name: names.lineage } } : {}), traits: raw.traits },
     // A list from the first version, so that a character of more than one class is no new shape later.
-    classes: [{ id: chosen.class, name: names.class, level: made.level, hitDie: `d${raw.hitDie}`, hitDiceSpent: 0, ...(names.subclass ? { subclass: names.subclass } : {}) }],
+    classes: [{ id: chosen.class, name: names.class, level: made.level, hitDie: `d${raw.hitDie}`, ...(names.subclass ? { subclass: names.subclass } : {}) }],
     level: made.level,
     background: { id: chosen.background, name: names.background },
     alignment: { id: chosen.alignment, name: names.alignment },
@@ -68,7 +125,7 @@ export function toCharacter(made, recipe) {
     features: raw.features,
     ...(raw.styles.length ? { fightingStyles: raw.styles } : {}),
     attacks: [{
-      name: raw.weapon.name, weapon: raw.weapon.id, bonus: raw.weapon.toHit, proficient: raw.weapon.trained,
+      name: raw.weapon.name, weapon: kebab(raw.weapon.id), bonus: raw.weapon.toHit, proficient: raw.weapon.trained,
       damage: { dice: raw.weapon.die, modifier: raw.weapon.modifier, type: raw.weapon.type },
     }],
     weaponMasteries: raw.masteries,
@@ -76,10 +133,13 @@ export function toCharacter(made, recipe) {
     equipment: raw.kit,
     spellcasting: casting,
     // Every further choice made, whatever it is of: a reader that knows one by its id may use it, and one that does not may show its name.
-    choices: made.picks.map((pick) => ({ id: pick.id, name: pick.label, chosen: pick.chosen.map((id, i) => ({ id, name: pick.names[i] })) })),
+    choices: made.picks.map((pick) => ({ id: pick.id, name: pick.label, chosen: pick.chosen.map((id, i) => ({ id: kebab(id), name: pick.names[i] })) })),
+    // For a tool that knows no rules: what to roll, and what to count down.
+    rolls: rolls(made),
+    counters: counters(made),
     // What changes in play and has no greatest value to sit beside. A human wakes with Heroic Inspiration (Resourceful).
     inPlay: { conditions: [], exhaustion: 0, heroicInspiration: chosen.species === 'human', deathSaves: { successes: 0, failures: 0 } },
-    madeWith: { tool: 'Legend Lathe', ...(recipe ? { recipe } : {}) },
+    madeWith: { tool: 'Legend Lathe', ...(url ? { url } : {}), ...(recipe ? { recipe } : {}) },
   };
 }
 

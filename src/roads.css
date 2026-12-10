@@ -1,0 +1,39 @@
+/*
+ * The roads in and out of the page that are not the ring (`roads.js`): the word from a table, a file
+ * opened and shown as it is, and the characters kept from this browser. The forge's own colors only.
+ */
+
+/* For somebody who came from a table: said plainly, at the head of the page. */
+.for-table {
+  margin-block-end: 1rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--brass-deep);
+  border-radius: 2px;
+  background: var(--iron);
+
+  & h2 { margin: 0 0 0.4rem; font-size: 1.15rem; }
+  & .controls { margin: 0; justify-content: flex-start; align-items: center; }
+}
+
+/* The sheet as `sheet.js` draws it. Not on the screen, but for an opened file; always on paper (`print.css`). */
+.paper { display: none; }
+
+/* A file opened that its recipe does not make: only it is on the page, with its sheet beneath. */
+.opened-part h1 { margin-block-end: 0; }
+.opened-part #opened-line { margin-block-start: 0.2rem; color: var(--ash-quiet); }
+body.opened main.charlab > :not(#opened, #paper, #for-table, footer) { display: none !important; }
+body.opened .paper {
+  display: block;
+  overflow-x: auto;
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--iron-edge);
+  /* The sheet in the forge's colors: ash on soot, with plates of iron. No pale panels. */
+  --ink: var(--ash);
+  --paper: var(--soot);
+  --rule: var(--iron-edge);
+  --soft: var(--ash-quiet);
+  --plate: var(--iron-edge);
+  --figure: var(--ash);
+  background: var(--soot);
+}

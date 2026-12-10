@@ -1,0 +1,192 @@
+# Keeping characters: one function behind an HTTP API, a private bucket for the files, and CloudFront
+# to serve them. Characters are kept for good (the owner, 2026-12-09): nothing here removes one.
+#
+# NOT YET DEPLOYED. Written from the documentation; expect to fix something the first time.
+# To deploy (the owner does this), from the root of the repo:
+#
+#   rm -rf build && mkdir -p build/keep build/src build/docs \
+#     && cp keep/core.js keep/handler.js keep/lambda.mjs build/keep/ \
+#     && cp src/*.js build/src/ && cp docs/character.schema.json build/docs/ && cp package.json build/
+#   aws cloudformation package --template-file infra/keep.yml \
+#     --s3-bucket <a bucket for deploy packages> --output-template-file build/keep.packaged.yml
+#   aws cloudformation deploy --template-file build/keep.packaged.yml \
+#     --stack-name legend-lathe-keep --capabilities CAPABILITY_IAM \
+#     --parameter-overrides SiteUrl=https://legendlathe.ink/ MayAsk=https://legendlathe.ink
+#
+# Then write the stack's two outputs into the site: KeepUrl is `KEEP` in src/settings.js, and the host
+# of KeptUrl is one the table must be told it may fetch from.
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Legend Lathe, keeping characters (HTTP API, Lambda, S3, CloudFront)
+
+Parameters:
+  SiteUrl:
+    Type: String
+    Description: The page's own address, with its last "/". A kept character's way back begins with it.
+  MayAsk:
+    Type: String
+    Description: The sites whose pages may ask for a character to be kept, by origin, with commas between. Legend Lathe's own.
+
+Resources:
+  # The kept files. Private: only CloudFront reads it. Kept if the stack is ever deleted.
+  Kept:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  KeptPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Kept
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub '${Kept.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Served}'
+
+  ServedAccess:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-kept'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # A kept file is public and says so: any site may read it (the table is on another domain).
+  ServedHeaders:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub '${AWS::StackName}-kept'
+        CorsConfig:
+          AccessControlAllowCredentials: false
+          AccessControlAllowHeaders: { Items: ['*'] }
+          AccessControlAllowMethods: { Items: [GET, HEAD] }
+          AccessControlAllowOrigins: { Items: ['*'] }
+          OriginOverride: true
+
+  Served:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: Legend Lathe, kept characters
+        HttpVersion: http2and3
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: kept
+            DomainName: !GetAtt Kept.RegionalDomainName
+            OriginAccessControlId: !Ref ServedAccess
+            S3OriginConfig: { OriginAccessIdentity: '' }
+        DefaultCacheBehavior:
+          TargetOriginId: kept
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          Compress: true
+          # AWS's own "CachingOptimized" policy: a kept file never changes.
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          ResponseHeadersPolicyId: !Ref ServedHeaders
+
+  KeepRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: keep
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # To put a file, and to find whether one is there already (which needs to list, to tell "not there" from "not allowed").
+              - Effect: Allow
+                Action:
+                  - 's3:PutObject'
+                  - 's3:GetObject'
+                Resource: !Sub '${Kept.Arn}/*'
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt Kept.Arn
+
+  Keep:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: nodejs22.x
+      Handler: keep/lambda.handler
+      Code: ../build
+      Role: !GetAtt KeepRole.Arn
+      MemorySize: 512
+      Timeout: 10
+      # No more than this many at once, whoever asks: a ceiling on what keeping can cost.
+      ReservedConcurrentExecutions: 5
+      Environment:
+        Variables:
+          BUCKET: !Ref Kept
+          SITE: !Ref SiteUrl
+          MAY_ASK: !Ref MayAsk
+          KEPT: !Sub 'https://${Served.DomainName}'
+
+  Api:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub '${AWS::StackName}'
+      ProtocolType: HTTP
+
+  Integration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref Api
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt Keep.Arn
+      PayloadFormatVersion: '2.0'
+
+  # Every request goes to the function, which answers for itself who may ask (`keep/handler.js`).
+  Route:
+    Type: AWS::ApiGatewayV2::Route
+    Properties: { ApiId: !Ref Api, RouteKey: $default, Target: !Sub 'integrations/${Integration}' }
+
+  Stage:
+    Type: AWS::ApiGatewayV2::Stage
+    DependsOn: Route
+    Properties:
+      ApiId: !Ref Api
+      StageName: $default
+      AutoDeploy: true
+      # Somebody keeps a character now and then. This is for everybody together, not for each address.
+      DefaultRouteSettings: { ThrottlingRateLimit: 5, ThrottlingBurstLimit: 20 }
+
+  Invoke:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Keep
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*'
+
+Outputs:
+  KeepUrl:
+    Description: Where the page asks for a character to be kept. Write it as KEEP in src/settings.js, with no "/" at its end.
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.amazonaws.com'
+  KeptUrl:
+    Description: Where kept characters are served from. The table must be told it may fetch from this host.
+    Value: !Sub 'https://${Served.DomainName}'

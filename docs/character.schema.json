@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Legend Lathe character, version 0.1 (draft)",
+  "title": "Legend Lathe character, version 0.2 (draft)",
   "type": "object",
   "required": [
     "format",
@@ -126,9 +126,6 @@
           },
           "subclass": {
             "type": "string"
-          },
-          "hitDiceSpent": {
-            "type": "integer"
           }
         }
       }
@@ -207,13 +204,16 @@
       ],
       "properties": {
         "max": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0
         },
         "current": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0
         },
         "temporary": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0
         }
       }
     },
@@ -438,12 +438,6 @@
             "items": {
               "$ref": "#/$defs/spell"
             }
-          },
-          "slotsSpent": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            }
           }
         }
       }
@@ -456,6 +450,10 @@
       "properties": {
         "tool": {
           "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 2000
         },
         "recipe": {
           "type": "object"
@@ -574,6 +572,58 @@
           }
         }
       }
+    },
+    "rolls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "dice"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "dice": {
+            "type": "string",
+            "pattern": "^[0-9]*d[0-9]+([+-]([0-9]*d[0-9]+|[0-9]+))*$"
+          }
+        }
+      }
+    },
+    "counters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "max"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "current": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -612,6 +662,21 @@
         },
         "level": {
           "type": "integer"
+        },
+        "school": {
+          "type": "string"
+        },
+        "castingTime": {
+          "type": "string"
+        },
+        "range": {
+          "type": "string"
+        },
+        "duration": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
         }
       }
     }

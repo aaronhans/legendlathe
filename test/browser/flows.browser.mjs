@@ -76,7 +76,10 @@ test('rough out, refine, done: who they are holds, the details turn, and the fil
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#save')]);
   const file = JSON.parse(await readFile(await download.path(), 'utf8'));
   assert.equal(download.suggestedFilename(), `${file.name.toLowerCase()}.character.json`);
-  assert.deepEqual([file.format, file.version, file.species.name, file.classes[0].name, file.classes[0].level], ['legend-lathe-character', '0.1', 'Elf', 'Wizard', 5]);
+  assert.deepEqual([file.format, file.version, file.species.name, file.classes[0].name, file.classes[0].level], ['legend-lathe-character', '0.2', 'Elf', 'Wizard', 5]);
+  // The way back: the file's own address opens the same character.
+  assert.equal(file.madeWith.url.split('#')[0], page.url().split('#')[0]);
+  assert.equal(new URLSearchParams(file.madeWith.url.split('#')[1]).get('class'), 'wizard');
   assert.equal(String(file.hitPoints.max), await page.textContent('#f-hitPoints'));
   assert.equal(file.name, await page.inputValue('#k-name'));
   // The link, opened elsewhere, is the same finished sheet.
@@ -256,7 +259,8 @@ test('asked for less movement, the page goes straight to what follows', async ()
 test('the finished sheet prints, black on white, with the spells on a page of their own', async () => {
   const { page, context } = await open(`${WIZARD}&pass=3`);
   await page.emulateMedia({ media: 'print' });
-  const pdf = (await page.pdf({ format: 'Letter' })).toString('latin1');
+  await page.waitForFunction(() => document.getElementById('paper').shadowRoot?.querySelector('.spells-page'));
+  const pdf = (await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1');
   const pages = (pdf.match(/\/Type\s*\/Page[^s]/g) ?? []).length;
   assert.ok(pages >= 2, `${pages} pages`);
   assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(255, 255, 255)');

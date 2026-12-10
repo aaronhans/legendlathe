@@ -1,0 +1,477 @@
+{
+  "format": "legend-lathe-character",
+  "version": "0.2",
+  "rules": {
+    "system": "dnd5e",
+    "source": "SRD 5.2.1"
+  },
+  "name": "Brakka",
+  "size": "Medium",
+  "species": {
+    "id": "orc",
+    "name": "Orc",
+    "traits": [
+      "Adrenaline Rush",
+      "Darkvision",
+      "Relentless Endurance"
+    ]
+  },
+  "classes": [
+    {
+      "id": "fighter",
+      "name": "Fighter",
+      "level": 1,
+      "hitDie": "d10"
+    }
+  ],
+  "level": 1,
+  "background": {
+    "id": "soldier",
+    "name": "Soldier"
+  },
+  "alignment": {
+    "id": "cn",
+    "name": "Chaotic Neutral"
+  },
+  "abilities": {
+    "str": {
+      "name": "Strength",
+      "score": 17,
+      "modifier": 3
+    },
+    "dex": {
+      "name": "Dexterity",
+      "score": 12,
+      "modifier": 1
+    },
+    "con": {
+      "name": "Constitution",
+      "score": 15,
+      "modifier": 2
+    },
+    "int": {
+      "name": "Intelligence",
+      "score": 10,
+      "modifier": 0
+    },
+    "wis": {
+      "name": "Wisdom",
+      "score": 13,
+      "modifier": 1
+    },
+    "cha": {
+      "name": "Charisma",
+      "score": 8,
+      "modifier": -1
+    }
+  },
+  "proficiencyBonus": 2,
+  "hitPoints": {
+    "max": 12,
+    "current": 12,
+    "temporary": 0
+  },
+  "armorClass": 16,
+  "initiative": 1,
+  "passivePerception": 11,
+  "speed": {
+    "walk": 30,
+    "unit": "ft"
+  },
+  "proficiencies": {
+    "savingThrows": [
+      "str",
+      "con"
+    ],
+    "skills": [
+      "Animal Handling",
+      "Athletics",
+      "Intimidation",
+      "Survival"
+    ],
+    "expertise": [],
+    "tools": [
+      "Gaming Set (Three-Dragon Ante)"
+    ]
+  },
+  "skillModifiers": {
+    "Acrobatics": 1,
+    "Animal Handling": 3,
+    "Arcana": 0,
+    "Athletics": 5,
+    "Deception": -1,
+    "History": 0,
+    "Insight": 1,
+    "Intimidation": 1,
+    "Investigation": 0,
+    "Medicine": 1,
+    "Nature": 0,
+    "Perception": 1,
+    "Performance": -1,
+    "Persuasion": -1,
+    "Religion": 0,
+    "Sleight of Hand": 1,
+    "Stealth": 1,
+    "Survival": 3
+  },
+  "senses": {
+    "darkvision": 120
+  },
+  "resistances": [],
+  "languages": [
+    "Common",
+    "Orc",
+    "Gnomish"
+  ],
+  "feats": [
+    "Savage Attacker"
+  ],
+  "features": [
+    "Fighting Style",
+    "Second Wind",
+    "Weapon Mastery"
+  ],
+  "fightingStyles": [
+    "Great Weapon Fighting"
+  ],
+  "attacks": [
+    {
+      "name": "Greatclub",
+      "weapon": "greatclub",
+      "bonus": 5,
+      "proficient": true,
+      "damage": {
+        "dice": "1d8",
+        "modifier": 3,
+        "type": "bludgeoning"
+      }
+    }
+  ],
+  "weaponMasteries": [
+    {
+      "weapon": "Greatclub",
+      "property": "Push"
+    },
+    {
+      "weapon": "Javelin",
+      "property": "Slow"
+    },
+    {
+      "weapon": "Club",
+      "property": "Slow"
+    }
+  ],
+  "armor": {
+    "name": "Chain Mail",
+    "shield": false
+  },
+  "equipment": [
+    "Chain Mail, Greatsword, Flail, 8 Javelins, Dungeoneer's Pack, 4 GP",
+    "Spear, Shortbow, 20 Arrows, Gaming Set (Three-Dragon Ante), Healer's Kit, Quiver, Traveler's Clothes, 14 GP"
+  ],
+  "spellcasting": [],
+  "choices": [
+    {
+      "id": "kit",
+      "name": "Class equipment",
+      "chosen": [
+        {
+          "id": "a",
+          "name": "Choice A"
+        }
+      ]
+    },
+    {
+      "id": "pack",
+      "name": "Background equipment",
+      "chosen": [
+        {
+          "id": "a",
+          "name": "Choice A"
+        }
+      ]
+    },
+    {
+      "id": "languages",
+      "name": "Languages",
+      "chosen": [
+        {
+          "id": "orc",
+          "name": "Orc"
+        },
+        {
+          "id": "gnomish",
+          "name": "Gnomish"
+        }
+      ]
+    },
+    {
+      "id": "gaming",
+      "name": "Gaming set",
+      "chosen": [
+        {
+          "id": "ante",
+          "name": "Three-Dragon Ante"
+        }
+      ]
+    },
+    {
+      "id": "mastery",
+      "name": "Weapon Mastery",
+      "chosen": [
+        {
+          "id": "greatclub",
+          "name": "Greatclub (Push)"
+        },
+        {
+          "id": "javelin",
+          "name": "Javelin (Slow)"
+        },
+        {
+          "id": "club",
+          "name": "Club (Slow)"
+        }
+      ]
+    },
+    {
+      "id": "style",
+      "name": "Fighting Style",
+      "chosen": [
+        {
+          "id": "great-weapon",
+          "name": "Great Weapon Fighting"
+        }
+      ]
+    }
+  ],
+  "rolls": [
+    {
+      "id": "initiative",
+      "name": "Initiative",
+      "kind": "initiative",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "attack-greatclub",
+      "name": "Greatclub",
+      "kind": "attack",
+      "dice": "1d20+5"
+    },
+    {
+      "id": "damage-greatclub",
+      "name": "Greatclub damage",
+      "kind": "damage",
+      "dice": "1d8+3"
+    },
+    {
+      "id": "save-str",
+      "name": "Strength save",
+      "kind": "save",
+      "dice": "1d20+5"
+    },
+    {
+      "id": "save-dex",
+      "name": "Dexterity save",
+      "kind": "save",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "save-con",
+      "name": "Constitution save",
+      "kind": "save",
+      "dice": "1d20+4"
+    },
+    {
+      "id": "save-int",
+      "name": "Intelligence save",
+      "kind": "save",
+      "dice": "1d20"
+    },
+    {
+      "id": "save-wis",
+      "name": "Wisdom save",
+      "kind": "save",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "save-cha",
+      "name": "Charisma save",
+      "kind": "save",
+      "dice": "1d20-1"
+    },
+    {
+      "id": "skill-acrobatics",
+      "name": "Acrobatics",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-animal-handling",
+      "name": "Animal Handling",
+      "kind": "skill",
+      "dice": "1d20+3"
+    },
+    {
+      "id": "skill-arcana",
+      "name": "Arcana",
+      "kind": "skill",
+      "dice": "1d20"
+    },
+    {
+      "id": "skill-athletics",
+      "name": "Athletics",
+      "kind": "skill",
+      "dice": "1d20+5"
+    },
+    {
+      "id": "skill-deception",
+      "name": "Deception",
+      "kind": "skill",
+      "dice": "1d20-1"
+    },
+    {
+      "id": "skill-history",
+      "name": "History",
+      "kind": "skill",
+      "dice": "1d20"
+    },
+    {
+      "id": "skill-insight",
+      "name": "Insight",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-intimidation",
+      "name": "Intimidation",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-investigation",
+      "name": "Investigation",
+      "kind": "skill",
+      "dice": "1d20"
+    },
+    {
+      "id": "skill-medicine",
+      "name": "Medicine",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-nature",
+      "name": "Nature",
+      "kind": "skill",
+      "dice": "1d20"
+    },
+    {
+      "id": "skill-perception",
+      "name": "Perception",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-performance",
+      "name": "Performance",
+      "kind": "skill",
+      "dice": "1d20-1"
+    },
+    {
+      "id": "skill-persuasion",
+      "name": "Persuasion",
+      "kind": "skill",
+      "dice": "1d20-1"
+    },
+    {
+      "id": "skill-religion",
+      "name": "Religion",
+      "kind": "skill",
+      "dice": "1d20"
+    },
+    {
+      "id": "skill-sleight-of-hand",
+      "name": "Sleight of Hand",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-stealth",
+      "name": "Stealth",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-survival",
+      "name": "Survival",
+      "kind": "skill",
+      "dice": "1d20+3"
+    },
+    {
+      "id": "check-str",
+      "name": "Strength check",
+      "kind": "check",
+      "dice": "1d20+3"
+    },
+    {
+      "id": "check-dex",
+      "name": "Dexterity check",
+      "kind": "check",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "check-con",
+      "name": "Constitution check",
+      "kind": "check",
+      "dice": "1d20+2"
+    },
+    {
+      "id": "check-int",
+      "name": "Intelligence check",
+      "kind": "check",
+      "dice": "1d20"
+    },
+    {
+      "id": "check-wis",
+      "name": "Wisdom check",
+      "kind": "check",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "check-cha",
+      "name": "Charisma check",
+      "kind": "check",
+      "dice": "1d20-1"
+    }
+  ],
+  "counters": [
+    {
+      "id": "hit-dice-d10",
+      "name": "Hit Point Dice (d10)",
+      "max": 1,
+      "current": 1
+    }
+  ],
+  "inPlay": {
+    "conditions": [],
+    "exhaustion": 0,
+    "heroicInspiration": false,
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    }
+  },
+  "madeWith": {
+    "tool": "Legend Lathe",
+    "url": "https://legendlathe.ink/#ring=mirror.wraps.bow.spellbook.beads.pelt.key.hammer&held=&at=-0.40%2C0.30&seed=11&level=1&name=Brakka&species=orc&class=fighter",
+    "recipe": {
+      "ring": "mirror.wraps.bow.spellbook.beads.pelt.key.hammer",
+      "at": "-0.40,0.30",
+      "seed": "11",
+      "level": "1",
+      "name": "Brakka",
+      "species": "orc",
+      "class": "fighter"
+    }
+  }
+}

@@ -14,6 +14,7 @@ import { SPELLS } from '../src/spells.js';
 import { LEANINGS } from '../src/flavor.js';
 import { generate, keepable, rng, skillId, FEAT_CHOICES, CHOICE_TABLES } from '../src/make.js';
 import { toCharacter } from '../src/format.js';
+import { SPELL_TEXT } from '../src/spell-text.js';
 import { wrong } from './schema.js';
 
 const RUNS = Number(process.env.FUZZ) || 400;
@@ -109,7 +110,41 @@ function sound(c, said) {
     }
     assert.equal(c.spells.prepared.length, c.spells.allowed.prepared, `prepared spells: ${said}`);
   }
-  assert.deepEqual(wrong(toCharacter(c), schema, schema), [], `not a character by the schema: ${said}`);
+  const file = toCharacter(c, undefined, undefined, SPELL_TEXT);
+  // With every spell's whole description, still inside what every reader takes (the limits in format.html).
+  const cast = file.spellcasting.flatMap((from) => [...from.cantrips, ...from.prepared, ...(from.spellbook ?? [])]);
+  assert.ok(JSON.stringify(file, null, 2).length <= 256_000 && cast.length <= 120, `too big a file, ${JSON.stringify(file, null, 2).length} letters and ${cast.length} spells: ${said}`);
+  for (const each of cast) assert.ok(each.description && each.description.length <= 10_000 && each.name.length <= 40 && each.school.length <= 40 && [each.castingTime, each.range, each.duration].every((fact) => fact.length <= 200), `a spell past the limits, ${each.id}: ${said}`);
+  assert.deepEqual(wrong(file, schema, schema), [], `not a character by the schema: ${said}`);
+  // Rolls: each one readable by a roller that knows no rules (this is how the Mapfix table reads dice, with its limits),
+  // no id twice, one Initiative, and what is added the same number as is written elsewhere in the file.
+  const added = (dice) => Number(/^1d20([+-]\d+)?$/.exec(dice)?.[1] ?? 0);
+  for (const roll of file.rolls) {
+    assert.ok(roll.name && roll.dice.length <= 60 && /^(\d*d\d+|\d+)([+-](\d*d\d+|\d+)){0,7}$/.test(roll.dice) && /^\d*d/.test(roll.dice), `a roll that cannot be read, ${JSON.stringify(roll)}: ${said}`);
+    if (roll.kind !== 'damage') assert.match(roll.dice, /^1d20([+-][1-9]\d*)?$/, `not a d20 roll, ${JSON.stringify(roll)}: ${said}`);
+  }
+  assert.equal(new Set(file.rolls.map((roll) => roll.id)).size, file.rolls.length, `a roll's id twice: ${said}`);
+  assert.deepEqual(file.rolls.filter((roll) => roll.kind === 'initiative').map((roll) => added(roll.dice)), [file.initiative], `initiative: ${said}`);
+  assert.deepEqual(Object.fromEntries(file.rolls.filter((roll) => roll.kind === 'skill').map((roll) => [roll.name, added(roll.dice)])), file.skillModifiers, `skill rolls: ${said}`);
+  for (const a of ABILITIES) {
+    assert.equal(added(file.rolls.find((roll) => roll.id === `check-${a}`).dice), file.abilities[a].modifier, `${a} check: ${said}`);
+    const save = file.abilities[a].modifier + (file.proficiencies.savingThrows.includes(a) ? file.proficiencyBonus : 0) + (file.savingThrowBonus ?? 0);
+    assert.equal(added(file.rolls.find((roll) => roll.id === `save-${a}`).dice), save, `${a} save: ${said}`);
+  }
+  const [attack] = file.attacks;
+  assert.equal(added(file.rolls.find((roll) => roll.id === `attack-${attack.weapon}`).dice), attack.bonus, `attack: ${said}`);
+  assert.ok(file.rolls.find((roll) => roll.id === `damage-${attack.weapon}`).dice.startsWith(attack.damage.dice), `damage: ${said}`);
+  assert.deepEqual(file.rolls.filter((roll) => roll.id.startsWith('spell-attack-')).map((roll) => added(roll.dice)).sort(), [...new Set(file.spellcasting.map((from) => `${from.ability} ${from.attackBonus}`))].map((each) => Number(each.split(' ')[1])).sort(), `spell attacks: ${said}`);
+  // Counters: no id twice, each full, the slots those of the class's own spellcasting, and a Hit Point Die for each level.
+  assert.equal(new Set(file.counters.map((counter) => counter.id)).size, file.counters.length, `a counter's id twice: ${said}`);
+  for (const counter of file.counters) assert.ok(counter.name && counter.max >= 1 && counter.current === counter.max, `a counter that is not full, ${JSON.stringify(counter)}: ${said}`);
+  const own = file.spellcasting.find((from) => from.slots);
+  const slots = (own?.slots ?? []).flatMap((n, i) => (n ? [[own.slotsAre === 'pact' ? 'pact-slots' : `spell-slots-${i + 1}`, n]] : []));
+  assert.deepEqual(file.counters.filter((counter) => /-slots/.test(counter.id)).map((counter) => [counter.id, counter.max]), slots, `slot counters: ${said}`);
+  // What a reader may count on (the limits in format.html), with room to spare.
+  assert.ok(file.rolls.length <= 100 && file.counters.length <= 40, `too many rolls or counters: ${said}`);
+  for (const each of [...file.rolls, ...file.counters]) assert.ok(each.name.length <= 40 && /^[a-z0-9_-]{1,64}$/.test(each.id), `a name or an id past the limits, ${JSON.stringify(each)}: ${said}`);
+  assert.deepEqual(file.counters.filter((counter) => counter.id.startsWith('hit-dice-')).map((counter) => [counter.id, counter.max]), [[`hit-dice-${file.classes[0].hitDie}`, file.level]], `Hit Point Dice: ${said}`);
 }
 
 test('fuzz: any leaning, seed, level and choices make a sound character, the same every time', () => {

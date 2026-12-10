@@ -71,6 +71,8 @@ function anything(rand, state) {
     () => ({ type: 'refine', seed: whole(rand, 2 ** 32) }),
     () => ({ type: 'rough' }),
     () => ({ type: 'done' }), () => ({ type: 'undone' }), () => ({ type: 'tweak' }), () => ({ type: 'form' }), () => ({ type: 'afresh' }),
+    // A file opened: some other character altogether, as a link might name it.
+    () => ({ type: 'open', state: parse(`ring=${START.join('.')}&at=${(rand() - 0.5).toFixed(2)},${(rand() - 0.5).toFixed(2)}&seed=${whole(rand, 2 ** 32).toString(16)}&level=${1 + whole(rand, 20)}&class=${one(rand, Object.keys(CLASSES))}`) }),
   ])();
 }
 
@@ -111,6 +113,10 @@ test('fuzz: whatever is done on the page, in whatever order, the state stays sou
         // Steps that are for one thing leave the rest alone.
         const who = (c) => [c.chosen.species, c.chosen.class, c.chosen.background, c.chosen.scores, c.chosen.raise, c.level].join();
         if (['hold', 'done', 'undone', 'tweak', 'form'].includes(action.type)) assert.equal(who(made), who(was), `${action.type} changed who they are`);
+        if (action.type === 'open') {
+          assert.deepEqual(state, { ...action.state, held: [], pass: 3, plain: false }, 'opening did not give that character, whole, to read');
+          assert.deepEqual(made, make(action.state), 'opening gave another character');
+        }
         if (action.type === 'refine') {
           assert.equal(who(made), who(was), 'refining changed who they are');
           assert.deepEqual([state.pass, state.at, state.held], [2, [0, 0], []]);

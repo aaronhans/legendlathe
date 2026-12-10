@@ -137,7 +137,8 @@ export const cost = (base) => ABILITIES.reduce((sum, ability) => sum + (POINT_CO
  *   | { type: 'keepScores', on: boolean }
  *   | { type: 'refine', seed: number }
  *   | { type: 'rough', was?: State | null }
- *   | { type: 'done' } | { type: 'undone' } | { type: 'tweak' } | { type: 'form' } | { type: 'afresh' }} Action
+ *   | { type: 'done' } | { type: 'undone' } | { type: 'tweak' } | { type: 'form' } | { type: 'afresh' }
+ *   | { type: 'open', state: State }} Action
  */
 
 /**
@@ -224,6 +225,8 @@ export function step(state, action) {
     case 'tweak': return { ...state, pass: 2, plain: true };
     case 'form': return { ...state, plain: !state.plain };
     case 'afresh': return { ...state, kept: {} };
+    // A character opened from a file its own recipe still makes: that character, whole, to read; what was on the page gives way.
+    case 'open': return { ...action.state, held: [], pass: 3, plain: false };
     default: return state;
   }
 }

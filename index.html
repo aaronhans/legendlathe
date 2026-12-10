@@ -9,15 +9,21 @@
   <link rel="stylesheet" href="src/pictures.css">
   <link rel="stylesheet" href="src/spells.css">
   <link rel="stylesheet" href="src/byhand.css">
+  <link rel="stylesheet" href="src/roads.css">
   <link rel="stylesheet" href="src/print.css" media="print">
 </head>
 <body>
   <main class="charlab">
+    <!-- Shown only to somebody who came from a table (`src/roads.js`). -->
+    <aside id="for-table" class="for-table" aria-labelledby="for-table-name" hidden>
+      <h2 id="for-table-name">You are making a character for your table</h2>
+      <p class="controls"><button type="button" id="use" class="next">Use this at my table</button> <a id="back-to-table" href="#">Back to my table without choosing</a> <span id="use-said" class="small" role="status"></span></p>
+    </aside>
     <header class="top">
       <h1 class="by-ring"><span class="rough">Rough out a D&amp;D character</span><span class="fine-only">Refine your D&amp;D character</span></h1>
       <h1 class="by-hand">Finish a D&amp;D character by hand</h1>
       <h1 class="done-only">Ready to play</h1>
-      <p class="controls mode"><button type="button" id="mode" class="to-form"><span class="by-ring">Do it by hand</span><span class="by-hand">Back to the ring</span></button> <button type="button" id="afresh" class="by-hand">Start again</button> <button type="button" id="print" class="done-only next">Print</button> <button type="button" id="save" class="done-only">Save as a file</button> <button type="button" id="copy" class="done-only">Copy link</button> <span id="copied" class="done-only small" role="status"></span></p>
+      <p class="controls mode"><button type="button" id="mode" class="to-form"><span class="by-ring">Do it by hand</span><span class="by-hand">Back to the ring</span></button> <button type="button" id="afresh" class="by-hand">Start again</button> <button type="button" id="print" class="done-only next">Print</button> <button type="button" id="save" class="done-only">Save as a file</button> <button type="button" id="copy" class="done-only">Copy link</button> <button type="button" id="keep" class="done-only" hidden>Keep it here</button> <button type="button" id="open">Open a file</button> <input type="file" id="open-file" accept=".json,application/json" hidden> <span id="copied" class="done-only small" role="status"></span> <span id="open-said" class="small" role="status"></span></p>
     </header>
     <p class="by-hand">Choose each part yourself. Anything you have not chosen yet is filled in with something that suits the rest, and stays put until you change it. What each choice means is written beside it. A choice that breaks a rule is said, not refused.</p>
     <p class="done-only">Here they are. Print the sheet, save the character as a file <a href="format.html">other tools can read</a>, or copy the link, which brings them back just as they are.</p>
@@ -817,6 +823,21 @@
       <p id="about-gist"></p>
       <form method="dialog"><button>Close</button></form>
     </dialog>
+
+    <!-- A character opened from a file that its own recipe does not make: shown as the file has them, to use and not to change. -->
+    <section id="opened" class="opened-part" aria-labelledby="opened-name" hidden>
+      <h1 id="opened-name" tabindex="-1"></h1>
+      <p id="opened-line"></p>
+      <p>This character was not made here, or has been changed since they were. They are shown as the file has them: they can be printed, saved and kept, but not changed here.</p>
+      <p class="controls"><button type="button" id="opened-print" class="next">Print</button> <button type="button" id="opened-save">Save as a file</button> <button type="button" id="opened-keep" hidden>Keep it here</button> <button type="button" id="opened-close">Close</button> <span id="opened-said" class="small" role="status"></span></p>
+    </section>
+    <!-- The sheet as `src/sheet.js` draws it: on paper always, and on the screen for an opened file. -->
+    <div id="paper" class="paper"></div>
+
+    <section aria-labelledby="kept-name" id="kept-part" hidden>
+      <h2 id="kept-name">Kept from this browser</h2>
+      <ul class="before" id="kept"></ul>
+    </section>
 
     <section aria-labelledby="before-name" id="before-part" hidden>
       <h2 id="before-name">Before</h2>

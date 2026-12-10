@@ -1,0 +1,854 @@
+{
+  "format": "legend-lathe-character",
+  "version": "0.2",
+  "rules": {
+    "system": "dnd5e",
+    "source": "SRD 5.2.1"
+  },
+  "name": "Ilverin",
+  "size": "Medium",
+  "species": {
+    "id": "elf",
+    "name": "Elf",
+    "lineage": {
+      "id": "high",
+      "name": "High Elf"
+    },
+    "traits": [
+      "Darkvision",
+      "Elven Lineage",
+      "Fey Ancestry",
+      "Keen Senses",
+      "Trance"
+    ]
+  },
+  "classes": [
+    {
+      "id": "wizard",
+      "name": "Wizard",
+      "level": 5,
+      "hitDie": "d6",
+      "subclass": "Evoker"
+    }
+  ],
+  "level": 5,
+  "background": {
+    "id": "sage",
+    "name": "Sage"
+  },
+  "alignment": {
+    "id": "ln",
+    "name": "Lawful Neutral"
+  },
+  "abilities": {
+    "str": {
+      "name": "Strength",
+      "score": 8,
+      "modifier": -1
+    },
+    "dex": {
+      "name": "Dexterity",
+      "score": 10,
+      "modifier": 0
+    },
+    "con": {
+      "name": "Constitution",
+      "score": 15,
+      "modifier": 2
+    },
+    "int": {
+      "name": "Intelligence",
+      "score": 19,
+      "modifier": 4
+    },
+    "wis": {
+      "name": "Wisdom",
+      "score": 13,
+      "modifier": 1
+    },
+    "cha": {
+      "name": "Charisma",
+      "score": 12,
+      "modifier": 1
+    }
+  },
+  "proficiencyBonus": 3,
+  "hitPoints": {
+    "max": 32,
+    "current": 32,
+    "temporary": 0
+  },
+  "armorClass": 10,
+  "initiative": 0,
+  "passivePerception": 11,
+  "speed": {
+    "walk": 30,
+    "unit": "ft"
+  },
+  "proficiencies": {
+    "savingThrows": [
+      "int",
+      "wis"
+    ],
+    "skills": [
+      "Arcana",
+      "History",
+      "Insight",
+      "Investigation",
+      "Medicine"
+    ],
+    "expertise": [
+      "Arcana"
+    ],
+    "tools": [
+      "Calligrapher’s Supplies"
+    ]
+  },
+  "skillModifiers": {
+    "Acrobatics": 0,
+    "Animal Handling": 1,
+    "Arcana": 10,
+    "Athletics": -1,
+    "Deception": 1,
+    "History": 7,
+    "Insight": 4,
+    "Intimidation": 1,
+    "Investigation": 7,
+    "Medicine": 4,
+    "Nature": 4,
+    "Perception": 1,
+    "Performance": 1,
+    "Persuasion": 1,
+    "Religion": 4,
+    "Sleight of Hand": 0,
+    "Stealth": 0,
+    "Survival": 1
+  },
+  "senses": {
+    "darkvision": 60
+  },
+  "resistances": [],
+  "languages": [
+    "Common",
+    "Elvish",
+    "Halfling"
+  ],
+  "feats": [
+    "Magic Initiate (Wizard)"
+  ],
+  "features": [
+    "Spellcasting",
+    "Ritual Adept",
+    "Arcane Recovery",
+    "Scholar",
+    "Ability Score Improvement",
+    "Memorize Spell",
+    "Evocation Savant",
+    "Potent Cantrip"
+  ],
+  "attacks": [
+    {
+      "name": "Quarterstaff",
+      "weapon": "quarterstaff",
+      "bonus": 2,
+      "proficient": true,
+      "damage": {
+        "dice": "1d6",
+        "modifier": -1,
+        "type": "bludgeoning"
+      }
+    }
+  ],
+  "weaponMasteries": [],
+  "armor": {
+    "shield": false
+  },
+  "equipment": [
+    "2 Daggers, Arcane Focus (Quarterstaff), Robe, Spellbook, Scholar's Pack, 5 GP",
+    "Quarterstaff, Calligrapher's Supplies, Book (history), Parchment (8 sheets), Robe, 8 GP"
+  ],
+  "spellcasting": [
+    {
+      "source": "Wizard",
+      "ability": "int",
+      "attackBonus": 7,
+      "saveDC": 15,
+      "slots": [
+        4,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "slotsAre": "spell",
+      "cantrips": [
+        {
+          "id": "fire-bolt",
+          "name": "Fire Bolt",
+          "level": 0,
+          "school": "Evocation",
+          "castingTime": "Action",
+          "range": "120 feet",
+          "duration": "Instantaneous",
+          "description": "You hurl a mote of fire at a creature or an object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 Fire damage. A flammable object hit by this spell starts burning if it isn’t being worn or carried.\nCantrip Upgrade. The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10)."
+        },
+        {
+          "id": "mage-hand",
+          "name": "Mage Hand",
+          "level": 0,
+          "school": "Conjuration",
+          "castingTime": "Action",
+          "range": "30 feet",
+          "duration": "1 minute",
+          "description": "A spectral, floating hand appears at a point you choose within range. The hand lasts for the duration. The hand vanishes if it is ever more than 30 feet away from you or if you cast this spell again.\nWhen you cast the spell, you can use the hand to manipulate an object, open an unlocked door or container, stow or retrieve an item from an open container, or pour the contents out of a vial.\nAs a Magic action on your later turns, you can control the hand thus again. As part of that action, you can move the hand up to 30 feet.\nThe hand can’t attack, activate magic items, or carry more than 10 pounds."
+        },
+        {
+          "id": "ray-of-frost",
+          "name": "Ray of Frost",
+          "level": 0,
+          "school": "Evocation",
+          "castingTime": "Action",
+          "range": "60 feet",
+          "duration": "Instantaneous",
+          "description": "A frigid beam of blue-white light streaks toward a creature within range. Make a ranged spell attack against the target. On a hit, it takes 1d8 Cold damage, and its Speed is reduced by 10 feet until the start of your next turn.\nCantrip Upgrade. The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8)."
+        },
+        {
+          "id": "shocking-grasp",
+          "name": "Shocking Grasp",
+          "level": 0,
+          "school": "Evocation",
+          "castingTime": "Action",
+          "range": "Touch",
+          "duration": "Instantaneous",
+          "description": "Lightning springs from you to a creature that you try to touch. Make a melee spell attack against the target. On a hit, the target takes 1d8 Lightning damage, and it can’t make Opportunity Attacks until the start of its next turn.\nCantrip Upgrade. The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8)."
+        }
+      ],
+      "prepared": [
+        {
+          "id": "chromatic-orb",
+          "name": "Chromatic Orb",
+          "level": 1,
+          "school": "Evocation",
+          "castingTime": "Action",
+          "range": "90 feet",
+          "duration": "Instantaneous",
+          "description": "You hurl an orb of energy at a target within range. Choose Acid, Cold, Fire, Lightning, Poison, or Thunder for the type of orb you create, and then make a ranged spell attack against the target. On a hit, the target takes 3d8 damage of the chosen type.\nIf you roll the same number on two or more of the d8s, the orb leaps to a different target of your choice within 30 feet of the target. Make an attack roll against the new target, and make a new damage roll. The orb can’t leap again unless you cast the spell with a level 2+ spell slot.\nUsing a Higher-Level Spell Slot. The damage increases by 1d8 for each spell slot level above 1. The orb can leap a maximum number of times equal to the level of the slot expended, and a creature can be targeted only once by each casting of this spell."
+        },
+        {
+          "id": "find-familiar",
+          "name": "Find Familiar",
+          "level": 1,
+          "school": "Conjuration",
+          "castingTime": "1 hour or Ritual",
+          "range": "10 feet",
+          "duration": "Instantaneous",
+          "description": "You gain the service of a familiar, a spirit that takes an animal form you choose: Bat, Cat, Frog, Hawk, Lizard, Octopus, Owl, Rat, Raven, Spider, Weasel, or another Beast that has a Challenge Rating of 0. Appearing in an unoccupied space within range, the familiar has the statistics of the chosen form (see “Monsters”), though it is a Celestial, Fey, or Fiend (your choice) instead of a Beast. Your familiar acts independently of you, but it obeys your commands.\nTelepathic Connection. While your familiar is within 100 feet of you, you can communicate with it telepathically. Additionally, as a Bonus Action, you can see through the familiar’s eyes and hear what it hears until the start of your next turn, gaining the benefits of any special senses it has.\nFinally, when you cast a spell with a range of touch, your familiar can deliver the touch. Your familiar must be within 100 feet of you, and it must take a Reaction to deliver the touch when you cast the spell.\nCombat. The familiar is an ally to you and your allies. It rolls its own Initiative and acts on its own turn. A familiar can’t attack, but it can take other actions as normal.\nDisappearance of the Familiar. When the familiar drops to 0 Hit Points, it disappears. It reappears after you cast this spell again. As a Magic action, you can temporarily dismiss the familiar to a pocket dimension. Alternatively, you can dismiss it forever. As a Magic action while it is temporarily dismissed, you can cause it to reappear in an unoccupied space within 30 feet of you. Whenever the familiar drops to 0 Hit Points or disappears into the pocket dimension, it leaves behind in its space anything it was wearing or carrying.\nOne Familiar Only. You can’t have more than one familiar at a time. If you cast this spell while you have a familiar, you instead cause it to adopt a new eligible form."
+        },
+        {
+          "id": "identify",
+          "name": "Identify",
+          "level": 1,
+          "school": "Divination",
+          "castingTime": "1 minute or Ritual",
+          "range": "Touch",
+          "duration": "Instantaneous",
+          "description": "You touch an object throughout the spell’s casting. If the object is a magic item or some other magical object, you learn its properties and how to use them, whether it requires Attunement, and how many charges it has, if any. You learn whether any ongoing spells are affecting the item and what they are. If the item was created by a spell, you learn that spell’s name.\nIf you instead touch a creature throughout the casting, you learn which ongoing spells, if any, are currently affecting it."
+        },
+        {
+          "id": "mage-armor",
+          "name": "Mage Armor",
+          "level": 1,
+          "school": "Abjuration",
+          "castingTime": "Action",
+          "range": "Touch",
+          "duration": "8 hours",
+          "description": "You touch a willing creature who isn’t wearing armor. Until the spell ends, the target’s base AC becomes 13 plus its Dexterity modifier. The spell ends early if the target dons armor."
+        },
+        {
+          "id": "magic-missile",
+          "name": "Magic Missile",
+          "level": 1,
+          "school": "Evocation",
+          "castingTime": "Action",
+          "range": "120 feet",
+          "duration": "Instantaneous",
+          "description": "You create three glowing darts of magical force. Each dart strikes a creature of your choice that you can see within range. A dart deals 1d4 + 1 Force damage to its target. The darts all strike simultaneously, and you can direct them to hit one creature or several.\nUsing a Higher-Level Spell Slot. The spell creates one more dart for each spell slot level above 1."
+        },
+        {
+          "id": "see-invisibility",
+          "name": "See Invisibility",
+          "level": 2,
+          "school": "Divination",
+          "castingTime": "Action",
+          "range": "Self",
+          "duration": "1 hour",
+          "description": "For the duration, you see creatures and objects that have the Invisible condition as if they were visible, and you can see into the Ethereal Plane. Creatures and objects there appear ghostly."
+        },
+        {
+          "id": "counterspell",
+          "name": "Counterspell",
+          "level": 3,
+          "school": "Abjuration",
+          "castingTime": "Reaction, which you take when you see a creature within 60 feet of yourself casting a spell with Verbal, Somatic, or Material components",
+          "range": "60 feet",
+          "duration": "Instantaneous",
+          "description": "You attempt to interrupt a creature in the process of casting a spell. The creature makes a Constitution saving throw. On a failed save, the spell dissipates with no effect, and the action, Bonus Action, or Reaction used to cast it is wasted. If that spell was cast with a spell slot, the slot isn’t expended."
+        },
+        {
+          "id": "dispel-magic",
+          "name": "Dispel Magic",
+          "level": 3,
+          "school": "Abjuration",
+          "castingTime": "Action",
+          "range": "120 feet",
+          "duration": "Instantaneous",
+          "description": "Choose one creature, object, or magical effect within range. Any ongoing spell of level 3 or lower on the target ends. For each ongoing spell of level 4 or higher on the target, make an ability check using your spellcasting ability (DC 10 plus that spell’s level). On a successful check, the spell ends.\nUsing a Higher-Level Spell Slot. You automatically end a spell on the target if the spell’s level is equal to or less than the level of the spell slot you use."
+        },
+        {
+          "id": "slow",
+          "name": "Slow",
+          "level": 3,
+          "school": "Transmutation",
+          "castingTime": "Action",
+          "range": "120 feet",
+          "duration": "Concentration, up to 1 minute",
+          "description": "You alter time around up to six creatures of your choice in a 40-foot Cube within range. Each target must succeed on a Wisdom saving throw or be affected by this spell for the duration.\nAn affected target’s Speed is halved, it takes a −2 penalty to AC and Dexterity saving throws, and it can’t take Reactions. On its turns, it can take either an action or a Bonus Action, not both, and it can make only one attack if it takes the Attack action. If it casts a spell with a Somatic component, there is a 25 percent chance the spell fails as a result of the target making the spell’s gestures too slowly.\nAn affected target repeats the save at the end of each of its turns, ending the spell on itself on a success."
+        }
+      ],
+      "spellbook": [
+        {
+          "id": "burning-hands",
+          "name": "Burning Hands",
+          "level": 1,
+          "school": "Evocation",
+          "castingTime": "Action",
+          "range": "Self",
+          "duration": "Instantaneous",
+          "description": "A thin sheet of flames shoots forth from you. Each creature in a 15-foot Cone makes a Dexterity saving throw, taking 3d6 Fire damage on a failed save or half as much damage on a successful one.\nFlammable objects in the Cone that aren’t being worn or carried start burning.\nUsing a Higher-Level Spell Slot. The damage increases by 1d6 for each spell slot level above 1."
+        },
+        {
+          "id": "dragon-s-breath",
+          "name": "Dragon’s Breath",
+          "level": 2,
+          "school": "Transmutation",
+          "castingTime": "Bonus Action",
+          "range": "Touch",
+          "duration": "Concentration, up to 1 minute",
+          "description": "You touch one willing creature, and choose Acid, Cold, Fire, Lightning, or Poison. Until the spell ends, the target can take a Magic action to exhale a 15-foot Cone. Each creature in that area makes a Dexterity saving throw, taking 3d6 damage of the chosen type on a failed save or half as much damage on a successful one.\nUsing a Higher-Level Spell Slot. The damage increases by 1d6 for each spell slot level above 2."
+        },
+        {
+          "id": "flaming-sphere",
+          "name": "Flaming Sphere",
+          "level": 2,
+          "school": "Conjuration",
+          "castingTime": "Action",
+          "range": "60 feet",
+          "duration": "Concentration, up to 1 minute",
+          "description": "You create a 5-foot-diameter sphere of fire in an unoccupied space on the ground within range. It lasts for the duration. Any creature that ends its turn within 5 feet of the sphere makes a Dexterity saving throw, taking 2d6 Fire damage on a failed save or half as much damage on a successful one.\nAs a Bonus Action, you can move the sphere up to 30 feet, rolling it along the ground. If you move the sphere into a creature’s space, that creature makes the save against the sphere, and the sphere stops moving for the turn.\nWhen you move the sphere, you can direct it over barriers up to 5 feet tall and jump it across pits up to 10 feet wide. Flammable objects that aren’t being worn or carried start burning if touched by the sphere, and it sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet.\nUsing a Higher-Level Spell Slot. The damage increases by 1d6 for each spell slot level above 2."
+        },
+        {
+          "id": "levitate",
+          "name": "Levitate",
+          "level": 2,
+          "school": "Transmutation",
+          "castingTime": "Action",
+          "range": "60 feet",
+          "duration": "Concentration, up to 10 minutes",
+          "description": "One creature or loose object of your choice that you can see within range rises vertically up to 20 feet and remains suspended there for the duration. The spell can levitate an object that weighs up to 500 pounds. An unwilling creature that succeeds on a Constitution saving throw is unaffected.\nThe target can move only by pushing or pulling against a fixed object or surface within reach (such as a wall or a ceiling), which allows it to move as if it were climbing. You can change the target’s altitude by up to 20 feet in either direction on your turn. If you are the target, you can move up or down as part of your move. Otherwise, you can take a Magic action to move the target, which must remain within the spell’s range.\nWhen the spell ends, the target floats gently to the ground if it is still aloft."
+        },
+        {
+          "id": "mind-spike",
+          "name": "Mind Spike",
+          "level": 2,
+          "school": "Divination",
+          "castingTime": "Action",
+          "range": "120 feet",
+          "duration": "Concentration, up to 1 hour",
+          "description": "You drive a spike of psionic energy into the mind of one creature you can see within range. The target makes a Wisdom saving throw, taking 3d8 Psychic damage on a failed save or half as much damage on a successful one. On a failed save, you also always know the target’s location until the spell ends, but only while the two of you are on the same plane of existence. While you have this knowledge, the target can’t become hidden from you, and if it has the Invisible condition, it gains no benefit from that condition against you.\nUsing a Higher-Level Spell Slot. The damage increases by 1d8 for each spell slot level above 2."
+        },
+        {
+          "id": "scorching-ray",
+          "name": "Scorching Ray",
+          "level": 2,
+          "school": "Evocation",
+          "castingTime": "Action",
+          "range": "120 feet",
+          "duration": "Instantaneous",
+          "description": "You hurl three fiery rays. You can hurl them at one target within range or at several. Make a ranged spell attack for each ray. On a hit, the target takes 2d6 Fire damage.\nUsing a Higher-Level Spell Slot. You create one additional ray for each spell slot level above 2."
+        },
+        {
+          "id": "fireball",
+          "name": "Fireball",
+          "level": 3,
+          "school": "Evocation",
+          "castingTime": "Action",
+          "range": "150 feet",
+          "duration": "Instantaneous",
+          "description": "A bright streak flashes from you to a point you choose within range and then blossoms with a low roar into a fiery explosion. Each creature in a 20-foot-radius Sphere centered on that point makes a Dexterity saving throw, taking 8d6 Fire damage on a failed save or half as much damage on a successful one.\nFlammable objects in the area that aren’t being worn or carried start burning.\nUsing a Higher-Level Spell Slot. The damage increases by 1d6 for each spell slot level above 3."
+        },
+        {
+          "id": "lightning-bolt",
+          "name": "Lightning Bolt",
+          "level": 3,
+          "school": "Evocation",
+          "castingTime": "Action",
+          "range": "Self",
+          "duration": "Instantaneous",
+          "description": "A stroke of lightning forming a 100-foot-long, 5-foot-wide Line blasts out from you in a direction you choose. Each creature in the Line makes a Dexterity saving throw, taking 8d6 Lightning damage on a failed save or half as much damage on a successful one.\nUsing a Higher-Level Spell Slot. The damage increases by 1d6 for each spell slot level above 3."
+        }
+      ]
+    },
+    {
+      "source": "Elven Lineage: High Elf",
+      "ability": "int",
+      "attackBonus": 7,
+      "saveDC": 15,
+      "cantrips": [
+        {
+          "id": "prestidigitation",
+          "name": "Prestidigitation",
+          "level": 0,
+          "school": "Transmutation",
+          "castingTime": "Action",
+          "range": "10 feet",
+          "duration": "Up to 1 hour",
+          "description": "You create a magical effect within range. Choose the effect from the options below. If you cast this spell multiple times, you can have up to three of its non-instantaneous effects active at a time.\nSensory Effect. You create an instantaneous, harmless sensory effect, such as a shower of sparks, a puff of wind, faint musical notes, or an odd odor.\nFire Play. You instantaneously light or snuff out a candle, a torch, or a small campfire.\nClean or Soil. You instantaneously clean or soil an object no larger than 1 cubic foot.\nMinor Sensation. You chill, warm, or flavor up to 1 cubic foot of nonliving material for 1 hour.\nMagic Mark. You make a color, a small mark, or a symbol appear on an object or a surface for 1 hour.\nMinor Creation. You create a nonmagical trinket or an illusory image that can fit in your hand. It lasts until the end of your next turn. A trinket can deal no damage and has no monetary worth."
+        }
+      ],
+      "prepared": [
+        {
+          "id": "detect-magic",
+          "name": "Detect Magic",
+          "level": 1,
+          "school": "Divination",
+          "castingTime": "Action or Ritual",
+          "range": "Self",
+          "duration": "Concentration, up to 10 minutes",
+          "description": "For the duration, you sense the presence of magical effects within 30 feet of yourself. If you sense such effects, you can take the Magic action to see a faint aura around any visible creature or object in the area that bears the magic, and if an effect was created by a spell, you learn the spell’s school of magic.\nThe spell is blocked by 1 foot of stone, dirt, or wood; 1 inch of metal; or a thin sheet of lead."
+        },
+        {
+          "id": "misty-step",
+          "name": "Misty Step",
+          "level": 2,
+          "school": "Conjuration",
+          "castingTime": "Bonus Action",
+          "range": "Self",
+          "duration": "Instantaneous",
+          "description": "Briefly surrounded by silvery mist, you teleport up to 30 feet to an unoccupied space you can see."
+        }
+      ]
+    },
+    {
+      "source": "Magic Initiate (Wizard)",
+      "ability": "int",
+      "attackBonus": 7,
+      "saveDC": 15,
+      "cantrips": [
+        {
+          "id": "acid-splash",
+          "name": "Acid Splash",
+          "level": 0,
+          "school": "Evocation",
+          "castingTime": "Action",
+          "range": "60 feet",
+          "duration": "Instantaneous",
+          "description": "You create an acidic bubble at a point within range, where it explodes in a 5-foot-radius Sphere. Each creature in that Sphere must succeed on a Dexterity saving throw or take 1d6 Acid damage.\nCantrip Upgrade. The damage increases by 1d6 when you reach levels 5 (2d6), 11 (3d6), and 17 (4d6)."
+        },
+        {
+          "id": "elementalism",
+          "name": "Elementalism",
+          "level": 0,
+          "school": "Transmutation",
+          "castingTime": "Action",
+          "range": "30 feet",
+          "duration": "Instantaneous",
+          "description": "You exert control over the elements, creating one of the following effects within range.\nBeckon Air. You create a breeze strong enough to ripple cloth, stir dust, rustle leaves, and close open doors and shutters, all in a 5-foot Cube. Doors and shutters being held open by someone or something aren’t affected.\nBeckon Earth. You create a thin shroud of dust or sand that covers surfaces in a 5-foot-square area, or you cause a single word to appear in your handwriting in a patch of dirt or sand.\nBeckon Fire. You create a thin cloud of harmless embers and colored, scented smoke in a 5-foot Cube. You choose the color and scent, and the embers can light candles, torches, or lamps in that area. The smoke’s scent lingers for 1 minute.\nBeckon Water. You create a spray of cool mist that lightly dampens creatures and objects in a 5-foot Cube. Alternatively, you create 1 cup of clean water either in an open container or on a surface, and the water evaporates in 1 minute.\nSculpt Element. You cause dirt, sand, fire, smoke, mist, or water that can fit in a 1-foot Cube to assume a crude shape (such as that of a creature) for 1 hour."
+        }
+      ],
+      "prepared": [
+        {
+          "id": "floating-disk",
+          "name": "Floating Disk",
+          "level": 1,
+          "school": "Conjuration",
+          "castingTime": "Action or Ritual",
+          "range": "30 feet",
+          "duration": "1 hour",
+          "description": "This spell creates a circular, horizontal plane of force, 3 feet in diameter and 1 inch thick, that floats 3 feet above the ground in an unoccupied space of your choice that you can see within range. The disk remains for the duration and can hold up to 500 pounds. If more weight is placed on it, the spell ends, and everything on the disk falls to the ground.\nThe disk is immobile while you are within 20 feet of it. If you move more than 20 feet away from it, the disk follows you so that it remains within 20 feet of you. It can move across uneven terrain, up or down stairs, slopes and the like, but it can’t cross an elevation change of 10 feet or more. For example, the disk can’t move across a 10-foot-deep pit, nor could it leave such a pit if it was created at the bottom.\nIf you move more than 100 feet from the disk (typically because it can’t move around an obstacle to follow you), the spell ends."
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "id": "kit",
+      "name": "Class equipment",
+      "chosen": [
+        {
+          "id": "a",
+          "name": "Choice A"
+        }
+      ]
+    },
+    {
+      "id": "pack",
+      "name": "Background equipment",
+      "chosen": [
+        {
+          "id": "a",
+          "name": "Choice A"
+        }
+      ]
+    },
+    {
+      "id": "expertise",
+      "name": "Expertise",
+      "chosen": [
+        {
+          "id": "arcana",
+          "name": "Arcana"
+        }
+      ]
+    },
+    {
+      "id": "languages",
+      "name": "Languages",
+      "chosen": [
+        {
+          "id": "elvish",
+          "name": "Elvish"
+        },
+        {
+          "id": "halfling",
+          "name": "Halfling"
+        }
+      ]
+    },
+    {
+      "id": "cantrip",
+      "name": "High Elf cantrip",
+      "chosen": [
+        {
+          "id": "prestidigitation",
+          "name": "Prestidigitation"
+        }
+      ]
+    },
+    {
+      "id": "book",
+      "name": "Also in the spellbook",
+      "chosen": [
+        {
+          "id": "scorching-ray",
+          "name": "Scorching Ray (level 2)"
+        },
+        {
+          "id": "burning-hands",
+          "name": "Burning Hands (level 1)"
+        },
+        {
+          "id": "fireball",
+          "name": "Fireball (level 3)"
+        },
+        {
+          "id": "flaming-sphere",
+          "name": "Flaming Sphere (level 2)"
+        },
+        {
+          "id": "mind-spike",
+          "name": "Mind Spike (level 2)"
+        },
+        {
+          "id": "dragon-s-breath",
+          "name": "Dragon’s Breath (level 2)"
+        },
+        {
+          "id": "lightning-bolt",
+          "name": "Lightning Bolt (level 3)"
+        },
+        {
+          "id": "levitate",
+          "name": "Levitate (level 2)"
+        }
+      ]
+    },
+    {
+      "id": "castline",
+      "name": "Lineage spells cast with",
+      "chosen": [
+        {
+          "id": "int",
+          "name": "Intelligence"
+        }
+      ]
+    },
+    {
+      "id": "castfeat",
+      "name": "Feat spells cast with",
+      "chosen": [
+        {
+          "id": "int",
+          "name": "Intelligence"
+        }
+      ]
+    }
+  ],
+  "rolls": [
+    {
+      "id": "initiative",
+      "name": "Initiative",
+      "kind": "initiative",
+      "dice": "1d20"
+    },
+    {
+      "id": "attack-quarterstaff",
+      "name": "Quarterstaff",
+      "kind": "attack",
+      "dice": "1d20+2"
+    },
+    {
+      "id": "damage-quarterstaff",
+      "name": "Quarterstaff damage",
+      "kind": "damage",
+      "dice": "1d6-1"
+    },
+    {
+      "id": "spell-attack-int",
+      "name": "Spell attack",
+      "kind": "attack",
+      "dice": "1d20+7"
+    },
+    {
+      "id": "save-str",
+      "name": "Strength save",
+      "kind": "save",
+      "dice": "1d20-1"
+    },
+    {
+      "id": "save-dex",
+      "name": "Dexterity save",
+      "kind": "save",
+      "dice": "1d20"
+    },
+    {
+      "id": "save-con",
+      "name": "Constitution save",
+      "kind": "save",
+      "dice": "1d20+2"
+    },
+    {
+      "id": "save-int",
+      "name": "Intelligence save",
+      "kind": "save",
+      "dice": "1d20+7"
+    },
+    {
+      "id": "save-wis",
+      "name": "Wisdom save",
+      "kind": "save",
+      "dice": "1d20+4"
+    },
+    {
+      "id": "save-cha",
+      "name": "Charisma save",
+      "kind": "save",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-acrobatics",
+      "name": "Acrobatics",
+      "kind": "skill",
+      "dice": "1d20"
+    },
+    {
+      "id": "skill-animal-handling",
+      "name": "Animal Handling",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-arcana",
+      "name": "Arcana",
+      "kind": "skill",
+      "dice": "1d20+10"
+    },
+    {
+      "id": "skill-athletics",
+      "name": "Athletics",
+      "kind": "skill",
+      "dice": "1d20-1"
+    },
+    {
+      "id": "skill-deception",
+      "name": "Deception",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-history",
+      "name": "History",
+      "kind": "skill",
+      "dice": "1d20+7"
+    },
+    {
+      "id": "skill-insight",
+      "name": "Insight",
+      "kind": "skill",
+      "dice": "1d20+4"
+    },
+    {
+      "id": "skill-intimidation",
+      "name": "Intimidation",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-investigation",
+      "name": "Investigation",
+      "kind": "skill",
+      "dice": "1d20+7"
+    },
+    {
+      "id": "skill-medicine",
+      "name": "Medicine",
+      "kind": "skill",
+      "dice": "1d20+4"
+    },
+    {
+      "id": "skill-nature",
+      "name": "Nature",
+      "kind": "skill",
+      "dice": "1d20+4"
+    },
+    {
+      "id": "skill-perception",
+      "name": "Perception",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-performance",
+      "name": "Performance",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-persuasion",
+      "name": "Persuasion",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-religion",
+      "name": "Religion",
+      "kind": "skill",
+      "dice": "1d20+4"
+    },
+    {
+      "id": "skill-sleight-of-hand",
+      "name": "Sleight of Hand",
+      "kind": "skill",
+      "dice": "1d20"
+    },
+    {
+      "id": "skill-stealth",
+      "name": "Stealth",
+      "kind": "skill",
+      "dice": "1d20"
+    },
+    {
+      "id": "skill-survival",
+      "name": "Survival",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "check-str",
+      "name": "Strength check",
+      "kind": "check",
+      "dice": "1d20-1"
+    },
+    {
+      "id": "check-dex",
+      "name": "Dexterity check",
+      "kind": "check",
+      "dice": "1d20"
+    },
+    {
+      "id": "check-con",
+      "name": "Constitution check",
+      "kind": "check",
+      "dice": "1d20+2"
+    },
+    {
+      "id": "check-int",
+      "name": "Intelligence check",
+      "kind": "check",
+      "dice": "1d20+4"
+    },
+    {
+      "id": "check-wis",
+      "name": "Wisdom check",
+      "kind": "check",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "check-cha",
+      "name": "Charisma check",
+      "kind": "check",
+      "dice": "1d20+1"
+    }
+  ],
+  "counters": [
+    {
+      "id": "spell-slots-1",
+      "name": "Level 1 spell slots",
+      "max": 4,
+      "current": 4
+    },
+    {
+      "id": "spell-slots-2",
+      "name": "Level 2 spell slots",
+      "max": 3,
+      "current": 3
+    },
+    {
+      "id": "spell-slots-3",
+      "name": "Level 3 spell slots",
+      "max": 2,
+      "current": 2
+    },
+    {
+      "id": "hit-dice-d6",
+      "name": "Hit Point Dice (d6)",
+      "max": 5,
+      "current": 5
+    }
+  ],
+  "inPlay": {
+    "conditions": [],
+    "exhaustion": 0,
+    "heroicInspiration": false,
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    }
+  },
+  "madeWith": {
+    "tool": "Legend Lathe",
+    "url": "https://legendlathe.ink/#ring=spellbook.brooch.skull.lute.beads.pelt.key.hammer&held=&at=0.10%2C-0.60&seed=7&level=5&name=Ilverin&species=elf&class=wizard",
+    "recipe": {
+      "ring": "spellbook.brooch.skull.lute.beads.pelt.key.hammer",
+      "at": "0.10,-0.60",
+      "seed": "7",
+      "level": "5",
+      "name": "Ilverin",
+      "species": "elf",
+      "class": "wizard"
+    }
+  }
+}

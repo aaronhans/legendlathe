@@ -12,6 +12,7 @@ import { pictureOf } from './pictures.js';
 import { ABILITIES, ABILITY_NAMES, POINT_COST, POINTS, SPECIES, CLASSES, BACKGROUNDS, ALIGNMENTS, WEAPONS, TOP_LEVEL } from './srd.js';
 import { SPELLS } from './spells.js';
 import { toCharacter, fileName } from './format.js';
+import { roads } from './roads.js';
 import { parse, serialize, recipe, make, step, added } from './state.js';
 import { LIMIT, slotAngle, pulls, generate, FEAT_CHOICES, CHOICE_TABLES, skillId } from './make.js';
 
@@ -272,6 +273,8 @@ function showPicks(/** @type {ReturnType<typeof generate>} */ made) {
 function show() {
   // Done (pass 3, and not being changed by hand): the whole sheet, to read and not to change.
   const done = state.pass === 3 && !state.plain;
+  // The finished sheet is on paper as soon as it is on the screen.
+  if (done) road?.draw();
   document.body.classList.toggle('plain', state.plain || done);
   document.body.classList.toggle('refine', state.pass === 2);
   document.body.classList.toggle('done', done);
@@ -650,10 +653,12 @@ $('tweak').addEventListener('click', () => {
   act({ type: 'tweak' });
   toTop();
 });
-// The sheet on paper, by the print stylesheet (`print.css`); and the character as a file in our format.
+// The sheet on paper (`sheet.js`, drawn from the character as a file, and `print.css`); and the character as a file in our format.
 $('print').addEventListener('click', () => window.print());
-$('save').addEventListener('click', () => {
-  const character = toCharacter(make(state), recipe(state));
+$('save').addEventListener('click', async () => {
+  // What each spell does, whole: a quarter of a megabyte, so fetched only now that a file is asked for.
+  const { SPELL_TEXT } = await import('./spell-text.js');
+  const character = toCharacter(make(state), recipe(state), `${location.origin}${location.pathname}#${serialize(state)}`, SPELL_TEXT);
   const link = Object.assign(document.createElement('a'), {
     href: URL.createObjectURL(new Blob([`${JSON.stringify(character, null, 2)}\n`], { type: 'application/json' })),
     download: fileName(character),
@@ -816,6 +821,23 @@ for (const button of document.querySelectorAll('.to-form')) {
   });
 }
 $('afresh').addEventListener('click', () => change((now) => step(now, { type: 'afresh' })));
+
+// The roads in and out that are not the ring: a file opened, a character kept, the way back to a table (`roads.js`).
+const pageUrl = () => `${location.origin}${location.pathname}#${serialize(state)}`;
+/** @type {ReturnType<typeof roads> | undefined} */
+var road = roads({
+  state: () => state,
+  file: (texts) => toCharacter(make(state), recipe(state), pageUrl(), texts),
+  open: (other) => { act({ type: 'open', state: other }); toTop(); },
+  // From a table, to change one thing: the form, at that thing.
+  at: (place) => {
+    act({ type: 'tweak' });
+    const where = place === 'level' ? levelChoice : $('spells-part');
+    where.scrollIntoView();
+    if (place === 'level') levelChoice.focus();
+  },
+});
+if (state.pass === 3 && !state.plain) road.draw();
 
 // The further choices: one chosen from a list; or several ticked, which keeps exactly what is ticked; or Keep, which keeps what is on show.
 sheet.addEventListener('change', (e) => {
