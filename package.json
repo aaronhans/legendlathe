@@ -8,7 +8,8 @@
     "dev": "npx http-server -p 5175 -c-1",
     "test": "node --test \"test/*.test.js\"",
     "test:browser": "node --test \"test/browser/*.browser.mjs\"",
-    "keep": "node keep/dev-server.mjs"
+    "keep": "node keep/dev-server.mjs",
+    "package:keep": "rm -rf build && mkdir -p build/keep build/src build/docs && cp keep/core.js keep/handler.js keep/lambda.mjs build/keep/ && cp src/*.js build/src/ && cp docs/character.schema.json build/docs/ && cp package.json build/"
   },
   "devDependencies": {
     "playwright": "^1.60.0"

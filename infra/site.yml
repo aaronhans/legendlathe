@@ -1,0 +1,281 @@
+# Static hosting for legendlathe.ink: a private S3 bucket served through CloudFront over HTTPS, and a
+# role that lets this repository's GitHub Actions publish to it (the pages, and the keeping function's code). After Mapfix's
+# `infra/site.yml`, less what is Mapfix's alone.
+#
+# NOT YET DEPLOYED. Must be created in us-east-1: CloudFront only accepts certificates from there.
+# To deploy (the owner does this, once; again only when this file changes):
+#
+#   aws cloudformation deploy --region us-east-1 --template-file infra/site.yml \
+#     --stack-name legendlathe-site --capabilities CAPABILITY_IAM \
+#     --parameter-overrides GitHubRepo=<owner>/<repository, as GitHub names it: see the parameter> \
+#       HostedZoneId=<the domain's Route 53 zone, if it has one> \
+#       DeployFunctionArn=<the keep stack's FunctionArn output>
+#
+# Then give the repository the stack's outputs as variables: `.github/workflows/deploy.yml`
+# says which. Without a HostedZoneId, point the domain (and www) at DistributionDomainName
+# yourself, and add the records the certificate asks for before the stack will finish.
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Static hosting for legendlathe.ink (S3, CloudFront) and the role GitHub Actions deploys as
+
+Parameters:
+  DomainName:
+    Type: String
+    Default: legendlathe.ink
+    Description: The site's address, without "www".
+  GitHubRepo:
+    Type: String
+    Description: >
+      The repository allowed to deploy, exactly as GitHub names it when it signs in. For a
+      newer repository that is owner@number/name@number (the numbers never change,
+      so a renamed or re-made repository of the same name is not let in); for an older one,
+      owner/name. If a deploy is refused at sign-in, CloudTrail's AssumeRoleWithWebIdentity
+      event (us-east-1) shows the name GitHub gave, as userName.
+    AllowedPattern: '^[A-Za-z0-9_.-]+(@[0-9]+)?/[A-Za-z0-9_.-]+(@[0-9]+)?$'
+  HostedZoneId:
+    Type: String
+    Default: ''
+    Description: >
+      Route 53 hosted zone for the domain. If given, the certificate is validated and the DNS
+      records are created automatically. Leave empty if DNS is managed somewhere else.
+  CreateGitHubOidcProvider:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: >
+      An AWS account can hold only one GitHub sign-in provider, and Mapfix's stack made it.
+      Choose true only in an account that has none.
+  DeployFunctionArn:
+    Type: String
+    Default: ''
+    Description: >
+      The Lambda function whose code a deploy may replace (the keep stack's FunctionArn output). Leave empty and a
+      deploy publishes the site only.
+
+Conditions:
+  UseRoute53: !Not [!Equals [!Ref HostedZoneId, '']]
+  CreateOidc: !Equals [!Ref CreateGitHubOidcProvider, 'true']
+  DeploysFunction: !Not [!Equals [!Ref DeployFunctionArn, '']]
+
+Resources:
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  # Only this CloudFront distribution may read the bucket.
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub '${SiteBucket.Arn}/*'
+            Condition:
+              StringEquals:
+                'AWS:SourceArn': !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+
+  Certificate:
+    Type: AWS::CertificateManager::Certificate
+    Properties:
+      DomainName: !Ref DomainName
+      SubjectAlternativeNames:
+        - !Sub 'www.${DomainName}'
+      ValidationMethod: DNS
+      DomainValidationOptions: !If
+        - UseRoute53
+        - - DomainName: !Ref DomainName
+            HostedZoneId: !Ref HostedZoneId
+          - DomainName: !Sub 'www.${DomainName}'
+            HostedZoneId: !Ref HostedZoneId
+        - !Ref AWS::NoValue
+
+  OriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-oac'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # Send www to the bare domain so there is one address, and serve each folder's index.html
+  # (S3 does not do that by itself here).
+  WwwRedirect:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub '${AWS::StackName}-www-redirect'
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Redirect www to the bare domain and serve folder index pages
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var request = event.request;
+          var host = request.headers.host ? request.headers.host.value : '';
+          if (host.indexOf('www.') === 0) {
+            return {
+              statusCode: 301,
+              statusDescription: 'Moved Permanently',
+              headers: { location: { value: 'https://' + host.slice(4) + request.uri } }
+            };
+          }
+          var uri = request.uri;
+          if (uri.charAt(uri.length - 1) === '/') {
+            request.uri = uri + 'index.html';
+          } else if (uri.slice(uri.lastIndexOf('/') + 1).indexOf('.') === -1) {
+            // A folder asked for without its closing slash.
+            return {
+              statusCode: 301,
+              statusDescription: 'Moved Permanently',
+              headers: { location: { value: uri + '/' } }
+            };
+          }
+          return request;
+        }
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Ref DomainName
+        Aliases:
+          - !Ref DomainName
+          - !Sub 'www.${DomainName}'
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: site
+            DomainName: !GetAtt SiteBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt OriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        DefaultCacheBehavior:
+          TargetOriginId: site
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          Compress: true
+          # AWS managed policies: CachingOptimized and SecurityHeadersPolicy.
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          ResponseHeadersPolicyId: 67f7725c-6f97-4210-82d7-5512b31e9d03
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt WwwRedirect.FunctionMetadata.FunctionARN
+        # The bucket answers "forbidden" for a file that is not there.
+        # Show the not-found page, with the right status, instead.
+        CustomErrorResponses:
+          - ErrorCode: 403
+            ResponseCode: 404
+            ResponsePagePath: /404.html
+            ErrorCachingMinTTL: 60
+        ViewerCertificate:
+          AcmCertificateArn: !Ref Certificate
+          SslSupportMethod: sni-only
+          MinimumProtocolVersion: TLSv1.2_2021
+
+  DnsRecords:
+    Type: AWS::Route53::RecordSetGroup
+    Condition: UseRoute53
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      RecordSets:
+        # Z2FDTNDATAQYW2 is the fixed zone id for every CloudFront distribution.
+        - Name: !Ref DomainName
+          Type: A
+          AliasTarget:
+            DNSName: !GetAtt Distribution.DomainName
+            HostedZoneId: Z2FDTNDATAQYW2
+        - Name: !Ref DomainName
+          Type: AAAA
+          AliasTarget:
+            DNSName: !GetAtt Distribution.DomainName
+            HostedZoneId: Z2FDTNDATAQYW2
+        - Name: !Sub 'www.${DomainName}'
+          Type: A
+          AliasTarget:
+            DNSName: !GetAtt Distribution.DomainName
+            HostedZoneId: Z2FDTNDATAQYW2
+        - Name: !Sub 'www.${DomainName}'
+          Type: AAAA
+          AliasTarget:
+            DNSName: !GetAtt Distribution.DomainName
+            HostedZoneId: Z2FDTNDATAQYW2
+
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: CreateOidc
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  # GitHub Actions signs in as this role, with no stored keys. Only the main branch of the named
+  # repository can use it. It can write the site's files, clear the CloudFront cache, and replace
+  # the code of the one function named, and nothing else: it cannot make or change any other thing.
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !If
+                - CreateOidc
+                - !Ref GitHubOidcProvider
+                - !Sub 'arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com'
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                'token.actions.githubusercontent.com:aud': sts.amazonaws.com
+                'token.actions.githubusercontent.com:sub': !Sub 'repo:${GitHubRepo}:ref:refs/heads/main'
+      Policies:
+        - PolicyName: deploy-site
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt SiteBucket.Arn
+              - Effect: Allow
+                Action: ['s3:PutObject', 's3:DeleteObject']
+                Resource: !Sub '${SiteBucket.Arn}/*'
+              - Effect: Allow
+                Action: cloudfront:CreateInvalidation
+                Resource: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+              - !If
+                - DeploysFunction
+                - Effect: Allow
+                  Action: ['lambda:UpdateFunctionCode', 'lambda:GetFunction', 'lambda:GetFunctionConfiguration']
+                  Resource: !Ref DeployFunctionArn
+                - !Ref AWS::NoValue
+
+Outputs:
+  DeployRoleArn:
+    Description: GitHub repository variable AWS_DEPLOY_ROLE_ARN
+    Value: !GetAtt DeployRole.Arn
+  BucketName:
+    Description: GitHub repository variable SITE_BUCKET
+    Value: !Ref SiteBucket
+  DistributionId:
+    Description: GitHub repository variable CLOUDFRONT_DISTRIBUTION_ID
+    Value: !Ref Distribution
+  DistributionDomainName:
+    Description: Point the domain here if DNS is not in Route 53
+    Value: !GetAtt Distribution.DomainName

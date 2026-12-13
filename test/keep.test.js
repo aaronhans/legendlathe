@@ -106,8 +106,8 @@ test('what is not a character is refused, and says why', async () => {
   await refused({ character: less });
   assert.equal(outside.kept.size, 0);
   // Dice as a roller reads them, and not otherwise.
-  for (const dice of ['1d20', 'd20+5', '2d6+1d4-1', '100d1000+10000']) assert.ok(readable(dice), dice);
-  for (const dice of ['', '5', '0d6', 'd1', '101d6', '1d1001', '1d20+10001', '1d20 + 5', '1d20*2', '1d20+1+1+1+1+1+1+1+1', 7]) assert.equal(readable(dice), false, String(dice));
+  for (const dice of ['1d20', 'd20+5', '2d6+1d4-1', '100d1000+10000', '1d1+2']) assert.ok(readable(dice), dice);
+  for (const dice of ['', '5', '0d6', 'd0', '101d6', '1d1001', '1d20+10001', '1d20 + 5', '1d20*2', '1d20+1+1+1+1+1+1+1+1', 7]) assert.equal(readable(dice), false, String(dice));
 });
 
 test('fuzz: the sheet is drawn from any character the reader gives, with every word of the file as words and never as markup', async () => {

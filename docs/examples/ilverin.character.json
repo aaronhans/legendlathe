@@ -152,10 +152,37 @@
       "weapon": "quarterstaff",
       "bonus": 2,
       "proficient": true,
+      "ability": "str",
       "damage": {
         "dice": "1d6",
         "modifier": -1,
-        "type": "bludgeoning"
+        "type": "bludgeoning",
+        "versatile": "1d8"
+      },
+      "properties": [
+        "Versatile (1d8)"
+      ]
+    },
+    {
+      "name": "Dagger",
+      "weapon": "dagger",
+      "bonus": 3,
+      "proficient": true,
+      "ability": "dex",
+      "damage": {
+        "dice": "1d4",
+        "modifier": 0,
+        "type": "piercing"
+      },
+      "properties": [
+        "Finesse",
+        "Light",
+        "Thrown (Range 20/60)"
+      ],
+      "range": {
+        "normal": 20,
+        "long": 60,
+        "unit": "ft"
       }
     }
   ],
@@ -165,7 +192,26 @@
   },
   "equipment": [
     "2 Daggers, Arcane Focus (Quarterstaff), Robe, Spellbook, Scholar's Pack, 5 GP",
-    "Quarterstaff, Calligrapher's Supplies, Book (history), Parchment (8 sheets), Robe, 8 GP"
+    "Quarterstaff, Calligrapher's Supplies, Book (history), Parchment (8 sheets), Robe, 8 GP",
+    "Magic items: Spell Scroll (Level 1); Headband of Intellect"
+  ],
+  "magicItems": [
+    {
+      "id": "spell-scroll-level-1",
+      "name": "Spell Scroll (Level 1)",
+      "kind": "Scroll",
+      "rarity": "common",
+      "attunement": false,
+      "description": "A Spell Scroll bears the words of a single spell, written in a mystical cipher. If the spell is on your spell list, you can read the scroll and cast its spell without Material components. Otherwise, the scroll is unintelligible. Casting the spell by reading the scroll requires the spell’s normal casting time. Once the spell is cast, the scroll crumbles to dust. If the casting is interrupted, the scroll isn’t lost. If the spell is on your spell list but of a higher level than you can normally cast, you make an ability check using your spellcasting ability to determine whether you cast the spell. Save DC 13, attack bonus +5. …"
+    },
+    {
+      "id": "headband-of-intellect",
+      "name": "Headband of Intellect",
+      "kind": "Wondrous Item",
+      "rarity": "uncommon",
+      "attunement": true,
+      "description": "Your Intelligence is 19 while you wear this headband. It has no effect on you if your Intelligence is 19 or higher without it."
+    }
   ],
   "spellcasting": [
     {
@@ -485,22 +531,22 @@
   ],
   "choices": [
     {
-      "id": "kit",
-      "name": "Class equipment",
+      "id": "common",
+      "name": "Common magic item",
       "chosen": [
         {
-          "id": "a",
-          "name": "Choice A"
+          "id": "spell-scroll-level-1",
+          "name": "Spell Scroll (Level 1)"
         }
       ]
     },
     {
-      "id": "pack",
-      "name": "Background equipment",
+      "id": "uncommon",
+      "name": "Uncommon magic item",
       "chosen": [
         {
-          "id": "a",
-          "name": "Choice A"
+          "id": "headband-of-intellect",
+          "name": "Headband of Intellect"
         }
       ]
     },
@@ -525,6 +571,40 @@
         {
           "id": "halfling",
           "name": "Halfling"
+        }
+      ]
+    },
+    {
+      "id": "armor",
+      "name": "Armor",
+      "chosen": [
+        {
+          "id": "none",
+          "name": "No armor"
+        }
+      ]
+    },
+    {
+      "id": "shield",
+      "name": "Shield",
+      "chosen": [
+        {
+          "id": "none",
+          "name": "No shield"
+        }
+      ]
+    },
+    {
+      "id": "carried",
+      "name": "Weapons carried",
+      "chosen": [
+        {
+          "id": "quarterstaff",
+          "name": "Quarterstaff (1d6 bludgeoning)"
+        },
+        {
+          "id": "dagger",
+          "name": "Dagger (1d4 piercing)"
         }
       ]
     },
@@ -615,6 +695,24 @@
       "name": "Quarterstaff damage",
       "kind": "damage",
       "dice": "1d6-1"
+    },
+    {
+      "id": "damage-quarterstaff-two-hands",
+      "name": "Quarterstaff damage (two hands)",
+      "kind": "damage",
+      "dice": "1d8-1"
+    },
+    {
+      "id": "attack-dagger",
+      "name": "Dagger",
+      "kind": "attack",
+      "dice": "1d20+3"
+    },
+    {
+      "id": "damage-dagger",
+      "name": "Dagger damage",
+      "kind": "damage",
+      "dice": "1d4"
     },
     {
       "id": "spell-attack-int",

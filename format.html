@@ -150,10 +150,11 @@
         <tr><td><code>feats</code></td><td>list</td><td>Names, as the rules give them: <code>"Magic Initiate (Wizard)"</code>.</td></tr>
         <tr><td><code>features</code></td><td>list</td><td>Class and subclass features gained by this level, by name. What a feature does is not in the file.</td></tr>
         <tr><td><code>fightingStyles</code></td><td>list</td><td>Optional. Names, for a class that has chosen one.</td></tr>
-        <tr><td><code>attacks</code></td><td>list</td><td>Each has <code>name</code>, <code>weapon</code> (an id), <code>bonus</code> to hit, <code>proficient</code> (true or false), and <code>damage</code>: <code>dice</code> (<code>"1d8"</code>), <code>modifier</code> (a number to add) and <code>type</code>.</td></tr>
+        <tr><td><code>attacks</code></td><td>list</td><td>One for each weapon carried, the one in hand first. Each has <code>name</code>, <code>weapon</code> (an id), <code>bonus</code> to hit, <code>proficient</code> (true or false), <code>ability</code> (the one attacked with), and <code>damage</code>: <code>dice</code> (<code>"1d8"</code>; a blowgun's is <code>"1"</code>), <code>modifier</code> (a number to add), <code>type</code>, and <code>versatile</code> (the dice in two hands) where the weapon has that property. Also <code>properties</code> (a list, in the SRD's words: <code>"Thrown (Range 20/60)"</code>), <code>range</code> (<code>normal</code> and <code>long</code>, in feet) where it can be thrown or shot, and <code>mastery</code> where the character can use the weapon's mastery property.</td></tr>
         <tr><td><code>weaponMasteries</code></td><td>list</td><td>Optional. The kinds of weapon whose mastery property the character can use: each <code>weapon</code> and <code>property</code>, by name.</td></tr>
-        <tr><td><code>armor</code></td><td>object</td><td><code>shield</code> (true or false), and <code>name</code> where armor is worn.</td></tr>
-        <tr><td><code>equipment</code></td><td>list</td><td>What they start with, as lines of text: the class's kit, then the background's.</td></tr>
+        <tr><td><code>armor</code></td><td>object</td><td><code>shield</code> (true or false). Where armor is worn: its <code>id</code>, <code>name</code>, <code>category</code> (<code>light</code>, <code>medium</code> or <code>heavy</code>) and <code>trained</code> (true or false). <code>notes</code>, optional: what the armor or shield does to this wearer besides, each a sentence (no training, Speed lost, Disadvantage on Stealth).</td></tr>
+        <tr><td><code>equipment</code></td><td>list</td><td>What they start with, as lines of text: the class's kit, then the background's; then, where there is any, what is worn or carried besides, and the magic items by name.</td></tr>
+        <tr><td><code>magicItems</code></td><td>list</td><td>Optional. Magic items carried: each has <code>id</code>, <code>name</code>, <code>kind</code> (Armor, Potion, Ring, Rod, Scroll, Staff, Wand, Weapon or Wondrous Item), <code>rarity</code>, <code>attunement</code> (true where it must be attuned to) and <code>description</code>, the SRD's words (ending in … where the SRD says more). What an item adds to a number (a +1 weapon's attack, a Cloak of Protection's Armor Class) is already in that number; an attack with a magic weapon has its <code>magicBonus</code>.</td></tr>
         <tr><td><code>spellcasting</code></td><td>list</td><td>One entry for each source of spells; empty for a character with none. See below.</td></tr>
         <tr><td><code>choices</code></td><td>list</td><td>Every further choice the rules gave this character and what was chosen: each has <code>id</code>, <code>name</code> and <code>chosen</code>, a list of things with <code>id</code> and <code>name</code>. See below.</td></tr>
       </tbody>
@@ -208,7 +209,8 @@
         <tr><td><code>tome</code></td><td>The Book of Shadows: three cantrips and two rituals (also in <code>spellcasting</code>)</td><td>Warlocks with Pact of the Tome</td></tr>
         <tr><td><code>book</code></td><td>A spellbook's spells besides those prepared (also in <code>spellcasting</code>)</td><td>Wizards</td></tr>
         <tr><td><code>mastered</code>, <code>signature</code></td><td>Spell Mastery; Signature Spells</td><td>Wizards from level 18; at level 20</td></tr>
-        <tr><td><code>kit</code>, <code>pack</code></td><td>Starting equipment of the class and of the background: A, B or (a fighter) C (the result is in <code>equipment</code>)</td><td>Everyone</td></tr>
+        <tr><td><code>common</code>, <code>common2</code>, <code>uncommon</code> to <code>uncommon4</code></td><td>The magic items a character starts with above level 1, one to each (also in <code>magicItems</code>)</td><td>From level 2 (Common) and level 5 (Uncommon)</td></tr>
+        <tr><td><code>kit</code></td><td>Which of a fighter's two sets of starting equipment: A or B (the result is in <code>equipment</code>)</td><td>Fighters</td></tr>
         <tr><td><code>arcanum</code></td><td>Mystic Arcanum: one spell each of levels 6 to 9 (also in <code>spellcasting</code>)</td><td>Warlocks from level 11</td></tr>
       </tbody>
     </table>
@@ -236,7 +238,7 @@
     <ul>
       <li><strong>At most one roll has the kind <code>initiative</code>.</strong> That is the one to roll when a fight begins. With none, roll <code>1d20</code>.</li>
       <li>A roll's result is the sum. Skip a roll whose <code>dice</code> you cannot read.</li>
-      <li>Legend Lathe writes, in this order: Initiative; the attack with the weapon in hand, then its damage; a spell attack for each ability the character casts with; the six saving throws; the eighteen skills; a plain check with each ability.</li>
+      <li>Legend Lathe writes, in this order: Initiative; for each weapon carried, the one in hand first, its attack, its damage, and its damage in two hands where it is Versatile; a spell attack for each ability the character casts with; the six saving throws; the eighteen skills; a plain check with each ability.</li>
       <li>What depends on the moment is not here: Advantage, a Critical Hit, a rogue's Sneak Attack, the damage of a spell. A person rolls those themselves.</li>
     </ul>
 
@@ -280,7 +282,7 @@
         <tr><td><code>counters</code></td><td>40 counters</td></tr>
         <tr><td>A name to show (<code>name</code>, a roll's, a counter's)</td><td>40 characters</td></tr>
         <tr><td>An <code>id</code></td><td>64 characters: letters, digits, <code>-</code> and <code>_</code></td></tr>
-        <tr><td><code>dice</code></td><td>60 characters and 8 terms; 1 to 100 dice in a term, of 2 to 1,000 sides; a plain number up to 10,000</td></tr>
+        <tr><td><code>dice</code></td><td>60 characters and 8 terms; 1 to 100 dice in a term, of 1 to 1,000 sides (damage that is a plain number is written as dice of one side: <code>"1d1+2"</code>); a plain number up to 10,000</td></tr>
         <tr><td>A counter's <code>max</code></td><td>9,999</td></tr>
         <tr><td><code>madeWith.url</code></td><td>2,000 characters</td></tr>
         <tr><td>Spells, over all of <code>spellcasting</code></td><td>120 spells</td></tr>
@@ -495,34 +497,114 @@
   ],
   "attacks": [
     {
-      "name": "Sling",
-      "weapon": "sling",
+      "name": "Longbow",
+      "weapon": "longbow",
       "bonus": 7,
       "proficient": true,
+      "ability": "dex",
+      "damage": {
+        "dice": "1d8",
+        "modifier": 3,
+        "type": "piercing"
+      },
+      "properties": [
+        "Ammunition (Range 150/600; Arrow)",
+        "Heavy",
+        "Two-Handed"
+      ],
+      "range": {
+        "normal": 150,
+        "long": 600,
+        "unit": "ft"
+      },
+      "mastery": "Slow"
+    },
+    {
+      "name": "Scimitar",
+      "weapon": "scimitar",
+      "bonus": 5,
+      "proficient": true,
+      "ability": "dex",
+      "damage": {
+        "dice": "1d6",
+        "modifier": 3,
+        "type": "slashing"
+      },
+      "properties": [
+        "Finesse",
+        "Light"
+      ]
+    },
+    {
+      "name": "Shortsword",
+      "weapon": "shortsword",
+      "bonus": 5,
+      "proficient": true,
+      "ability": "dex",
+      "damage": {
+        "dice": "1d6",
+        "modifier": 3,
+        "type": "piercing"
+      },
+      "properties": [
+        "Finesse",
+        "Light"
+      ]
+    },
+    {
+      "name": "Dagger",
+      "weapon": "dagger",
+      "bonus": 5,
+      "proficient": true,
+      "ability": "dex",
       "damage": {
         "dice": "1d4",
         "modifier": 3,
-        "type": "bludgeoning"
+        "type": "piercing"
+      },
+      "properties": [
+        "Finesse",
+        "Light",
+        "Thrown (Range 20/60)"
+      ],
+      "range": {
+        "normal": 20,
+        "long": 60,
+        "unit": "ft"
       }
     }
   ],
   "weaponMasteries": [
     {
-      "weapon": "Sling",
+      "weapon": "Longbow",
       "property": "Slow"
     },
     {
-      "weapon": "Longbow",
+      "weapon": "Sling",
       "property": "Slow"
     }
   ],
   "armor": {
+    "id": "studded",
     "name": "Studded Leather Armor",
+    "category": "light",
+    "trained": true,
     "shield": false
   },
   "equipment": [
     "Studded Leather Armor, Scimitar, Shortsword, Longbow, 20 Arrows, Quiver, Druidic Focus (sprig of mistletoe), Explorer's Pack, 7 GP",
-    "2 Daggers, Thieves' Tools, Crowbar, 2 Pouches, Traveler's Clothes, 16 GP"
+    "2 Daggers, Thieves' Tools, Crowbar, 2 Pouches, Traveler's Clothes, 16 GP",
+    "Magic items: Potion of Healing"
+  ],
+  "magicItems": [
+    {
+      "id": "potion-of-healing",
+      "name": "Potion of Healing",
+      "kind": "Potion",
+      "rarity": "common",
+      "attunement": false,
+      "description": "You regain Hit Points when you drink this potion. The number of Hit Points depends on the potion’s rarity, as shown in the table below. Whatever its potency, the potion’s red liquid glimmers when agitated. HP Regained: 2d4 + 2."
+    }
   ],
   "spellcasting": [
     {
@@ -644,22 +726,12 @@
       ]
     },
     {
-      "id": "kit",
-      "name": "Class equipment",
+      "id": "common",
+      "name": "Common magic item",
       "chosen": [
         {
-          "id": "a",
-          "name": "Choice A"
-        }
-      ]
-    },
-    {
-      "id": "pack",
-      "name": "Background equipment",
-      "chosen": [
-        {
-          "id": "a",
-          "name": "Choice A"
+          "id": "potion-of-healing",
+          "name": "Potion of Healing"
         }
       ]
     },
@@ -696,16 +768,36 @@
       ]
     },
     {
+      "id": "armor",
+      "name": "Armor",
+      "chosen": [
+        {
+          "id": "studded",
+          "name": "Studded Leather Armor (AC 12 + Dex modifier)"
+        }
+      ]
+    },
+    {
       "id": "mastery",
       "name": "Weapon Mastery",
       "chosen": [
         {
-          "id": "sling",
-          "name": "Sling (Slow)"
-        },
-        {
           "id": "longbow",
           "name": "Longbow (Slow)"
+        },
+        {
+          "id": "sling",
+          "name": "Sling (Slow)"
+        }
+      ]
+    },
+    {
+      "id": "shield",
+      "name": "Shield",
+      "chosen": [
+        {
+          "id": "none",
+          "name": "No shield"
         }
       ]
     },
@@ -716,6 +808,28 @@
         {
           "id": "archery",
           "name": "Archery"
+        }
+      ]
+    },
+    {
+      "id": "carried",
+      "name": "Weapons carried",
+      "chosen": [
+        {
+          "id": "longbow",
+          "name": "Longbow (1d8 piercing)"
+        },
+        {
+          "id": "scimitar",
+          "name": "Scimitar (1d6 slashing)"
+        },
+        {
+          "id": "shortsword",
+          "name": "Shortsword (1d6 piercing)"
+        },
+        {
+          "id": "dagger",
+          "name": "Dagger (1d4 piercing)"
         }
       ]
     },
@@ -738,14 +852,50 @@
       "dice": "1d20+5"
     },
     {
-      "id": "attack-sling",
-      "name": "Sling",
+      "id": "attack-longbow",
+      "name": "Longbow",
       "kind": "attack",
       "dice": "1d20+7"
     },
     {
-      "id": "damage-sling",
-      "name": "Sling damage",
+      "id": "damage-longbow",
+      "name": "Longbow damage",
+      "kind": "damage",
+      "dice": "1d8+3"
+    },
+    {
+      "id": "attack-scimitar",
+      "name": "Scimitar",
+      "kind": "attack",
+      "dice": "1d20+5"
+    },
+    {
+      "id": "damage-scimitar",
+      "name": "Scimitar damage",
+      "kind": "damage",
+      "dice": "1d6+3"
+    },
+    {
+      "id": "attack-shortsword",
+      "name": "Shortsword",
+      "kind": "attack",
+      "dice": "1d20+5"
+    },
+    {
+      "id": "damage-shortsword",
+      "name": "Shortsword damage",
+      "kind": "damage",
+      "dice": "1d6+3"
+    },
+    {
+      "id": "attack-dagger",
+      "name": "Dagger",
+      "kind": "attack",
+      "dice": "1d20+5"
+    },
+    {
+      "id": "damage-dagger",
+      "name": "Dagger damage",
       "kind": "damage",
       "dice": "1d4+3"
     },

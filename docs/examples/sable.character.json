@@ -147,21 +147,85 @@
       "weapon": "quarterstaff",
       "bonus": 2,
       "proficient": true,
+      "ability": "str",
       "damage": {
         "dice": "1d6",
         "modifier": -1,
-        "type": "bludgeoning"
+        "type": "bludgeoning",
+        "versatile": "1d8"
+      },
+      "properties": [
+        "Versatile (1d8)"
+      ]
+    },
+    {
+      "name": "Dagger",
+      "weapon": "dagger",
+      "bonus": 3,
+      "proficient": true,
+      "ability": "dex",
+      "damage": {
+        "dice": "1d4",
+        "modifier": 0,
+        "type": "piercing"
+      },
+      "properties": [
+        "Finesse",
+        "Light",
+        "Thrown (Range 20/60)"
+      ],
+      "range": {
+        "normal": 20,
+        "long": 60,
+        "unit": "ft"
       }
+    },
+    {
+      "name": "Sickle",
+      "weapon": "sickle",
+      "bonus": 2,
+      "proficient": true,
+      "ability": "str",
+      "damage": {
+        "dice": "1d4",
+        "modifier": -1,
+        "type": "slashing"
+      },
+      "properties": [
+        "Light"
+      ]
     }
   ],
   "weaponMasteries": [],
   "armor": {
+    "id": "leather",
     "name": "Leather Armor",
+    "category": "light",
+    "trained": true,
     "shield": false
   },
   "equipment": [
     "Leather Armor, Sickle, 2 Daggers, Arcane Focus (orb), Book (occult lore), Scholar's Pack, 15 GP",
-    "Quarterstaff, Calligrapher's Supplies, Book (history), Parchment (8 sheets), Robe, 8 GP"
+    "Quarterstaff, Calligrapher's Supplies, Book (history), Parchment (8 sheets), Robe, 8 GP",
+    "Magic items: Bead of Nourishment; Adamantine Armor"
+  ],
+  "magicItems": [
+    {
+      "id": "bead-of-nourishment",
+      "name": "Bead of Nourishment",
+      "kind": "Wondrous Item",
+      "rarity": "common",
+      "attunement": false,
+      "description": "This flavorless, gelatinous bead dissolves on your tongue and provides as much nourishment as 1 day of Rations."
+    },
+    {
+      "id": "adamantine-armor",
+      "name": "Adamantine Armor",
+      "kind": "Armor",
+      "rarity": "uncommon",
+      "attunement": false,
+      "description": "This suit of armor is reinforced with adamantine, one of the hardest substances in existence. While you’re wearing it, any Critical Hit against you becomes a normal hit."
+    }
   ],
   "spellcasting": [
     {
@@ -448,22 +512,22 @@
       ]
     },
     {
-      "id": "kit",
-      "name": "Class equipment",
+      "id": "common",
+      "name": "Common magic item",
       "chosen": [
         {
-          "id": "a",
-          "name": "Choice A"
+          "id": "bead-of-nourishment",
+          "name": "Bead of Nourishment"
         }
       ]
     },
     {
-      "id": "pack",
-      "name": "Background equipment",
+      "id": "uncommon",
+      "name": "Uncommon magic item",
       "chosen": [
         {
-          "id": "a",
-          "name": "Choice A"
+          "id": "adamantine-armor",
+          "name": "Adamantine Armor"
         }
       ]
     },
@@ -508,6 +572,44 @@
       ]
     },
     {
+      "id": "armor",
+      "name": "Armor",
+      "chosen": [
+        {
+          "id": "leather",
+          "name": "Leather Armor (AC 11 + Dex modifier)"
+        }
+      ]
+    },
+    {
+      "id": "shield",
+      "name": "Shield",
+      "chosen": [
+        {
+          "id": "none",
+          "name": "No shield"
+        }
+      ]
+    },
+    {
+      "id": "carried",
+      "name": "Weapons carried",
+      "chosen": [
+        {
+          "id": "quarterstaff",
+          "name": "Quarterstaff (1d6 bludgeoning)"
+        },
+        {
+          "id": "dagger",
+          "name": "Dagger (1d4 piercing)"
+        },
+        {
+          "id": "sickle",
+          "name": "Sickle (1d4 slashing)"
+        }
+      ]
+    },
+    {
       "id": "castline",
       "name": "Lineage spells cast with",
       "chosen": [
@@ -546,6 +648,36 @@
       "name": "Quarterstaff damage",
       "kind": "damage",
       "dice": "1d6-1"
+    },
+    {
+      "id": "damage-quarterstaff-two-hands",
+      "name": "Quarterstaff damage (two hands)",
+      "kind": "damage",
+      "dice": "1d8-1"
+    },
+    {
+      "id": "attack-dagger",
+      "name": "Dagger",
+      "kind": "attack",
+      "dice": "1d20+3"
+    },
+    {
+      "id": "damage-dagger",
+      "name": "Dagger damage",
+      "kind": "damage",
+      "dice": "1d4"
+    },
+    {
+      "id": "attack-sickle",
+      "name": "Sickle",
+      "kind": "attack",
+      "dice": "1d20+2"
+    },
+    {
+      "id": "damage-sickle",
+      "name": "Sickle damage",
+      "kind": "damage",
+      "dice": "1d4-1"
     },
     {
       "id": "spell-attack-cha",

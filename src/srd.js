@@ -2,10 +2,8 @@
  * Rules facts for a character, from the System Reference Document
  * 5.2.1 (Creative Commons Attribution 4.0). Checked against the document on
  * 2026-12-02: classes (hit die, saves, skills, weapon training), backgrounds,
- * species, origin feats, weapons and armor. Left out on purpose: weapons this
- * lab never hands out (dart, glaive, halberd, lance, morningstar, pike, war
- * pick, blowgun, heavy crossbow, musket, pistol) and species traits that come
- * at level 5. `primary` and the kit each class wears are this lab's choices.
+ * species, origin feats, weapons and armor; and on 2026-12-10 the whole of the
+ * Weapons and Armor tables, with each class's armor training. `primary` is this lab's choice.
  *
  * Only facts live here. What each thing "feels like" is in `flavor.js`.
  */
@@ -48,45 +46,60 @@ export const SPECIES = {
   tiefling: { name: 'Tiefling', speed: 30, dark: 60, traits: ['Darkvision', 'Fiendish Legacy', 'Otherworldly Presence'] },
 };
 
-/** `str`: the Strength below which the armor slows its wearer by 10 feet. */
+/**
+ * The Armor table, whole. `kind`: Light, Medium or Heavy. `dex`: the most of the Dexterity modifier that counts.
+ * `str`: the Strength below which the armor slows its wearer by 10 feet. `loud`: Disadvantage on Dexterity (Stealth) checks.
+ * A Shield is 2 more, for one trained with it.
+ */
 export const ARMOR = {
   none: { name: 'No armor', base: 10, dex: Infinity },
-  leather: { name: 'Leather Armor', base: 11, dex: Infinity },
-  studded: { name: 'Studded Leather Armor', base: 12, dex: Infinity },
-  chainShirt: { name: 'Chain Shirt', base: 13, dex: 2 },
-  chainMail: { name: 'Chain Mail', base: 16, dex: 0, str: 13 },
+  padded: { name: 'Padded Armor', kind: 'light', base: 11, dex: Infinity, loud: true },
+  leather: { name: 'Leather Armor', kind: 'light', base: 11, dex: Infinity },
+  studded: { name: 'Studded Leather Armor', kind: 'light', base: 12, dex: Infinity },
+  hide: { name: 'Hide Armor', kind: 'medium', base: 12, dex: 2 },
+  chainShirt: { name: 'Chain Shirt', kind: 'medium', base: 13, dex: 2 },
+  scaleMail: { name: 'Scale Mail', kind: 'medium', base: 14, dex: 2, loud: true },
+  breastplate: { name: 'Breastplate', kind: 'medium', base: 14, dex: 2 },
+  halfPlate: { name: 'Half Plate Armor', kind: 'medium', base: 15, dex: 2, loud: true },
+  ringMail: { name: 'Ring Mail', kind: 'heavy', base: 14, dex: 0, loud: true },
+  chainMail: { name: 'Chain Mail', kind: 'heavy', base: 16, dex: 0, str: 13, loud: true },
+  splint: { name: 'Splint Armor', kind: 'heavy', base: 17, dex: 0, str: 15, loud: true },
+  plate: { name: 'Plate Armor', kind: 'heavy', base: 18, dex: 0, str: 15, loud: true },
 };
+export const SHIELD = 2;
+export const ARMOR_KINDS = { light: 'Light', medium: 'Medium', heavy: 'Heavy' };
 
 /**
  * `primary`: the two abilities that matter most ('str|dex' is the player's choice).
  * `weapons`: which weapons the class is trained with: 'simple', 'martial' (all),
  * 'rogue' (simple, and martial that are finesse or light), 'monk' (simple, and martial that are light).
- * `armor`, `shield`: what this lab dresses the class in (a plain kit, not the book's starting equipment).
+ * `trains`: the armor the class is trained with (Armor Training, in its Core Traits table).
+ * What a class wears and carries, left to the ring, is what its starting equipment holds (`KITS`).
  * `unarmored`: an ability whose modifier is added to Armor Class when wearing no armor.
  */
 export const CLASSES = {
-  barbarian: { name: 'Barbarian', die: 12, primary: ['str', 'con'], saves: ['str', 'con'], pick: 2, weapons: 'martial', armor: 'none', unarmored: 'con',
+  barbarian: { name: 'Barbarian', die: 12, primary: ['str', 'con'], saves: ['str', 'con'], pick: 2, weapons: 'martial', trains: ['light', 'medium', 'shield'], unarmored: 'con',
     skills: ['Animal Handling', 'Athletics', 'Intimidation', 'Nature', 'Perception', 'Survival'] },
-  bard: { name: 'Bard', die: 8, primary: ['cha', 'dex'], saves: ['dex', 'cha'], pick: 3, weapons: 'simple', armor: 'leather', skills: SKILLS },
-  cleric: { name: 'Cleric', die: 8, primary: ['wis', 'con'], saves: ['wis', 'cha'], pick: 2, weapons: 'simple', armor: 'chainShirt', shield: true,
+  bard: { name: 'Bard', die: 8, primary: ['cha', 'dex'], saves: ['dex', 'cha'], pick: 3, weapons: 'simple', trains: ['light'], skills: SKILLS },
+  cleric: { name: 'Cleric', die: 8, primary: ['wis', 'con'], saves: ['wis', 'cha'], pick: 2, weapons: 'simple', trains: ['light', 'medium', 'shield'],
     skills: ['History', 'Insight', 'Medicine', 'Persuasion', 'Religion'] },
-  druid: { name: 'Druid', die: 8, primary: ['wis', 'con'], saves: ['int', 'wis'], pick: 2, weapons: 'simple', armor: 'leather', shield: true,
+  druid: { name: 'Druid', die: 8, primary: ['wis', 'con'], saves: ['int', 'wis'], pick: 2, weapons: 'simple', trains: ['light', 'shield'],
     skills: ['Arcana', 'Animal Handling', 'Insight', 'Medicine', 'Nature', 'Perception', 'Religion', 'Survival'] },
-  fighter: { name: 'Fighter', die: 10, primary: ['str|dex', 'con'], saves: ['str', 'con'], pick: 2, weapons: 'martial', armor: 'chainMail', light: 'studded',
+  fighter: { name: 'Fighter', die: 10, primary: ['str|dex', 'con'], saves: ['str', 'con'], pick: 2, weapons: 'martial', trains: ['light', 'medium', 'heavy', 'shield'],
     skills: ['Acrobatics', 'Animal Handling', 'Athletics', 'History', 'Insight', 'Intimidation', 'Persuasion', 'Perception', 'Survival'] },
-  monk: { name: 'Monk', die: 8, primary: ['dex', 'wis'], saves: ['str', 'dex'], pick: 2, weapons: 'monk', armor: 'none', unarmored: 'wis',
+  monk: { name: 'Monk', die: 8, primary: ['dex', 'wis'], saves: ['str', 'dex'], pick: 2, weapons: 'monk', trains: [], unarmored: 'wis',
     skills: ['Acrobatics', 'Athletics', 'History', 'Insight', 'Religion', 'Stealth'] },
-  paladin: { name: 'Paladin', die: 10, primary: ['str', 'cha'], saves: ['wis', 'cha'], pick: 2, weapons: 'martial', armor: 'chainMail', shield: true,
+  paladin: { name: 'Paladin', die: 10, primary: ['str', 'cha'], saves: ['wis', 'cha'], pick: 2, weapons: 'martial', trains: ['light', 'medium', 'heavy', 'shield'],
     skills: ['Athletics', 'Insight', 'Intimidation', 'Medicine', 'Persuasion', 'Religion'] },
-  ranger: { name: 'Ranger', die: 10, primary: ['dex', 'wis'], saves: ['str', 'dex'], pick: 3, weapons: 'martial', armor: 'studded',
+  ranger: { name: 'Ranger', die: 10, primary: ['dex', 'wis'], saves: ['str', 'dex'], pick: 3, weapons: 'martial', trains: ['light', 'medium', 'shield'],
     skills: ['Animal Handling', 'Athletics', 'Insight', 'Investigation', 'Nature', 'Perception', 'Stealth', 'Survival'] },
-  rogue: { name: 'Rogue', die: 8, primary: ['dex', 'int'], saves: ['dex', 'int'], pick: 4, weapons: 'rogue', armor: 'leather',
+  rogue: { name: 'Rogue', die: 8, primary: ['dex', 'int'], saves: ['dex', 'int'], pick: 4, weapons: 'rogue', trains: ['light'],
     skills: ['Acrobatics', 'Athletics', 'Deception', 'Insight', 'Intimidation', 'Investigation', 'Perception', 'Persuasion', 'Sleight of Hand', 'Stealth'] },
-  sorcerer: { name: 'Sorcerer', die: 6, primary: ['cha', 'con'], saves: ['con', 'cha'], pick: 2, weapons: 'simple', armor: 'none',
+  sorcerer: { name: 'Sorcerer', die: 6, primary: ['cha', 'con'], saves: ['con', 'cha'], pick: 2, weapons: 'simple', trains: [],
     skills: ['Arcana', 'Deception', 'Insight', 'Intimidation', 'Persuasion', 'Religion'] },
-  warlock: { name: 'Warlock', die: 8, primary: ['cha', 'con'], saves: ['wis', 'cha'], pick: 2, weapons: 'simple', armor: 'leather',
+  warlock: { name: 'Warlock', die: 8, primary: ['cha', 'con'], saves: ['wis', 'cha'], pick: 2, weapons: 'simple', trains: ['light'],
     skills: ['Arcana', 'Deception', 'History', 'Intimidation', 'Investigation', 'Nature', 'Religion'] },
-  wizard: { name: 'Wizard', die: 6, primary: ['int', 'con'], saves: ['int', 'wis'], pick: 2, weapons: 'simple', armor: 'none',
+  wizard: { name: 'Wizard', die: 6, primary: ['int', 'con'], saves: ['int', 'wis'], pick: 2, weapons: 'simple', trains: [],
     skills: ['Arcana', 'History', 'Insight', 'Investigation', 'Medicine', 'Nature', 'Religion'] },
 };
 
@@ -100,52 +113,88 @@ export const BACKGROUNDS = {
 
 /**
  * The nine alignments, in the SRD's order: Lawful, Neutral, Chaotic within Good, Neutral, Evil.
- * An alignment changes no number. `gist` is the SRD's description put shortly, not its words.
+ * An alignment changes no number. `gist` is the SRD's description, word for word.
  */
 export const ALIGNMENTS = {
-  lg: { name: 'Lawful Good', gist: 'Does the right thing as society expects it done.' },
-  ng: { name: 'Neutral Good', gist: 'Does the best they can, within the rules but not bound by them.' },
-  cg: { name: 'Chaotic Good', gist: 'Follows their conscience, whatever others expect.' },
-  ln: { name: 'Lawful Neutral', gist: 'Keeps to law, tradition or a code of their own.' },
-  n: { name: 'Neutral', gist: 'Takes no side, and does what seems best at the time.' },
-  cn: { name: 'Chaotic Neutral', gist: 'Follows their whims, and prizes their freedom above all.' },
-  le: { name: 'Lawful Evil', gist: 'Takes what they want, methodically, inside a code of loyalty or order.' },
-  ne: { name: 'Neutral Evil', gist: 'Pursues what they want, untroubled by the harm it does.' },
-  ce: { name: 'Chaotic Evil', gist: 'Violent as hatred or bloodlust moves them.' },
+  lg: { name: 'Lawful Good', gist: 'Lawful Good creatures endeavor to do the right thing as expected by society. Someone who fights injustice and protects the innocent without hesitation is probably Lawful Good.' },
+  ng: { name: 'Neutral Good', gist: 'Neutral Good creatures do the best they can, working within rules but not feeling bound by them. A kindly person who helps others according to their needs is probably Neutral Good.' },
+  cg: { name: 'Chaotic Good', gist: 'Chaotic Good creatures act as their conscience directs with little regard for what others expect. A rebel who waylays a cruel baron’s tax collectors and uses the stolen money to help the poor is probably Chaotic Good.' },
+  ln: { name: 'Lawful Neutral', gist: 'Lawful Neutral individuals act in accordance with law, tradition, or personal codes. Someone who follows a disciplined rule of life—and isn’t swayed either by the demands of those in need or by the temptations of evil—is probably Lawful Neutral.' },
+  n: { name: 'Neutral', gist: 'Neutral is the alignment of those who prefer to avoid moral questions and don’t take sides, doing what seems best at the time. Someone who’s bored by moral debate is probably Neutral.' },
+  cn: { name: 'Chaotic Neutral', gist: 'Chaotic Neutral creatures follow their whims, valuing their personal freedom above all else. A scoundrel who wanders the land living by their wits is probably Chaotic Neutral.' },
+  le: { name: 'Lawful Evil', gist: 'Lawful Evil creatures methodically take what they want within the limits of a code of tradition, loyalty, or order. An aristocrat exploiting citizens while scheming for power is probably Lawful Evil.' },
+  ne: { name: 'Neutral Evil', gist: 'Neutral Evil is the alignment of those who are untroubled by the harm they cause as they pursue their desires. A criminal who robs and murders as they please is probably Neutral Evil.' },
+  ce: { name: 'Chaotic Evil', gist: 'Chaotic Evil creatures act with arbitrary violence, spurred by their hatred or bloodlust. A villain pursuing schemes of vengeance and havoc is probably Chaotic Evil.' },
 };
 
 export const ORIGIN_FEATS = ['Alert', 'Magic Initiate', 'Savage Attacker', 'Skilled'];
 
-/** m: martial. f: finesse. l: light. two: two-handed. r: ranged. */
+/**
+ * The Weapons table, whole. `m`: Martial. `r`: Ranged. `f`: Finesse. `l`: Light. `two`: Two-Handed.
+ * `v`: Versatile, and the damage in two hands. `thrown`: Thrown, and its normal and long range in feet.
+ * `range`: Ammunition, its two ranges and what it fires. `heavy`, `reach`, `loading`: those properties.
+ * A blowgun's damage is 1, with no die. Each one's mastery property is in `choices.js`.
+ */
 export const WEAPONS = {
   club: { name: 'Club', dmg: '1d4', type: 'bludgeoning', l: true },
-  dagger: { name: 'Dagger', dmg: '1d4', type: 'piercing', f: true, l: true },
+  dagger: { name: 'Dagger', dmg: '1d4', type: 'piercing', f: true, l: true, thrown: [20, 60] },
   greatclub: { name: 'Greatclub', dmg: '1d8', type: 'bludgeoning', two: true },
-  handaxe: { name: 'Handaxe', dmg: '1d6', type: 'slashing', l: true },
-  javelin: { name: 'Javelin', dmg: '1d6', type: 'piercing' },
-  lightHammer: { name: 'Light hammer', dmg: '1d4', type: 'bludgeoning', l: true },
+  handaxe: { name: 'Handaxe', dmg: '1d6', type: 'slashing', l: true, thrown: [20, 60] },
+  javelin: { name: 'Javelin', dmg: '1d6', type: 'piercing', thrown: [30, 120] },
+  lightHammer: { name: 'Light Hammer', dmg: '1d4', type: 'bludgeoning', l: true, thrown: [20, 60] },
   mace: { name: 'Mace', dmg: '1d6', type: 'bludgeoning' },
-  quarterstaff: { name: 'Quarterstaff', dmg: '1d6', type: 'bludgeoning' },
+  quarterstaff: { name: 'Quarterstaff', dmg: '1d6', type: 'bludgeoning', v: '1d8' },
   sickle: { name: 'Sickle', dmg: '1d4', type: 'slashing', l: true },
-  spear: { name: 'Spear', dmg: '1d6', type: 'piercing' },
-  lightCrossbow: { name: 'Light crossbow', dmg: '1d8', type: 'piercing', r: true, two: true },
-  shortbow: { name: 'Shortbow', dmg: '1d6', type: 'piercing', r: true, two: true },
-  sling: { name: 'Sling', dmg: '1d4', type: 'bludgeoning', r: true },
-  battleaxe: { name: 'Battleaxe', dmg: '1d8', type: 'slashing', m: true },
+  spear: { name: 'Spear', dmg: '1d6', type: 'piercing', thrown: [20, 60], v: '1d8' },
+  dart: { name: 'Dart', dmg: '1d4', type: 'piercing', r: true, f: true, thrown: [20, 60] },
+  lightCrossbow: { name: 'Light Crossbow', dmg: '1d8', type: 'piercing', r: true, two: true, loading: true, range: [80, 320, 'Bolt'] },
+  shortbow: { name: 'Shortbow', dmg: '1d6', type: 'piercing', r: true, two: true, range: [80, 320, 'Arrow'] },
+  sling: { name: 'Sling', dmg: '1d4', type: 'bludgeoning', r: true, range: [30, 120, 'Bullet'] },
+  battleaxe: { name: 'Battleaxe', dmg: '1d8', type: 'slashing', m: true, v: '1d10' },
   flail: { name: 'Flail', dmg: '1d8', type: 'bludgeoning', m: true },
-  greataxe: { name: 'Greataxe', dmg: '1d12', type: 'slashing', m: true, two: true },
-  greatsword: { name: 'Greatsword', dmg: '2d6', type: 'slashing', m: true, two: true },
-  longsword: { name: 'Longsword', dmg: '1d8', type: 'slashing', m: true },
-  maul: { name: 'Maul', dmg: '2d6', type: 'bludgeoning', m: true, two: true },
+  glaive: { name: 'Glaive', dmg: '1d10', type: 'slashing', m: true, heavy: true, reach: true, two: true },
+  greataxe: { name: 'Greataxe', dmg: '1d12', type: 'slashing', m: true, heavy: true, two: true },
+  greatsword: { name: 'Greatsword', dmg: '2d6', type: 'slashing', m: true, heavy: true, two: true },
+  halberd: { name: 'Halberd', dmg: '1d10', type: 'slashing', m: true, heavy: true, reach: true, two: true },
+  // Two-Handed "unless mounted".
+  lance: { name: 'Lance', dmg: '1d10', type: 'piercing', m: true, heavy: true, reach: true, two: true },
+  longsword: { name: 'Longsword', dmg: '1d8', type: 'slashing', m: true, v: '1d10' },
+  maul: { name: 'Maul', dmg: '2d6', type: 'bludgeoning', m: true, heavy: true, two: true },
+  morningstar: { name: 'Morningstar', dmg: '1d8', type: 'piercing', m: true },
+  pike: { name: 'Pike', dmg: '1d10', type: 'piercing', m: true, heavy: true, reach: true, two: true },
   rapier: { name: 'Rapier', dmg: '1d8', type: 'piercing', m: true, f: true },
   scimitar: { name: 'Scimitar', dmg: '1d6', type: 'slashing', m: true, f: true, l: true },
   shortsword: { name: 'Shortsword', dmg: '1d6', type: 'piercing', m: true, f: true, l: true },
-  trident: { name: 'Trident', dmg: '1d8', type: 'piercing', m: true },
-  warhammer: { name: 'Warhammer', dmg: '1d8', type: 'bludgeoning', m: true },
-  whip: { name: 'Whip', dmg: '1d4', type: 'slashing', m: true, f: true },
-  longbow: { name: 'Longbow', dmg: '1d8', type: 'piercing', m: true, r: true, two: true },
-  handCrossbow: { name: 'Hand crossbow', dmg: '1d6', type: 'piercing', m: true, r: true, l: true },
+  trident: { name: 'Trident', dmg: '1d8', type: 'piercing', m: true, thrown: [20, 60], v: '1d10' },
+  warhammer: { name: 'Warhammer', dmg: '1d8', type: 'bludgeoning', m: true, v: '1d10' },
+  warPick: { name: 'War Pick', dmg: '1d8', type: 'piercing', m: true, v: '1d10' },
+  whip: { name: 'Whip', dmg: '1d4', type: 'slashing', m: true, f: true, reach: true },
+  blowgun: { name: 'Blowgun', dmg: '1', type: 'piercing', m: true, r: true, loading: true, range: [25, 100, 'Needle'] },
+  handCrossbow: { name: 'Hand Crossbow', dmg: '1d6', type: 'piercing', m: true, r: true, l: true, loading: true, range: [30, 120, 'Bolt'] },
+  heavyCrossbow: { name: 'Heavy Crossbow', dmg: '1d10', type: 'piercing', m: true, r: true, heavy: true, two: true, loading: true, range: [100, 400, 'Bolt'] },
+  longbow: { name: 'Longbow', dmg: '1d8', type: 'piercing', m: true, r: true, heavy: true, two: true, range: [150, 600, 'Arrow'] },
+  musket: { name: 'Musket', dmg: '1d12', type: 'piercing', m: true, r: true, two: true, loading: true, range: [40, 120, 'Bullet'] },
+  pistol: { name: 'Pistol', dmg: '1d10', type: 'piercing', m: true, r: true, loading: true, range: [30, 90, 'Bullet'] },
 };
+
+/** A weapon's properties as the Weapons table writes them, in its order (by the alphabet). @param {Record<string, any>} w @returns {string[]} */
+export const weaponProperties = (w) => [
+  ...(w.range ? [`Ammunition (Range ${w.range[0]}/${w.range[1]}; ${w.range[2]})`] : []),
+  ...(w.f ? ['Finesse'] : []), ...(w.heavy ? ['Heavy'] : []), ...(w.l ? ['Light'] : []), ...(w.loading ? ['Loading'] : []), ...(w.reach ? ['Reach'] : []),
+  ...(w.thrown ? [`Thrown (Range ${w.thrown[0]}/${w.thrown[1]})`] : []), ...(w.two ? ['Two-Handed'] : []), ...(w.v ? [`Versatile (${w.v})`] : []),
+];
+
+/**
+ * The armor and the weapons named in a list of starting equipment ("Chain Mail, Shield, Longsword, 6 Javelins, ..."),
+ * by their ids: a number before a name and the `s` of several are passed over, and a focus that is a
+ * weapon ("Druidic Focus (Quarterstaff)") is that weapon.
+ * @param {string} kit @returns {{ armor: string, shield: boolean, weapons: string[] }}
+ */
+export function gearIn(kit) {
+  const items = kit.split(', ').map((item) => (/ Focus \((.+)\)$/.exec(item)?.[1] ?? item).replace(/^\d+ /, ''));
+  const found = (/** @type {Record<string, { name: string }>} */ table) => Object.keys(table).filter((id) => items.some((item) => item === table[id].name || item === `${table[id].name}s`));
+  return { armor: found(ARMOR)[0] ?? 'none', shield: items.includes('Shield'), weapons: found(WEAPONS) };
+}
 
 /** Whether a class is trained with a weapon. @param {string} rule @param {{m?: boolean, f?: boolean, l?: boolean}} w */
 export function trained(rule, w) {
@@ -207,6 +256,16 @@ export const proficiency = (level) => 2 + Math.floor((level - 1) / 4);
  * What features come to in numbers, by class level. All checked against the
  * class tables and feature text of the SRD 5.2.1 on 2026-12-02.
  */
+
+/**
+ * The magic items a character begins with who starts above level 1 ("Starting Equipment at Higher Levels"):
+ * how many Common and how many Uncommon. (From level 11 there are Rare ones too, and from 17 a Very Rare
+ * one: those are not offered here yet. The gold of that table is not counted: the owner, 2026-12-11.)
+ * @type {[number, { common: number, uncommon: number }][]}
+ */
+export const STARTING_ITEMS = [[2, { common: 1, uncommon: 0 }], [5, { common: 1, uncommon: 1 }], [11, { common: 2, uncommon: 3 }], [17, { common: 2, uncommon: 4 }]];
+/** The level from which what is worn and carried need not be in the starting equipment, with nothing said of it: by then there is gold for any of it. */
+export const ANY_GEAR_FROM = 5;
 
 /** The value in force at a level, from a list of [from level, value]. @template T @param {[number, T][]} steps @param {number} level @returns {T | undefined} */
 export const at = (steps, level) => steps.findLast(([from]) => level >= from)?.[1];
@@ -290,16 +349,12 @@ export const LANDS = {
 };
 
 /**
- * The other choices of starting equipment: gold in its place (a fighter's B is a second set, and C the gold).
- * Checked against the SRD 5.2.1 on 2026-12-06.
+ * A fighter's other set of starting equipment (the book's choice B). The book also lets each class and
+ * background take gold in place of its equipment; that is not offered here (the owner, 2026-12-11: no buying).
  */
 export const KITS_B = {
-  barbarian: '75 GP', bard: '90 GP', cleric: '110 GP', druid: '50 GP',
   fighter: "Studded Leather Armor, Scimitar, Shortsword, Longbow, 20 Arrows, Quiver, Dungeoneer's Pack, 11 GP",
-  monk: '50 GP', paladin: '150 GP', ranger: '150 GP', rogue: '100 GP', sorcerer: '50 GP', warlock: '100 GP', wizard: '55 GP',
-  acolyte: '50 GP', criminal: '50 GP', sage: '50 GP', soldier: '50 GP',
 };
-export const KITS_C = { fighter: '155 GP' };
 /** What a class and a background start with: the book's choice A of each. */
 export const KITS = {
   barbarian: "Greataxe, 4 Handaxes, Explorer's Pack, 15 GP",

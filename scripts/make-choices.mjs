@@ -9,7 +9,7 @@
  */
 import { readFileSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
-import { CHOICE_TABLES, CHOICE_LABELS } from '../src/make.js';
+import { CHOICE_TABLES, CHOICE_LABELS, ITEM_SLOTS } from '../src/make.js';
 import { MASTERIES } from '../src/choices.js';
 import { LANDS } from '../src/srd.js';
 import { SPELLS } from '../src/spells.js';
@@ -19,12 +19,13 @@ const END = '<!-- /choices -->';
 const text = (/** @type {string} */ words) => words.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 /** One thing is chosen in these; several in the rest. */
-const ONE = ['size', 'ancestry', 'gift', 'order', 'land', 'gaming', 'craft', 'strikes', 'fury', 'affinity', 'prey', 'tactics', 'kit', 'pack', 'castline', 'castfeat', 'cantrip', 'lessons', 'lessons2'];
+const ONE = [...Object.keys(ITEM_SLOTS), 'size', 'armor', 'shield', 'ancestry', 'gift', 'order', 'land', 'gaming', 'craft', 'strikes', 'fury', 'affinity', 'prey', 'tactics', 'kit', 'castline', 'castfeat', 'cantrip', 'lessons', 'lessons2'];
 /** The order of the rows on the sheet. */
-const ORDER = ['size', 'ancestry', 'gift', 'order', 'style', 'land', 'expertise', 'mastery', 'languages', 'gaming', 'instruments', 'craft', 'invocations', 'metamagic', 'arcanum', 'strikes', 'fury', 'affinity', 'lessons', 'lessons2', 'tome', 'discoveries', 'prey', 'tactics', 'warrior', 'cantrip', 'castline', 'initiate2', 'initiate3', 'castfeat', 'book', 'mastered', 'signature', 'kit', 'pack'];
+const ORDER = ['size', 'ancestry', 'gift', 'order', 'armor', 'shield', 'carried', ...Object.keys(ITEM_SLOTS), 'style', 'land', 'expertise', 'mastery', 'languages', 'gaming', 'instruments', 'craft', 'invocations', 'metamagic', 'arcanum', 'strikes', 'fury', 'affinity', 'lessons', 'lessons2', 'tome', 'discoveries', 'prey', 'tactics', 'warrior', 'cantrip', 'castline', 'initiate2', 'initiate3', 'castfeat', 'book', 'mastered', 'signature', 'kit'];
 /** A line under the name of a choice of several, saying what it is. */
 const HELP = {
   style: 'A Fighting Style feat. A fighter has one from level 1 and another at 7; a paladin and a ranger have one from level 2.',
+  carried: 'Every weapon carried, the one in hand among them. Any may be carried; each is given with this character’s own numbers to hit and for damage.',
   expertise: 'Skills this character has in which the Proficiency Bonus counts twice.',
   mastery: 'Kinds of weapon whose mastery property this character can use. The property is given after each weapon.',
   languages: 'Besides Common. Two of the standard languages, and any a class adds, which may be the rare ones (from Abyssal on).',
@@ -44,11 +45,16 @@ const HELP = {
 /** What each thing is, where there is something to say: an id to a name and a few words. */
 const land = (/** @type {keyof typeof LANDS} */ id) => `Always prepared: ${Object.entries(LANDS[id].spells).map(([level, spells]) => `${spells.map((spell) => SPELLS[spell].name).join(', ')} (from level ${level})`).join('; ')}.`;
 const ABOUT = {
-  size: CHOICE_TABLES.size, ancestry: CHOICE_TABLES.ancestry, gift: CHOICE_TABLES.gift, order: CHOICE_TABLES.order, style: CHOICE_TABLES.style,
+  size: CHOICE_TABLES.size, armor: CHOICE_TABLES.armor, shield: CHOICE_TABLES.shield, ancestry: CHOICE_TABLES.ancestry, gift: CHOICE_TABLES.gift, order: CHOICE_TABLES.order, style: CHOICE_TABLES.style,
   land: Object.fromEntries(Object.keys(LANDS).map((id) => [id, { name: LANDS[/** @type {keyof typeof LANDS} */ (id)].name, gist: land(/** @type {keyof typeof LANDS} */ (id)) }])),
-  mastery: MASTERIES, invocations: CHOICE_TABLES.invocations, metamagic: CHOICE_TABLES.metamagic, arcanum: CHOICE_TABLES.arcanum, strikes: CHOICE_TABLES.strikes, fury: CHOICE_TABLES.fury, affinity: CHOICE_TABLES.affinity, prey: CHOICE_TABLES.prey, tactics: CHOICE_TABLES.tactics, kit: CHOICE_TABLES.kit, pack: CHOICE_TABLES.pack,
+  mastery: MASTERIES, invocations: CHOICE_TABLES.invocations, metamagic: CHOICE_TABLES.metamagic, arcanum: CHOICE_TABLES.arcanum, strikes: CHOICE_TABLES.strikes, fury: CHOICE_TABLES.fury, affinity: CHOICE_TABLES.affinity, prey: CHOICE_TABLES.prey, tactics: CHOICE_TABLES.tactics, kit: CHOICE_TABLES.kit,
 };
-const WHAT = { mastery: 'What each mastery property is', invocations: 'What each invocation is', metamagic: 'What each option is', arcanum: 'What each spell does', land: 'What each land gives' };
+/** What opens the list of them all: "All" and what they are (the owner, 2026-12-11). Every choice that is given a list is named here. */
+const WHAT = {
+  size: 'All sizes', ancestry: 'All draconic ancestries', gift: 'All giant ancestries', order: 'All orders', armor: 'All armor', shield: 'All shields', style: 'All fighting styles', land: 'All lands',
+  mastery: 'All mastery properties', invocations: 'All invocations', metamagic: 'All Metamagic options', arcanum: 'All Mystic Arcanum spells', strikes: 'All Blessed Strikes', fury: 'All Elemental Furies',
+  affinity: 'All elemental affinities', prey: 'All Hunter’s Prey options', tactics: 'All Defensive Tactics', kit: 'All equipment choices',
+};
 
 /** The rows, as they are in the page. */
 export function rows() {
@@ -56,17 +62,25 @@ export function rows() {
   return ORDER.map((id) => {
     const label = CHOICE_LABELS[/** @type {keyof typeof CHOICE_LABELS} */ (id)];
     const about = ABOUT[/** @type {keyof typeof ABOUT} */ (id)];
-    const what = !about ? '' : `
-${pad}  <details class="what">
-${pad}    <summary>${WHAT[/** @type {keyof typeof WHAT} */ (id)] ?? 'What each is'}</summary>
-${pad}    <dl id="about-${id}">
+    const said = !about ? '' : `${pad}    <dl id="about-${id}"__HIDDEN__>
 ${Object.entries(about).map(([each, thing]) => `${pad}      <dt data-id="${each}">${text(thing.name)}</dt><dd>${text(/** @type {{ gist: string }} */ (thing).gist)}</dd>`).join('\n')}
-${pad}    </dl>
+${pad}    </dl>`;
+    // Where there are only two to choose from, there is no list of what each is to open (the owner, 2026-12-11): what the
+    // one chosen is, is said beside it, and choosing the other says the other. The words stay in the page, for that.
+    const what = !about ? '' : Object.keys(about).length <= 2 ? `\n${said.replace('__HIDDEN__', ' hidden')}` : `
+${pad}  <details class="what">
+${pad}    <summary>${text(WHAT[/** @type {keyof typeof WHAT} */ (id)])}</summary>
+${said.replace('__HIDDEN__', '')}
 ${pad}  </details>`;
+    // The magic items: what each is, is said once for all the places for one, and not as a list to open (there are many, and they are long).
+    const items = id !== Object.keys(ITEM_SLOTS)[0] ? '' : `
+${pad}  <dl id="about-items" hidden>
+${[...new Map(Object.values(ITEM_SLOTS).flatMap((rarity) => Object.entries(CHOICE_TABLES[/** @type {keyof typeof CHOICE_TABLES} */ (Object.keys(ITEM_SLOTS).find((slot) => ITEM_SLOTS[/** @type {keyof typeof ITEM_SLOTS} */ (slot)] === rarity))])))].map(([each, thing]) => `${pad}    <dt data-id="${each}">${text(thing.name)}</dt><dd>${text(/** @type {{ gist: string }} */ (thing).gist)}</dd>`).join('\n')}
+${pad}  </dl>`;
     const keep = `<label class="check"><input type="checkbox" id="keep-${id}" data-keep-pick="${id}"> Keep<span class="unseen"> ${text(label.toLowerCase())}</span></label>`;
     if (ONE.includes(id)) {
       return `${pad}<dt class="full chosen-row" id="pick-name-${id}" hidden><label for="p-${id}">${text(label)}</label></dt>
-${pad}<dd class="full chosen-row" id="pick-${id}" hidden><span class="choice"><select id="p-${id}" data-pick="${id}" aria-describedby="d-${id} w-${id}"></select> ${keep}</span> <div class="says"><small id="d-${id}"></small> <small class="warn" id="w-${id}" role="status"></small></div>${what}
+${pad}<dd class="full chosen-row" id="pick-${id}" hidden><span class="choice"><select id="p-${id}" data-pick="${id}" aria-describedby="d-${id} w-${id}"></select> ${keep}</span> <div class="says"><small id="d-${id}"></small> <small class="warn" id="w-${id}" role="status"></small></div>${what}${items}
 ${pad}</dd>`;
     }
     return `${pad}<dt class="full chosen-row" id="pick-name-${id}" hidden>${text(label)}</dt>

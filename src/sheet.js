@@ -106,6 +106,7 @@ export function sheet(c) {
   ${words('Features', c.features ?? [])}${words(`${c.species.name} traits`, [...(c.species.traits ?? []).filter((/** @type {string} */ t) => !(t.toLowerCase() in (c.senses ?? {}))), ...senses])}${
   words('Feats', [...(c.feats ?? []), ...(c.fightingStyles ?? []).map((/** @type {string} */ s) => `${s} (Fighting Style)`)])}${
   words('Proficiencies', [...proficient.tools, ...(c.weaponMasteries ?? []).map((/** @type {any} */ m) => `${m.weapon} mastery (${m.property})`)])}${words('Languages', c.languages ?? [])}
+  ${words('Magic items', (c.magicItems ?? []).map((/** @type {any} */ item) => `${item.name}${item.attunement ? ' (attuned)' : ''}`))}
   <section class="words"><h3>Equipment</h3>${(c.equipment ?? []).map((/** @type {string} */ each) => `<p>${esc(each)}</p>`).join('')}</section>
   ${casting.length ? '<section class="words"><h3>Spells</h3><p>On the sheet that follows.</p></section>' : ''}
   <section class="words notes"><h3>Treasure and notes</h3>${lines}</section></section></div>`;

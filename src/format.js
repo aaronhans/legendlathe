@@ -25,8 +25,8 @@ export const spellWith = (texts) => (/** @type {string} */ id) => {
 const slug = (/** @type {string} */ name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 /** An id as the format writes them, from one of ours: `lightCrossbow` is `light-crossbow`. */
 const kebab = (/** @type {string} */ id) => id.replace(/[A-Z]/g, (capital) => `-${capital.toLowerCase()}`);
-/** Dice with a number added, as any roller reads them: `1d20+5`, `1d8-1`, `1d20`. */
-const dice = (/** @type {string} */ die, /** @type {number} */ add) => `${die}${add > 0 ? `+${add}` : add < 0 ? add : ''}`;
+/** Dice with a number added, as any roller reads them: `1d20+5`, `1d8-1`, `1d20`. Damage that is a plain number (a blowgun's 1) is so many dice of one side: `1d1+2`. */
+const dice = (/** @type {string} */ die, /** @type {number} */ add) => `${/d/.test(die) ? die : `${die}d1`}${add > 0 ? `+${add}` : add < 0 ? add : ''}`;
 
 /**
  * Every roll the character makes often, each with its dice worked out, so that a tool that
@@ -35,14 +35,18 @@ const dice = (/** @type {string} */ die, /** @type {number} */ add) => `${die}${
  */
 export function rolls(made) {
   const { raw, spells, extras } = made;
-  const { weapon, mods } = raw;
+  const { mods } = raw;
   const save = (/** @type {string} */ a) => mods[a] + (raw.saves.includes(a) ? raw.proficiency : 0) + (raw.saveBonus ?? 0);
   // One spell attack for each ability cast with: spells from several places that share an ability share its bonus.
   const casts = [...new Map([...(spells ? [spells] : []), ...extras].map((from) => [from.abilityId, from.attackBonus]))];
   return [
     { id: 'initiative', name: 'Initiative', kind: 'initiative', dice: dice('1d20', raw.initiative) },
-    { id: `attack-${kebab(weapon.id)}`, name: weapon.name, kind: 'attack', dice: dice('1d20', weapon.toHit) },
-    { id: `damage-${kebab(weapon.id)}`, name: `${weapon.name} damage`, kind: 'damage', dice: dice(weapon.die, weapon.modifier) },
+    // Each weapon carried, the one in hand first: to hit, damage, and the damage in two hands where it is Versatile.
+    ...raw.attacks.flatMap((/** @type {any} */ weapon) => [
+      { id: `attack-${kebab(weapon.id)}`, name: weapon.name, kind: 'attack', dice: dice('1d20', weapon.toHit) },
+      { id: `damage-${kebab(weapon.id)}`, name: `${weapon.name} damage`, kind: 'damage', dice: dice(weapon.die, weapon.modifier) },
+      ...(weapon.versatile ? [{ id: `damage-${kebab(weapon.id)}-two-hands`, name: `${weapon.name} damage (two hands)`, kind: 'damage', dice: dice(weapon.versatile, weapon.modifier) }] : []),
+    ]),
     ...casts.map(([a, bonus]) => ({ id: `spell-attack-${a}`, name: casts.length > 1 ? `Spell attack (${ABILITY_NAMES[a]})` : 'Spell attack', kind: 'attack', dice: dice('1d20', bonus) })),
     ...ABILITIES.map((a) => ({ id: `save-${a}`, name: `${ABILITY_NAMES[a]} save`, kind: 'save', dice: dice('1d20', save(a)) })),
     ...SKILLS.map((skill) => ({ id: `skill-${slug(skill)}`, name: skill, kind: 'skill', dice: dice('1d20', raw.skillBonuses[skill]) })),
@@ -124,13 +128,18 @@ export function toCharacter(made, recipe, url, texts) {
     feats: raw.feats,
     features: raw.features,
     ...(raw.styles.length ? { fightingStyles: raw.styles } : {}),
-    attacks: [{
-      name: raw.weapon.name, weapon: kebab(raw.weapon.id), bonus: raw.weapon.toHit, proficient: raw.weapon.trained,
-      damage: { dice: raw.weapon.die, modifier: raw.weapon.modifier, type: raw.weapon.type },
-    }],
+    // One for each weapon carried, the one in hand first.
+    attacks: raw.attacks.map((/** @type {any} */ weapon) => ({
+      name: weapon.name, weapon: kebab(weapon.id), bonus: weapon.toHit, proficient: weapon.trained, ability: weapon.ability, ...(weapon.magicBonus ? { magicBonus: weapon.magicBonus } : {}),
+      damage: { dice: weapon.die, modifier: weapon.modifier, type: weapon.type, ...(weapon.versatile ? { versatile: weapon.versatile } : {}) },
+      properties: weapon.properties, ...(weapon.range ? { range: { normal: weapon.range[0], long: weapon.range[1], unit: 'ft' } } : {}),
+      ...(weapon.mastery ? { mastery: weapon.mastery } : {}),
+    })),
     weaponMasteries: raw.masteries,
-    armor: { ...(raw.armor ? { name: raw.armor } : {}), shield: raw.shield },
+    armor: { ...(raw.armor ? { id: kebab(raw.armorId), name: raw.armor, category: raw.armorKind, trained: raw.armorTrained } : {}), shield: raw.shield, ...(raw.armorNotes.length ? { notes: raw.armorNotes } : {}) },
     equipment: raw.kit,
+    // Magic items carried, each with what it does in the SRD's words. What one adds to a number is already in that number.
+    ...(raw.magicItems.length ? { magicItems: raw.magicItems.map((/** @type {any} */ item) => ({ ...item, id: kebab(item.id) })) } : {}),
     spellcasting: casting,
     // Every further choice made, whatever it is of: a reader that knows one by its id may use it, and one that does not may show its name.
     choices: made.picks.map((pick) => ({ id: pick.id, name: pick.label, chosen: pick.chosen.map((id, i) => ({ id: kebab(id), name: pick.names[i] })) })),

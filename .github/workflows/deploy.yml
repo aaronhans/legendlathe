@@ -1,0 +1,151 @@
+# Tests every pull request, and when one is merged to main, publishes Legend Lathe
+# (legendlathe.ink): the keeping function's code first, then the pages to S3 + CloudFront.
+# Can also be run by hand from the Actions tab.
+#
+# What a merge deploys: the pages, and the code of the function that keeps characters. What it
+# does not: the stacks themselves (infra/keep.yml, infra/site.yml). Those are made once by the
+# owner, and again by hand only when one of those files changes.
+#
+# Setting up, once:
+#   1. Deploy infra/keep.yml (the commands are at its head). Note its outputs.
+#   2. Deploy infra/site.yml in us-east-1, giving it this repository and the keep stack's
+#      FunctionArn. Note its outputs.
+#   3. Give the repository these (Settings → Secrets and variables → Actions). Those marked
+#      "secret" go under Secrets, the rest under Variables. The secrets unlock nothing, but
+#      they name the AWS account, and as secrets they are kept out of the logs.
+#
+#   AWS_DEPLOY_ROLE_ARN          secret    site stack: DeployRoleArn
+#   SITE_BUCKET                  secret    site stack: BucketName
+#   CLOUDFRONT_DISTRIBUTION_ID   secret    site stack: DistributionId
+#   KEEP_URL                     required  keep stack: KeepUrl, with no "/" at its end
+#   KEEP_FUNCTION                secret    optional. keep stack: FunctionName. Without it the function's
+#                                          code is left as it is.
+#   KEEP_REGION                  optional  the keep stack's region, if it is not AWS_REGION
+#   TABLES                       optional  the tables a visitor may be sent back to, exact
+#                                          addresses with spaces between;
+#                                          https://tinytabletop.ink/ if not set
+#   AWS_REGION                   optional  us-east-1 if not set
+#
+# There is no build. The addresses of the other sites are settings (src/settings.js): the copy
+# in the repository is a developer's own machine, and this job writes the real one into what
+# it publishes, never into the repository.
+#
+# The job signs in to AWS through GitHub's own identity (OIDC), so no access keys are stored
+# anywhere. The role (infra/site.yml, DeployRole) trusts this repository's main branch only,
+# and may write the site's files, clear the CloudFront cache and replace the function's code.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # lets the job sign in to AWS without stored keys
+
+# Let a deploy that is under way finish; queue at most one behind it.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+  # A step's `if` cannot read a secret, so it reads this.
+  HAS_FUNCTION: ${{ secrets.KEEP_FUNCTION != '' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # The fast tests need no packages. (The browser tests borrow Playwright from Mapfix on
+      # the owner's machine, and are not run here.)
+      - run: npm test
+        env:
+          FUZZ: 2000
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      # Stop at once, and say why, if the repository has not been set up.
+      - name: Check the settings
+        env:
+          ROLE: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          BUCKET: ${{ secrets.SITE_BUCKET }}
+          DISTRIBUTION: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
+          KEEP: ${{ vars.KEEP_URL }}
+        run: |
+          missing=""
+          [ -n "$ROLE" ] || missing="$missing AWS_DEPLOY_ROLE_ARN"
+          [ -n "$BUCKET" ] || missing="$missing SITE_BUCKET"
+          [ -n "$DISTRIBUTION" ] || missing="$missing CLOUDFRONT_DISTRIBUTION_ID"
+          [ -n "$KEEP" ] || missing="$missing KEEP_URL"
+          if [ -n "$missing" ]; then
+            echo "::error::Set these in the repository (secrets or variables, as the head of this file says) before deploying:$missing"
+            exit 1
+          fi
+          case "$KEEP" in https://*/) echo "::error::KEEP_URL must not end with a /"; exit 1 ;; https://*) ;; *) echo "::error::KEEP_URL must begin with https://"; exit 1 ;; esac
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # What is published: the pages and what they load, and nothing else of the repository.
+      - name: Gather the site
+        env:
+          KEEP: ${{ vars.KEEP_URL }}
+          TABLES: ${{ vars.TABLES || 'https://tinytabletop.ink/' }}
+        run: |
+          mkdir -p site/docs
+          cp index.html format.html 404.html site/
+          cp -R src fonts site/
+          [ -d art ] && cp -R art site/
+          cp docs/character.schema.json site/docs/
+          cp -R docs/examples site/docs/
+          node scripts/write-settings.mjs site/src/settings.js
+          test -s site/index.html
+          test -s site/src/page.js
+          cat site/src/settings.js
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+
+      # The function first: the pages about to be published may ask it for something an older
+      # one does not do. Only its code is replaced; the stack is the owner's to change.
+      - name: Replace the keeping function's code
+        if: env.HAS_FUNCTION == 'true'
+        env:
+          FUNCTION: ${{ secrets.KEEP_FUNCTION }}
+          REGION: ${{ vars.KEEP_REGION || vars.AWS_REGION || 'us-east-1' }}
+        run: |
+          npm run package:keep
+          (cd build && zip -qr ../keep.zip .)
+          aws lambda update-function-code --region "$REGION" --function-name "$FUNCTION" --zip-file fileb://keep.zip --query LastModified --output text
+          aws lambda wait function-updated-v2 --region "$REGION" --function-name "$FUNCTION"
+
+      # Nothing here carries a fingerprint in its name, so browsers must check for a newer
+      # copy each time. Files no longer in the site are removed.
+      - name: Upload the site
+        env:
+          SITE_BUCKET: ${{ secrets.SITE_BUCKET }}
+        run: >
+          aws s3 sync site "s3://$SITE_BUCKET"
+          --delete
+          --cache-control "public, max-age=0, must-revalidate"
+
+      - name: Clear the CloudFront cache
+        run: >
+          aws cloudfront create-invalidation
+          --distribution-id "${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}"
+          --paths "/*"

@@ -71,7 +71,7 @@
     "current": 12,
     "temporary": 0
   },
-  "armorClass": 16,
+  "armorClass": 17,
   "initiative": 1,
   "passivePerception": 11,
   "speed": {
@@ -132,29 +132,111 @@
     "Weapon Mastery"
   ],
   "fightingStyles": [
-    "Great Weapon Fighting"
+    "Defense"
   ],
   "attacks": [
     {
-      "name": "Greatclub",
-      "weapon": "greatclub",
+      "name": "Javelin",
+      "weapon": "javelin",
       "bonus": 5,
       "proficient": true,
+      "ability": "str",
+      "damage": {
+        "dice": "1d6",
+        "modifier": 3,
+        "type": "piercing"
+      },
+      "properties": [
+        "Thrown (Range 30/120)"
+      ],
+      "range": {
+        "normal": 30,
+        "long": 120,
+        "unit": "ft"
+      },
+      "mastery": "Slow"
+    },
+    {
+      "name": "Flail",
+      "weapon": "flail",
+      "bonus": 5,
+      "proficient": true,
+      "ability": "str",
       "damage": {
         "dice": "1d8",
         "modifier": 3,
         "type": "bludgeoning"
+      },
+      "properties": []
+    },
+    {
+      "name": "Greatsword",
+      "weapon": "greatsword",
+      "bonus": 5,
+      "proficient": true,
+      "ability": "str",
+      "damage": {
+        "dice": "2d6",
+        "modifier": 3,
+        "type": "slashing"
+      },
+      "properties": [
+        "Heavy",
+        "Two-Handed"
+      ]
+    },
+    {
+      "name": "Spear",
+      "weapon": "spear",
+      "bonus": 5,
+      "proficient": true,
+      "ability": "str",
+      "damage": {
+        "dice": "1d6",
+        "modifier": 3,
+        "type": "piercing",
+        "versatile": "1d8"
+      },
+      "properties": [
+        "Thrown (Range 20/60)",
+        "Versatile (1d8)"
+      ],
+      "range": {
+        "normal": 20,
+        "long": 60,
+        "unit": "ft"
+      }
+    },
+    {
+      "name": "Shortbow",
+      "weapon": "shortbow",
+      "bonus": 3,
+      "proficient": true,
+      "ability": "dex",
+      "damage": {
+        "dice": "1d6",
+        "modifier": 1,
+        "type": "piercing"
+      },
+      "properties": [
+        "Ammunition (Range 80/320; Arrow)",
+        "Two-Handed"
+      ],
+      "range": {
+        "normal": 80,
+        "long": 320,
+        "unit": "ft"
       }
     }
   ],
   "weaponMasteries": [
     {
-      "weapon": "Greatclub",
-      "property": "Push"
-    },
-    {
       "weapon": "Javelin",
       "property": "Slow"
+    },
+    {
+      "weapon": "Greatclub",
+      "property": "Push"
     },
     {
       "weapon": "Club",
@@ -162,8 +244,14 @@
     }
   ],
   "armor": {
+    "id": "chain-mail",
     "name": "Chain Mail",
-    "shield": false
+    "category": "heavy",
+    "trained": true,
+    "shield": false,
+    "notes": [
+      "Disadvantage on Dexterity (Stealth) checks."
+    ]
   },
   "equipment": [
     "Chain Mail, Greatsword, Flail, 8 Javelins, Dungeoneer's Pack, 4 GP",
@@ -171,26 +259,6 @@
   ],
   "spellcasting": [],
   "choices": [
-    {
-      "id": "kit",
-      "name": "Class equipment",
-      "chosen": [
-        {
-          "id": "a",
-          "name": "Choice A"
-        }
-      ]
-    },
-    {
-      "id": "pack",
-      "name": "Background equipment",
-      "chosen": [
-        {
-          "id": "a",
-          "name": "Choice A"
-        }
-      ]
-    },
     {
       "id": "languages",
       "name": "Languages",
@@ -216,16 +284,36 @@
       ]
     },
     {
+      "id": "kit",
+      "name": "Starting equipment",
+      "chosen": [
+        {
+          "id": "a",
+          "name": "Choice A"
+        }
+      ]
+    },
+    {
+      "id": "armor",
+      "name": "Armor",
+      "chosen": [
+        {
+          "id": "chain-mail",
+          "name": "Chain Mail (AC 16)"
+        }
+      ]
+    },
+    {
       "id": "mastery",
       "name": "Weapon Mastery",
       "chosen": [
         {
-          "id": "greatclub",
-          "name": "Greatclub (Push)"
-        },
-        {
           "id": "javelin",
           "name": "Javelin (Slow)"
+        },
+        {
+          "id": "greatclub",
+          "name": "Greatclub (Push)"
         },
         {
           "id": "club",
@@ -234,12 +322,48 @@
       ]
     },
     {
+      "id": "shield",
+      "name": "Shield",
+      "chosen": [
+        {
+          "id": "none",
+          "name": "No shield"
+        }
+      ]
+    },
+    {
       "id": "style",
       "name": "Fighting Style",
       "chosen": [
         {
-          "id": "great-weapon",
-          "name": "Great Weapon Fighting"
+          "id": "defense",
+          "name": "Defense"
+        }
+      ]
+    },
+    {
+      "id": "carried",
+      "name": "Weapons carried",
+      "chosen": [
+        {
+          "id": "javelin",
+          "name": "Javelin (1d6 piercing)"
+        },
+        {
+          "id": "flail",
+          "name": "Flail (1d8 bludgeoning)"
+        },
+        {
+          "id": "greatsword",
+          "name": "Greatsword (2d6 slashing)"
+        },
+        {
+          "id": "spear",
+          "name": "Spear (1d6 piercing)"
+        },
+        {
+          "id": "shortbow",
+          "name": "Shortbow (1d6 piercing)"
         }
       ]
     }
@@ -252,16 +376,70 @@
       "dice": "1d20+1"
     },
     {
-      "id": "attack-greatclub",
-      "name": "Greatclub",
+      "id": "attack-javelin",
+      "name": "Javelin",
       "kind": "attack",
       "dice": "1d20+5"
     },
     {
-      "id": "damage-greatclub",
-      "name": "Greatclub damage",
+      "id": "damage-javelin",
+      "name": "Javelin damage",
+      "kind": "damage",
+      "dice": "1d6+3"
+    },
+    {
+      "id": "attack-flail",
+      "name": "Flail",
+      "kind": "attack",
+      "dice": "1d20+5"
+    },
+    {
+      "id": "damage-flail",
+      "name": "Flail damage",
       "kind": "damage",
       "dice": "1d8+3"
+    },
+    {
+      "id": "attack-greatsword",
+      "name": "Greatsword",
+      "kind": "attack",
+      "dice": "1d20+5"
+    },
+    {
+      "id": "damage-greatsword",
+      "name": "Greatsword damage",
+      "kind": "damage",
+      "dice": "2d6+3"
+    },
+    {
+      "id": "attack-spear",
+      "name": "Spear",
+      "kind": "attack",
+      "dice": "1d20+5"
+    },
+    {
+      "id": "damage-spear",
+      "name": "Spear damage",
+      "kind": "damage",
+      "dice": "1d6+3"
+    },
+    {
+      "id": "damage-spear-two-hands",
+      "name": "Spear damage (two hands)",
+      "kind": "damage",
+      "dice": "1d8+3"
+    },
+    {
+      "id": "attack-shortbow",
+      "name": "Shortbow",
+      "kind": "attack",
+      "dice": "1d20+3"
+    },
+    {
+      "id": "damage-shortbow",
+      "name": "Shortbow damage",
+      "kind": "damage",
+      "dice": "1d6+1"
     },
     {
       "id": "save-str",

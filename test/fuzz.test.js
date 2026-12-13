@@ -9,13 +9,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ABILITIES, SPECIES, CLASSES, BACKGROUNDS, ALIGNMENTS, WEAPONS, LINEAGES, SKILLS, SKILL_ABILITY } from '../src/srd.js';
+import { ABILITIES, SPECIES, CLASSES, BACKGROUNDS, ALIGNMENTS, WEAPONS, ARMOR, LINEAGES, SKILLS, SKILL_ABILITY } from '../src/srd.js';
 import { SPELLS } from '../src/spells.js';
 import { LEANINGS } from '../src/flavor.js';
-import { generate, keepable, rng, skillId, FEAT_CHOICES, CHOICE_TABLES } from '../src/make.js';
+import { generate, keepable, rng, skillId, FEAT_CHOICES, CHOICE_TABLES, MOST_CARRIED } from '../src/make.js';
 import { toCharacter } from '../src/format.js';
 import { SPELL_TEXT } from '../src/spell-text.js';
 import { wrong } from './schema.js';
+import { readable } from '../src/read.js';
 
 const RUNS = Number(process.env.FUZZ) || 400;
 const FIRST = Number(process.env.FUZZ_SEED) || 1;
@@ -121,6 +122,8 @@ function sound(c, said) {
   const added = (dice) => Number(/^1d20([+-]\d+)?$/.exec(dice)?.[1] ?? 0);
   for (const roll of file.rolls) {
     assert.ok(roll.name && roll.dice.length <= 60 && /^(\d*d\d+|\d+)([+-](\d*d\d+|\d+)){0,7}$/.test(roll.dice) && /^\d*d/.test(roll.dice), `a roll that cannot be read, ${JSON.stringify(roll)}: ${said}`);
+    // And by this app's own reader, which leaves out a roll it cannot read.
+    assert.ok(readable(roll.dice), `a roll our own reader would leave out, ${JSON.stringify(roll)}: ${said}`);
     if (roll.kind !== 'damage') assert.match(roll.dice, /^1d20([+-][1-9]\d*)?$/, `not a d20 roll, ${JSON.stringify(roll)}: ${said}`);
   }
   assert.equal(new Set(file.rolls.map((roll) => roll.id)).size, file.rolls.length, `a roll's id twice: ${said}`);
@@ -131,9 +134,25 @@ function sound(c, said) {
     const save = file.abilities[a].modifier + (file.proficiencies.savingThrows.includes(a) ? file.proficiencyBonus : 0) + (file.savingThrowBonus ?? 0);
     assert.equal(added(file.rolls.find((roll) => roll.id === `save-${a}`).dice), save, `${a} save: ${said}`);
   }
-  const [attack] = file.attacks;
-  assert.equal(added(file.rolls.find((roll) => roll.id === `attack-${attack.weapon}`).dice), attack.bonus, `attack: ${said}`);
-  assert.ok(file.rolls.find((roll) => roll.id === `damage-${attack.weapon}`).dice.startsWith(attack.damage.dice), `damage: ${said}`);
+  // An attack for each weapon carried, the one in hand first, none twice and no more than a reader's limit leaves room for;
+  // each with its roll to hit and for damage, and for damage in two hands exactly where it is Versatile.
+  assert.ok(file.attacks.length >= 1 && file.attacks.length <= MOST_CARRIED && file.attacks[0].weapon === file.rolls[1].id.slice('attack-'.length), `attacks: ${said}`);
+  assert.equal(new Set(file.attacks.map((attack) => attack.weapon)).size, file.attacks.length, `a weapon twice: ${said}`);
+  for (const attack of file.attacks) {
+    assert.equal(added(file.rolls.find((roll) => roll.id === `attack-${attack.weapon}`).dice), attack.bonus, `attack: ${said}`);
+    assert.ok(file.rolls.find((roll) => roll.id === `damage-${attack.weapon}`).dice.startsWith(attack.damage.dice), `damage: ${said}`);
+    assert.equal(file.rolls.some((roll) => roll.id === `damage-${attack.weapon}-two-hands`), 'versatile' in attack.damage, `two hands: ${said}`);
+    // To hit is the ability's modifier, and the Proficiency Bonus only where they are trained with it; Archery's 2 only with a Ranged weapon (one that takes ammunition, or a dart).
+    // (And a magic weapon's own bonus, which the attack says.)
+    const more = attack.bonus - file.abilities[attack.ability].modifier - (attack.proficient ? file.proficiencyBonus : 0) - (attack.magicBonus ?? 0);
+    assert.ok(more === 0 || (more === 2 && (file.fightingStyles ?? []).includes('Archery') && (attack.weapon === 'dart' || attack.properties.some((property) => property.startsWith('Ammunition')))), `to hit with ${attack.weapon}: ${said}`);
+    // Damage: the same modifier, the magic weapon's bonus, and 2 more with a bow in Bracers of Archery.
+    const braced = (file.magicItems ?? []).some((item) => item.id === 'bracers-of-archery') && ['longbow', 'shortbow'].includes(attack.weapon) ? 2 : 0;
+    assert.equal(attack.damage.modifier, file.abilities[attack.ability].modifier + (attack.magicBonus ?? 0) + braced, `damage with ${attack.weapon}: ${said}`);
+  }
+  // In armor, Armor Class is never under the armor's own number less a poor Dexterity (in none, a feature may add a poor modifier of its own).
+  if (raw.armor) assert.ok(file.armorClass >= ARMOR[raw.armorId].base + Math.min(0, raw.mods.dex), `Armor Class ${file.armorClass} in ${raw.armorId}: ${said}`);
+  assert.equal(file.armor.trained ?? true, raw.armorTrained, `armor training: ${said}`);
   assert.deepEqual(file.rolls.filter((roll) => roll.id.startsWith('spell-attack-')).map((roll) => added(roll.dice)).sort(), [...new Set(file.spellcasting.map((from) => `${from.ability} ${from.attackBonus}`))].map((each) => Number(each.split(' ')[1])).sort(), `spell attacks: ${said}`);
   // Counters: no id twice, each full, the slots those of the class's own spellcasting, and a Hit Point Die for each level.
   assert.equal(new Set(file.counters.map((counter) => counter.id)).size, file.counters.length, `a counter's id twice: ${said}`);
@@ -154,6 +173,21 @@ test('fuzz: any leaning, seed, level and choices make a sound character, the sam
     const c = generate(lean, strength, seed, kept, level);
     sound(c, said);
     assert.deepEqual(generate(lean, strength, seed, kept, level), c, `not the same twice: ${said}`);
+  });
+});
+
+test('fuzz: a Shield changes only the Armor Class and what a monk has without one: 2 more for one trained with Shields, nothing for another', () => {
+  many((rand) => {
+    const lean = leaning(rand), seed = whole(rand, 2 ** 32), level = 1 + whole(rand, 20);
+    // The weapon in hand is kept, so that the ring does not choose another for the hand the Shield takes.
+    const kept = keepable({ ...choices(rand), weapon: one(rand, Object.keys(WEAPONS)) });
+    const said = JSON.stringify({ lean, seed, level, kept });
+    const without = generate(lean, 1, seed, { ...kept, shield: 'none' }, level), held = generate(lean, 1, seed, { ...kept, shield: 'shield' }, level);
+    if (without.chosen.class === 'monk') return;
+    const trained = CLASSES[without.chosen.class].trains.includes('shield');
+    // (A +1 Shield among the magic items is 1 more again.)
+    assert.equal(held.raw.armorClass - without.raw.armorClass, trained ? 2 + (held.raw.magicItems.some((item) => item.id === 'shield-1') ? 1 : 0) : 0, said);
+    assert.deepEqual([held.raw.speed, held.raw.attacks, held.raw.hitPoints, held.spells], [without.raw.speed, without.raw.attacks, without.raw.hitPoints, without.spells], said);
   });
 });
 

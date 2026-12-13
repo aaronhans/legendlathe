@@ -15,3 +15,5 @@ keep/kept/
 
 # What is packaged for AWS (see infra/keep.yml).
 build/
+keep.zip
+site/

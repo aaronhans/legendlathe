@@ -14,7 +14,8 @@ import { SPELLS } from './spells.js';
 import { toCharacter, fileName } from './format.js';
 import { roads } from './roads.js';
 import { parse, serialize, recipe, make, step, added } from './state.js';
-import { LIMIT, slotAngle, pulls, generate, FEAT_CHOICES, CHOICE_TABLES, skillId } from './make.js';
+import { LIMIT, slotAngle, pulls, generate, FEAT_CHOICES, CHOICE_TABLES, ITEM_SLOTS, skillId } from './make.js';
+import { artOf } from './art.js';
 
 /** The ring's radius, as a share of the pad's width. Matches the viewBox of the drawing in the page. */
 const RING = 0.41;
@@ -80,6 +81,34 @@ function say(/** @type {string} */ id, /** @type {string} */ text) {
     el.textContent = text;
   }
   if (!first) flash(el);
+}
+
+/** A thing's picture (`art/`), its lines in the color of the text; where it has none, the room for one. Only to look at: the name is beside it. */
+function art(/** @type {'weapons' | 'armor'} */ kind, /** @type {string} */ id, /** @type {HTMLElement} */ el = document.createElement('span')) {
+  const src = artOf(kind, id);
+  el.className = src ? 'art' : 'art none';
+  el.setAttribute('aria-hidden', 'true');
+  el.style.maskImage = el.style.webkitMaskImage = src ? `url("${src}")` : '';
+  return el;
+}
+/** One of a list to choose from, with its picture before its name (seen where the browser lets the page draw the open list; elsewhere only the name is). */
+function pictured(/** @type {'weapons' | 'armor'} */ kind, /** @type {string} */ name, /** @type {string} */ id) {
+  const option = new Option('', id);
+  option.append(art(kind, id), name);
+  return option;
+}
+/** The list of what each thing is, beside a list to choose from, is put away where there are only two to choose from: what the one chosen is, is said already. */
+function fewToSay(/** @type {HTMLElement} */ list, /** @type {number} */ count) {
+  list.closest('dd')?.querySelector(':scope > .what')?.toggleAttribute('hidden', count <= 2);
+}
+/** The picture of what a list has chosen, beside what is said of it (or before the list, where nothing is said). */
+function artBeside(/** @type {HTMLElement} */ list, /** @type {'weapons' | 'armor'} */ kind, /** @type {string} */ id) {
+  const says = list.closest('dd')?.querySelector(':scope > .says');
+  const was = (says ?? list.parentElement)?.querySelector(':scope > .art');
+  if (was instanceof HTMLElement) art(kind, id, was);
+  else if (says) says.prepend(art(kind, id));
+  else list.before(art(kind, id));
+  says?.classList.toggle('pictured', !!artOf(kind, id));
 }
 
 /** The things on the ring, as buttons round it. Made again whenever the ring changes. */
@@ -235,7 +264,8 @@ function showPicks(/** @type {ReturnType<typeof generate>} */ made) {
     const place = $(`p-${id}`);
     // What is chosen and not open to this character is listed too, so that it can be let go.
     const listed = [...pick.options, ...pick.chosen.filter((each) => !pick.options.some((option) => option.id === each)).map((each) => ({ id: each, name: pick.names[pick.chosen.indexOf(each)] }))];
-    const key = listed.map((option) => option.id).join();
+    // (The names too: a weapon's is given with this character's numbers, which change.)
+    const key = listed.map((option) => `${option.id} ${option.name}`).join();
     const amiss = [
       pick.chosen.length !== pick.count ? `This character has ${pick.count}, not ${pick.chosen.length}.` : '',
       pick.wrong.length ? `Not open to this character as they stand: ${pick.wrong.map((each) => pick.names[pick.chosen.indexOf(each)]).join(', ')}.` : '',
@@ -243,24 +273,27 @@ function showPicks(/** @type {ReturnType<typeof generate>} */ made) {
     if (place instanceof HTMLSelectElement) {
       if (shown[`p-${id}`] !== key) {
         shown[`p-${id}`] = key;
-        place.replaceChildren(...listed.map((option) => new Option(option.name, option.id)));
+        place.replaceChildren(...listed.map((option) => (id === 'armor' || id === 'shield' ? pictured('armor', option.name, option.id) : new Option(option.name, option.id))));
       }
       place.value = pick.chosen[0] ?? '';
-      say(`d-${id}`, about(id, pick.chosen[0] ?? ''));
+      fewToSay(place, listed.length);
+      if (id === 'armor' || id === 'shield') artBeside(place, 'armor', pick.chosen[0] ?? '');
+      // (What a magic item is, is in one list for all the places for one.)
+      say(`d-${id}`, about(id in ITEM_SLOTS ? 'items' : id, pick.chosen[0] ?? ''));
     } else {
       if (shown[`p-${id}`] !== key) {
         shown[`p-${id}`] = key;
         place.replaceChildren(...listed.map((option) => {
           const label = Object.assign(document.createElement('label'), { className: 'check' });
-          label.append(Object.assign(document.createElement('input'), { type: 'checkbox', value: option.id }), ` ${option.name}`);
+          label.append(Object.assign(document.createElement('input'), { type: 'checkbox', value: option.id }), ...(id === 'carried' ? [art('weapons', option.id)] : []), ` ${option.name}`);
           const li = document.createElement('li');
           li.append(label);
           return li;
         }));
       }
       for (const input of place.querySelectorAll('input')) input.checked = pick.chosen.includes(input.value);
-      // Every language known is said, not only those chosen.
-      say(`f-pick-${id}`, id === 'languages' ? made.languages : pick.names.join(', '));
+      // Every language known is said, not only those chosen; and every weapon with its numbers.
+      say(`f-pick-${id}`, id === 'languages' ? made.languages : id === 'carried' ? made.weapons : pick.names.join(', '));
       $(`c-${id}`).textContent = `Chosen: ${pick.chosen.length} of ${pick.count}.`;
     }
     $(`w-${id}`).textContent = amiss;
@@ -311,7 +344,13 @@ function show() {
     keeper(part).checked = part in state.kept;
   }
   for (const field of FIELDS) say(`f-${field}`, made[field]);
-  for (const part of ['species', 'class', 'background']) say(`d-${part}`, about(part, made.chosen[part]));
+  // A species, a class and a background are said as the SRD says them, with their tables: a copy of what the page holds for the one chosen.
+  for (const part of ['species', 'class', 'background']) {
+    if (shown[`d-${part}`] === made.chosen[part]) continue;
+    shown[`d-${part}`] = made.chosen[part];
+    const whole = document.querySelector(`#about-${part} [data-id="${made.chosen[part]}"]`)?.nextElementSibling?.cloneNode(true);
+    $(`d-${part}`).replaceChildren(...(whole ? whole.childNodes : []));
+  }
   showByHand(made);
   showPicks(made);
   // The lineage, where the species has them: the choices are the species' own, named as its trait is.
@@ -324,6 +363,7 @@ function show() {
       control('lineage').replaceChildren(...lineage.options.map((option) => new Option(option.name, option.id)));
       delete shown['k-lineage'];
     }
+    fewToSay(control('lineage'), lineage.options.length);
     say('k-lineage', made.chosen.lineage);
     say('d-lineage', about('lineage', made.chosen.lineage));
     keeper('lineage').checked = lineage.byHand;
@@ -339,6 +379,7 @@ function show() {
   ].join(' ').trim());
   $('key-spells-name').hidden = $('f-keySpells').hidden = !spells;
   // Those with no spells are known by their weapon. And on the second pass, every spell by name.
+  artBeside(control('weapon'), 'weapons', made.chosen.weapon);
   say('f-weaponLine', `${WEAPONS[made.chosen.weapon].name}: ${made.weaponDetail}`);
   $('weapon-line-name').hidden = $('f-weaponLine').hidden = !!spells;
   say('f-allSpells', !spells ? '' : [
@@ -687,7 +728,7 @@ for (const [part, list] of Object.entries(LISTS)) {
   // By name, but for the alignments, which have an order of their own.
   const entries = Object.entries(list);
   if (part !== 'alignment') entries.sort(([, a], [, b]) => a.name.localeCompare(b.name));
-  control(part).append(...entries.map(([id, thing]) => new Option(thing.name, id)));
+  control(part).append(...entries.map(([id, thing]) => (part === 'weapon' ? pictured('weapons', thing.name, id) : new Option(thing.name, id))));
   control(part).addEventListener('change', () => keep(part, control(part).value));
 }
 for (const part of PARTS) {

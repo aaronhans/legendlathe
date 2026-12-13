@@ -14,12 +14,12 @@ import { parse, make, recipe, serialize } from './state.js';
 /** What every reader takes (`format.html`): past these a file is refused, or the thing is left out. */
 export const LIMITS = { letters: 256_000, rolls: 100, counters: 40, spells: 120, most: 9_999 };
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
-/** Dice as any roller reads them: at most 60 letters and 8 terms, 1 to 100 dice of 2 to 1,000 sides, a number up to 10,000. */
+/** Dice as any roller reads them: at most 60 letters and 8 terms, 1 to 100 dice of 1 to 1,000 sides (a blowgun's plain 1 is `1d1`), a number up to 10,000. */
 export function readable(/** @type {unknown} */ dice) {
   if (typeof dice !== 'string' || dice.length > 60 || !/^\d*d\d+([+-](\d*d\d+|\d+)){0,7}$/.test(dice)) return false;
   return dice.split(/[+-]/).every((term) => {
     const [count, sides] = term.split('d');
-    return sides === undefined ? Number(term) <= 10_000 : (count === '' || (Number(count) >= 1 && Number(count) <= 100)) && Number(sides) >= 2 && Number(sides) <= 1_000;
+    return sides === undefined ? Number(term) <= 10_000 : (count === '' || (Number(count) >= 1 && Number(count) <= 100)) && Number(sides) >= 1 && Number(sides) <= 1_000;
   });
 }
 

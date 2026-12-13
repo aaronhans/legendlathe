@@ -137,7 +137,7 @@ test('by hand: the three ways to set ability scores, and what the background add
 });
 
 test('by hand: Ability Score Improvements point by point, and the Epic Boon', async () => {
-  const { page, errors, context } = await open('#ring=mirror.wraps.bow.spellbook.beads.pelt.key.hammer&at=0.23,-0.55&seed=7&level=19&class=wizard&species=orc&background=acolyte&scores=15.10.14.10.10.10&raise=wis.cha&mode=plain');
+  const { page, errors, context } = await open('#ring=mirror.wraps.bow.spellbook.beads.pelt.key.hammer&at=0.23,-0.55&seed=7&level=19&class=wizard&species=orc&background=acolyte&scores=15.10.14.10.10.10&raise=wis.cha&mode=plain&common=potion-of-healing&common2=potion-of-healing&uncommon=bag-of-holding&uncommon2=bag-of-holding&uncommon3=bag-of-holding&uncommon4=bag-of-holding');
   await page.click('#change-scores > summary');
   const final = (ability) => page.textContent(`#t-${ability}`);
   // A wizard's four improvements, at 4, 8, 12 and 16; left alone they go to the highest score until it is 20.
@@ -173,10 +173,10 @@ test('by hand: the further choices are there for those who have them, change the
   const ring = '#ring=mirror.wraps.bow.spellbook.beads.pelt.key.hammer&at=0.23,-0.55&seed=7';
   const { page, errors, context } = await open(`${ring}&level=6&class=rogue&species=dragonborn&background=soldier&mode=plain`);
   const shown = async () => page.evaluate(() => [...document.querySelectorAll('dd.chosen-row')].filter((row) => !row.hidden).map((row) => row.id.replace('pick-', '')));
-  assert.deepEqual(await shown(), ['ancestry', 'expertise', 'mastery', 'languages', 'gaming', 'kit', 'pack']);
+  assert.deepEqual(await shown(), ['ancestry', 'armor', 'shield', 'carried', 'common', 'uncommon', 'expertise', 'mastery', 'languages', 'gaming']);
   // One of a list: a dragonborn's dragon, with what it means beside it.
   await page.selectOption('#p-ancestry', 'silver');
-  assert.match(await page.textContent('#d-ancestry'), /Cold damage/);
+  assert.match(await page.textContent("#d-ancestry"), /Damage Type: Cold/);
   assert.ok(page.url().includes('ancestry=silver'));
   // Several to tick: Expertise, four for a rogue of level 6, from the skills they have.
   await page.click('#change-expertise > summary');
@@ -190,6 +190,23 @@ test('by hand: the further choices are there for those who have them, change the
   // A soldier's gaming set is among the tools.
   await page.selectOption('#p-gaming', 'dragonchess');
   assert.match(await page.textContent('#f-tools'), /Gaming Set \(Dragonchess\), Thieves’ Tools/);
+  // A magic item: one of its rarity, with the SRD's words beside it; and what it adds is in the numbers.
+  await page.selectOption('#p-armor', 'leather');
+  const before = Number(await page.textContent('#f-armorClass'));
+  await page.selectOption('#p-uncommon', 'cloak-of-protection');
+  assert.match(await page.textContent('#d-uncommon'), /Requires Attunement.*\+1 bonus to Armor Class and saving throws/);
+  assert.equal(Number(await page.textContent('#f-armorClass')), before + 1);
+  // Armor: any of the table, and what it does to one not trained with it is said, not refused.
+  await page.selectOption('#p-armor', 'plate');
+  assert.match(await page.textContent('#w-armor'), /Not open to this character/);
+  assert.match(await page.textContent('#f-armor'), /No training with Heavy armor/);
+  assert.equal(await page.textContent('#f-armorClass'), '19');
+  // Weapons carried: each in the list with this character's own numbers; one more ticked is one more attack.
+  await page.click('#change-carried > summary');
+  assert.match(await page.locator('#p-carried li', { hasText: 'Halberd' }).textContent(), /Halberd: [+−]\d+ to hit, 1d10.*not trained/);
+  const carriedBefore = await page.locator('#p-carried input:checked').count();
+  await page.locator('#p-carried li', { hasText: 'Halberd' }).locator('input').check();
+  assert.match(await page.textContent('#f-pick-carried'), /Halberd: /);
   // The file has them all.
   await page.goto(`${page.url()}&pass=3`.replace('mode=plain&', ''));
   await page.reload();
@@ -201,6 +218,10 @@ test('by hand: the further choices are there for those who have them, change the
   assert.ok(file.languages.includes('Common') && file.languages.includes('Thieves’ Cant'));
   assert.ok(file.proficiencies.tools.includes('Gaming Set (Dragonchess)'));
   assert.equal(file.weaponMasteries.length, 2);
+  assert.deepEqual([file.armor.id, file.armor.trained, file.armorClass], ['plate', false, 19]);
+  assert.ok(file.magicItems.some((item) => item.id === 'cloak-of-protection' && item.attunement));
+  assert.equal(file.attacks.length, carriedBefore + 1);
+  assert.ok(file.attacks.some((attack) => attack.weapon === 'halberd' && !attack.proficient) && file.rolls.some((roll) => roll.id === 'damage-halberd'));
 
   // A warlock: an invocation that needs another is said to, not refused.
   await page.goto(`${site.url}/index.html${ring}&level=5&class=warlock&species=human&background=sage&mode=plain&invocations=thirsting-blade.eldritch-mind`);

@@ -10,17 +10,18 @@
  */
 
 import {
-  ABILITIES, ABILITY_NAMES, ARRAY, POINT_COST, POINTS, SKILLS, SKILL_ABILITY, SPECIES, CLASSES, BACKGROUNDS, ALIGNMENTS, ARMOR, WEAPONS, ORIGIN_FEATS, trained,
-  CASTING, INITIATE_LISTS, LINEAGES, TOP_LEVEL, proficiency,
+  ABILITIES, ABILITY_NAMES, ARRAY, POINT_COST, POINTS, SKILLS, SKILL_ABILITY, SPECIES, CLASSES, BACKGROUNDS, ALIGNMENTS, ARMOR, ARMOR_KINDS, SHIELD, WEAPONS, ORIGIN_FEATS, trained, weaponProperties, gearIn,
+  CASTING, INITIATE_LISTS, LINEAGES, TOP_LEVEL, proficiency, STARTING_ITEMS, ANY_GEAR_FROM,
   at, ATTACKS, SWIFT, RAGES, RAGE_DAMAGE, INSPIRATION_DIE, CHANNEL, WILD_SHAPES, SECOND_WINDS, ACTION_SURGES, MARTIAL_ARTS, FAVORED_ENEMY,
-  INVOCATIONS, CRITICAL, CAPSTONE, FIGHTING_STYLE_AT, BOONS, GRAPPLER_NEEDS, SUBCLASS_SPELLS, FEATURE_SPELLS, ARCANUM_AT, LANDS, KITS, KITS_B, KITS_C,
+  INVOCATIONS, CRITICAL, CAPSTONE, FIGHTING_STYLE_AT, BOONS, GRAPPLER_NEEDS, SUBCLASS_SPELLS, FEATURE_SPELLS, ARCANUM_AT, LANDS, KITS, KITS_B,
 } from './srd.js';
 import {
-  DRAGONS, GIFTS, SIZES, STYLES, STRIKES, FURIES, AFFINITIES, MINDS, PREY, TACTICS, KIT_CHOICES, PACK_CHOICES, BLASTS, MASTERIES, WEAPON_MASTERY, LANGUAGES, GAMING_SETS, INSTRUMENTS, ARTISANS_TOOLS, ORDERS, METAMAGIC, INVOCATIONS as INVOCATION_LIST,
+  DRAGONS, GIFTS, SIZES, STYLES, STRIKES, FURIES, AFFINITIES, MINDS, PREY, TACTICS, KIT_CHOICES, BLASTS, MASTERIES, WEAPON_MASTERY, LANGUAGES, GAMING_SETS, INSTRUMENTS, ARTISANS_TOOLS, ORDERS, METAMAGIC, INVOCATIONS as INVOCATION_LIST,
   EXPERTISE, SCHOLAR, MASTERY_COUNT, METAMAGIC_COUNT, MORE_LANGUAGES, CLASS_LANGUAGES, CLASS_TOOLS, DRAGON_LEAN, GIFT_LEAN, ORDER_LEAN, SPECIES_TONGUE,
 } from './choices.js';
 import { LEVELS } from './levels.js';
 import { SPELLS } from './spells.js';
+import { ITEMS } from './items.js';
 import { spellLean, LINEAGE_LEAN, BOON_LEAN, LAND_LEAN } from './spell-lean.js';
 
 /** Every spell's leaning, worked out once. */
@@ -57,8 +58,24 @@ export const FEAT_CHOICES = Object.fromEntries(
 const LOW_SPELLS = Object.fromEntries(Object.entries(SPELLS).filter(([, spell]) => spell.level <= 1 && INITIATE_LISTS.some((list) => spell.classes.includes(list)))
   .sort(([, a], [, b]) => a.level - b.level || a.name.localeCompare(b.name)).map(([id, spell]) => [id, { name: `${spell.name} (${spell.level ? 'level 1' : 'cantrip'})` }]));
 const WIZARD_SPELLS = Object.entries(SPELLS).filter(([, spell]) => spell.level >= 1 && spell.classes.includes('wizard')).sort(([, a], [, b]) => a.level - b.level || a.name.localeCompare(b.name));
+/** What an armor comes to, as the Armor table says it. @param {Record<string, any>} a */
+const armorClassOf = (a) => `AC ${a.base}${a.dex === Infinity ? ' + Dex modifier' : a.dex ? ` + Dex modifier (max ${a.dex})` : ''}`;
+/** The most weapons carried that are given attacks: a file's rolls have a limit (`format.html`). */
+export const MOST_CARRIED = 10;
+/** The magic items of a rarity, as a table to choose from: what each is, is the SRD's words (with … where it says more). @param {string} rarity */
+const itemsOf = (rarity) => Object.fromEntries(Object.entries(ITEMS).filter(([, item]) => item.rarity === rarity).map(([id, item]) => [id, { name: item.name, gist: `${item.kind}${item.attune ? ` (Requires Attunement${item.attune === true ? '' : ` by a ${item.attune === 'spellcaster' ? 'Spellcaster' : item.attune.join(' or ')}`})` : ''}. ${item.text}${item.more ? ' …' : ''}` }]));
+/** The places for a magic item, each one item of its rarity: as many of them are open as the starting level gives. */
+export const ITEM_SLOTS = { common: 'common', common2: 'common', uncommon: 'uncommon', uncommon2: 'uncommon', uncommon3: 'uncommon', uncommon4: 'uncommon' };
 export const CHOICE_TABLES = {
   size: SIZES,
+  ...Object.fromEntries(Object.entries(ITEM_SLOTS).map(([slot, rarity]) => [slot, itemsOf(rarity)])),
+  // What is worn and carried: any armor of the Armor table, a Shield or none, and any weapons of the Weapons table.
+  armor: Object.fromEntries(Object.entries(ARMOR).map(([id, a]) => [id, 'kind' in a
+    // (What each is, is its line of the Armor table, column by column; and of a Shield, the table's line and the rule under "Armor Training".)
+    ? { name: `${a.name} (${armorClassOf(a)})`, gist: `${ARMOR_KINDS[a.kind]} Armor. Armor Class (AC): ${armorClassOf(a).slice(3)}. Strength: ${'str' in a ? `Str ${a.str}` : '—'}. Stealth: ${'loud' in a ? 'Disadvantage' : '—'}.` }
+    : { name: a.name, gist: '' }])),
+  shield: { none: { name: 'No shield', gist: '' }, shield: { name: 'Shield', gist: `Armor Class (AC): +${SHIELD}. You gain the Armor Class benefit of a Shield only if you have training with it.` } },
+  carried: Object.fromEntries(Object.entries(WEAPONS).map(([id, weapon]) => [id, { name: `${weapon.name} (${weapon.dmg} ${weapon.type})` }])),
   ancestry: DRAGONS,
   gift: GIFTS,
   order: ORDERS,
@@ -76,7 +93,6 @@ export const CHOICE_TABLES = {
   prey: PREY,
   tactics: TACTICS,
   kit: KIT_CHOICES,
-  pack: PACK_CHOICES,
   castline: MINDS,
   // The Origin feat of a warlock's Lessons of the First Ones, and of the invocation taken again.
   lessons: Object.fromEntries(Object.entries(FEAT_CHOICES).map(([id, name]) => [id, { name }])),
@@ -107,8 +123,8 @@ export const CHOICE_TABLES = {
 };
 /** What each is called on the sheet. */
 export const CHOICE_LABELS = {
-  size: 'Size', ancestry: 'Draconic Ancestry', gift: 'Giant Ancestry', order: 'Order', style: 'Fighting Style', land: 'Circle of the Land', expertise: 'Expertise',
-  mastery: 'Weapon Mastery', languages: 'Languages', gaming: 'Gaming set', instruments: 'Musical instruments', craft: 'Tool or instrument', invocations: 'Eldritch Invocations', metamagic: 'Metamagic', arcanum: 'Mystic Arcanum', strikes: 'Blessed Strikes', fury: 'Elemental Fury', affinity: 'Elemental Affinity', discoveries: 'Magical Discoveries', prey: 'Hunter’s Prey', tactics: 'Defensive Tactics', kit: 'Class equipment', pack: 'Background equipment', castline: 'Lineage spells cast with', castfeat: 'Feat spells cast with', cantrip: 'High Elf cantrip', warrior: 'Warrior cantrips', lessons: 'Lessons of the First Ones', lessons2: 'Lessons of the First Ones, again', initiate2: 'Second Magic Initiate', initiate3: 'Third Magic Initiate', tome: 'Book of Shadows', book: 'Also in the spellbook', mastered: 'Spell Mastery', signature: 'Signature Spells',
+  size: 'Size', common: 'Common magic item', common2: 'Second Common magic item', uncommon: 'Uncommon magic item', uncommon2: 'Second Uncommon magic item', uncommon3: 'Third Uncommon magic item', uncommon4: 'Fourth Uncommon magic item', armor: 'Armor', shield: 'Shield', carried: 'Weapons carried', ancestry: 'Draconic Ancestry', gift: 'Giant Ancestry', order: 'Order', style: 'Fighting Style', land: 'Circle of the Land', expertise: 'Expertise',
+  mastery: 'Weapon Mastery', languages: 'Languages', gaming: 'Gaming set', instruments: 'Musical instruments', craft: 'Tool or instrument', invocations: 'Eldritch Invocations', metamagic: 'Metamagic', arcanum: 'Mystic Arcanum', strikes: 'Blessed Strikes', fury: 'Elemental Fury', affinity: 'Elemental Affinity', discoveries: 'Magical Discoveries', prey: 'Hunter’s Prey', tactics: 'Defensive Tactics', kit: 'Starting equipment', castline: 'Lineage spells cast with', castfeat: 'Feat spells cast with', cantrip: 'High Elf cantrip', warrior: 'Warrior cantrips', lessons: 'Lessons of the First Ones', lessons2: 'Lessons of the First Ones, again', initiate2: 'Second Magic Initiate', initiate3: 'Third Magic Initiate', tome: 'Book of Shadows', book: 'Also in the spellbook', mastered: 'Spell Mastery', signature: 'Signature Spells',
 };
 
 /**
@@ -322,7 +338,8 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
    * chosen by `suits`. `only`: what is not open is not taken at all, and the choice is made as if nothing were kept.
    * @param {string} id @param {number} count @param {string[]} options
    * @param {(options: string[], count: number) => string[]} suits
-   * @param {{ only?: boolean, amiss?: (chosen: string[]) => string[] }} [how]
+   * `any`: there is no number to have: as many as are chosen. `label`: what an option is called in the list to choose from, where that is more than its name.
+   * @param {{ only?: boolean, any?: boolean, amiss?: (chosen: string[]) => string[], label?: (id: string) => string }} [how]
    */
   const choose = (id, count, options, suits, how = {}) => {
     const table = CHOICE_TABLES[id];
@@ -331,7 +348,7 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
     const byHand = asked.length > 0;
     const chosen = byHand ? asked : suits(options, count).slice(0, count);
     const wrong = byHand ? [...new Set([...chosen.filter((each) => !options.includes(each)), ...(how.amiss?.(chosen) ?? [])])] : [];
-    picks.push({ id, label: CHOICE_LABELS[/** @type {keyof typeof CHOICE_LABELS} */ (id)], count, options: options.map((each) => ({ id: each, name: table[each].name })), chosen, names: chosen.map((each) => table[each].name), byHand, wrong });
+    picks.push({ id, label: CHOICE_LABELS[/** @type {keyof typeof CHOICE_LABELS} */ (id)], count: how.any ? chosen.length : count, options: options.map((each) => ({ id: each, name: how.label?.(each) ?? table[each].name })), chosen, names: chosen.map((each) => table[each].name), byHand, wrong });
     return chosen;
   };
   /** Chosen by the leaning, where the things have one; and by the seed, where they have none. */
@@ -355,11 +372,19 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
   // A Hunter's Prey, at ranger level 3, and Defensive Tactics, at 7.
   const prey = classId === 'ranger' && level >= 3 ? PREY[/** @type {keyof typeof PREY} */ (choose('prey', 1, Object.keys(PREY), bySeed('prey'))[0])] : null;
   const tactic = classId === 'ranger' && level >= 7 ? TACTICS[/** @type {keyof typeof TACTICS} */ (choose('tactics', 1, Object.keys(TACTICS), bySeed('tactics'))[0])] : null;
-  // Starting equipment: the class's and the background's, each the equipment (A) unless gold is chosen.
-  const kitChoice = choose('kit', 1, ['a', 'b', ...(KITS_C[/** @type {keyof typeof KITS_C} */ (classId)] ? ['c'] : [])], () => ['a'], { only: true })[0];
-  const packChoice = choose('pack', 1, ['a', 'b'], () => ['a'])[0];
   /** Which weapons the class is trained with: its own, or all of them by its order. */
   const training = sacred && 'martial' in sacred ? 'martial' : cls.weapons;
+  /** The armor the class is trained with (and Shields, where it is): its own, and what its order adds. */
+  const trains = [...cls.trains, ...(sacred && 'armor' in sacred ? [sacred.armor] : [])];
+  // Magic items, for one who starts above level 1: as many Common and Uncommon as the level gives, each any of its
+  // rarity. Left to the ring, one this character can attune to, by the seed (they have no leaning). One that asks
+  // for attunement by somebody else may be had, and is said to.
+  const itemsDue = at(STARTING_ITEMS, level) ?? { common: 0, uncommon: 0 };
+  const mayAttune = (/** @type {string} */ id) => { const by = ITEMS[id].attune; return !by || by === true || (by === 'spellcaster' ? !!CASTING[classId] : by.includes(classId)); };
+  const magic = Object.entries(ITEM_SLOTS)
+    .filter(([slot, rarity]) => (Number(slot.at(-1)) || 1) <= itemsDue[/** @type {'common' | 'uncommon'} */ (rarity)])
+    .flatMap(([slot]) => choose(slot, 1, Object.keys(CHOICE_TABLES[slot]), (options) => bySeed(slot)(options.filter(mayAttune), 1), { amiss: (chosen) => chosen.filter((id) => !mayAttune(id)) }));
+  const has = (/** @type {string} */ id) => magic.includes(id);
 
   // Abilities: the class's own two come first, then whatever the leaning favors.
   const want = Object.fromEntries(ABILITIES.map((a) => [a, dot(lean, ABILITY_LEAN[a])]));
@@ -447,6 +472,9 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
   for (const to of [boonTo, boonTo2].filter(Boolean)) scores[to] = Math.max(scores[to], Math.min(boon?.cap ?? 30, scores[to] + 1));
   // And at 20, for those who have it, four more to two abilities.
   if (level >= 20) for (const a of CAPSTONE[classId] ?? []) scores[a] = Math.min(25, scores[a] + 4);
+  // Gauntlets of Ogre Power and a Headband of Intellect: the score is 19 while they are worn, where it was less.
+  if (has('gauntlets-of-ogre-power')) scores.str = Math.max(scores.str, 19);
+  if (has('headband-of-intellect')) scores.int = Math.max(scores.int, 19);
   const mods = Object.fromEntries(ABILITIES.map((a) => [a, modifier(scores[a])]));
 
   // Feats: the background's, and for a species that gives one, an origin feat: the one chosen by
@@ -547,37 +575,60 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
     ...(classId === 'monk' ? choose('craft', 1, Object.keys(CHOICE_TABLES.craft), bySeed('craft')).map((id) => CHOICE_TABLES.craft[id].name) : []),
   ].filter((tool, i, all) => all.indexOf(tool) === i);
 
-  // A weapon the class is trained with that suits the stronger arm. A kept one may be anything:
-  // it is used without the training, and said to be so.
+  // Starting equipment: the class's and the background's own (the book's choice A; its gold in their place is not offered).
+  // A fighter alone has a second set (B), the lighter one: left to the ring, it is theirs where Dexterity is the stronger.
+  const kitChoice = classId in KITS_B ? choose('kit', 1, ['a', 'b'], () => [mods.dex > mods.str ? 'b' : 'a'])[0] : 'a';
+  const classGear = kitChoice === 'b' && classId in KITS_B ? KITS_B[/** @type {keyof typeof KITS_B} */ (classId)] : KITS[classId];
+  const backgroundGear = KITS[backgroundId];
+  /** The armor and weapons in the starting equipment. */
+  const owned = gearIn(classGear);
+  const ownedWeapons = [...new Set([...owned.weapons, ...gearIn(backgroundGear).weapons])];
+
+  // Armor: any may be worn, and what it does to one not trained with it is said. Left to the ring it is the
+  // armor in the starting equipment.
+  const armorId = choose('armor', 1, Object.keys(ARMOR), () => [owned.armor],
+    { amiss: (chosen) => chosen.filter((id) => 'kind' in ARMOR[id] && !trains.includes(ARMOR[id].kind)) })[0];
+  const armor = ARMOR[armorId], bare = armor === ARMOR.none;
+  const armorTrained = bare || trains.includes(armor.kind);
+  /** A Shield asked for by hand, before the weapon is known: a monk's own way of fighting needs none. */
+  const shieldAsked = (kept.shield ?? '').split('.').find((id) => Object.hasOwn(CHOICE_TABLES.shield, id)) === 'shield';
+  // A monk's Martial Arts, Unarmored Defense and Unarmored Movement hold in no armor and with no Shield.
+  const monkish = classId === 'monk' && bare && !shieldAsked;
+
+  // The weapon in hand. Left to the ring, it is one from the starting equipment that suits the stronger arm (and
+  // not one for two hands where a Shield is carried). A kept one may be anything: it is used without the training, and said to be so.
   // A monk's own weapons (Simple Melee weapons, and Martial Melee weapons that are Light) may use Dexterity,
   // and the Martial Arts die where it is more than the weapon's own.
-  const monkWeapon = (/** @type {{ m?: boolean, l?: boolean, r?: boolean }} */ w) => classId === 'monk' && !w.r && (!w.m || !!w.l);
+  const monkWeapon = (/** @type {{ m?: boolean, l?: boolean, r?: boolean }} */ w) => monkish && !w.r && (!w.m || !!w.l);
+  // Finesse: the better of Strength and Dexterity. Otherwise Dexterity for a Ranged weapon and Strength for a Melee one, thrown or not.
   const arm = (/** @type {string} */ id) => {
     const w = WEAPONS[id];
-    if (w.r) return 'dex';
-    return (w.f || monkWeapon(w)) && mods.dex > mods.str ? 'dex' : 'str';
+    if (w.f || monkWeapon(w)) return mods.dex > mods.str ? 'dex' : 'str';
+    return w.r ? 'dex' : 'str';
   };
   const best = Math.max(mods.str, mods.dex);
+  const handedOut = Object.keys(WEAPONS).filter((id) => Object.hasOwn(WEAPON_LEAN, id));
+  const oneHanded = (/** @type {string[]} */ ids, /** @type {boolean} */ shielded) => { const fit = ids.filter((id) => !(shielded && WEAPONS[id].two)); return fit.length ? fit : ids; };
+  const inKit = ownedWeapons.filter((id) => handedOut.includes(id));
   const weaponId = kept.weapon ?? pick(
-    Object.keys(WEAPONS).filter((id) => trained(training, WEAPONS[id]) && !(cls.shield && WEAPONS[id].two)),
+    // (Every class's equipment holds a weapon; were one to hold none, any the class is trained with.)
+    oneHanded(inKit.length ? inKit : handedOut.filter((id) => trained(training, WEAPONS[id])), owned.shield),
     WEAPON_LEAN, lean, seed, (id) => (mods[arm(id)] === best ? 0.25 : 0),
   );
-  const weapon = WEAPONS[weaponId], swing = mods[arm(weaponId)];
-  const skilled = trained(training, weapon);
-  const mean = (/** @type {string} */ dice) => { const [n, sides] = dice.split('d').map(Number); return (n * (sides + 1)) / 2; };
-  const fistDie = /** @type {string} */ (at(MARTIAL_ARTS, level));
-  const weaponDie = monkWeapon(weapon) && mean(fistDie) > mean(weapon.dmg) ? fistDie : weapon.dmg;
+  const weapon = WEAPONS[weaponId];
   // Weapon Mastery: kinds of weapon whose mastery property they can use. A barbarian's are Melee weapons,
   // a fighter's any, the others' those they are trained with. The weapon in hand first, then what suits.
   const masterCount = at(MASTERY_COUNT[/** @type {keyof typeof MASTERY_COUNT} */ (classId)] ?? [], level) ?? 0;
   const masterable = Object.keys(WEAPONS).filter((id) => (classId === 'barbarian' ? !WEAPONS[id].r : classId === 'fighter' || trained(training, WEAPONS[id])));
   const mastered = masterCount ? choose('mastery', masterCount, masterable,
-    (options, count) => [...(options.includes(weaponId) ? [weaponId] : []), ...pickSome(options.filter((id) => id !== weaponId), WEAPON_LEAN, lean, seed, count)]) : [];
+    (options, count) => [...(options.includes(weaponId) ? [weaponId] : []), ...pickSome(options.filter((id) => id !== weaponId && handedOut.includes(id)), WEAPON_LEAN, lean, seed, count)]) : [];
   const mastery = (/** @type {string} */ id) => MASTERIES[WEAPON_MASTERY[/** @type {keyof typeof WEAPON_MASTERY} */ (id)]].name;
 
-  // Armor; the shield stays behind when the weapon needs both hands.
-  const armor = ARMOR[cls.light && mods.dex > mods.str ? cls.light : cls.armor];
-  const shield = !!cls.shield && !weapon.two;
+  // A Shield: left to the ring, the one in the starting equipment,
+  // and it stays behind when the weapon in hand needs both hands. Its 2 count only for one trained with Shields.
+  const shield = choose('shield', 1, Object.keys(CHOICE_TABLES.shield), () => [owned.shield && !weapon.two ? 'shield' : 'none'],
+    { amiss: (chosen) => chosen.filter((id) => id === 'shield' && (!trains.includes('shield') || !!weapon.two)) })[0] === 'shield';
+  const shieldCounts = shield && trains.includes('shield');
   // Fighting Styles: for a bow, Archery; for a weapon in both hands, Great Weapon Fighting; else Defense.
   // A Champion's second, at level 7, is whichever of Defense and Two-Weapon Fighting is left.
   // Chosen by hand, they are whatever was chosen.
@@ -586,21 +637,76 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
     const first = weapon.r ? 'archery' : weapon.two ? 'great-weapon' : 'defense';
     return [first, first === 'defense' ? 'two-weapon' : 'defense'];
   }).map((id) => STYLES[/** @type {keyof typeof STYLES} */ (id)].name) : [];
-  const bare = armor === ARMOR.none;
-  // A Draconic sorcerer's scales: 10 and both Dexterity and Charisma, in no armor.
+  // Armor Class, one way at a time: the armor's own number, with as much of the Dexterity modifier as it lets
+  // count (none of it in Heavy armor, a poor one neither); or in no armor 10 and Dexterity, and with them a
+  // barbarian's Constitution (a Shield or not), a monk's Wisdom (with no Shield), or the Charisma of a Draconic sorcerer's scales.
   const scaled = classId === 'sorcerer' && level >= 3;
-  const armorClass = armor.base + Math.min(mods.dex, armor.dex) + (cls.unarmored ? mods[cls.unarmored] : 0) + (shield ? 2 : 0)
-    + (scaled ? mods.cha : 0) + (styles.includes('Defense') && !bare ? 1 : 0);
-  const toHit = swing + (skilled ? PROFICIENCY : 0) + (styles.includes('Archery') && weapon.r ? 2 : 0);
+  const unarmored = bare && cls.unarmored && !(classId === 'monk' && shield) ? cls.unarmored : '';
+  const scales = scaled && bare;
+  const armorClass = armor.base + (armor.dex ? Math.min(mods.dex, armor.dex) : 0) + (unarmored ? mods[unarmored] : 0) + (scales ? mods.cha : 0)
+    + (shieldCounts ? SHIELD + (has('shield-1') ? 1 : 0) : 0) + (styles.includes('Defense') && !bare ? 1 : 0) + (has('cloak-of-protection') ? 1 : 0);
+
+  // An attack with a weapon: the arm's modifier, the Proficiency Bonus where they are trained with it, and 2 more
+  // with a Ranged weapon for Archery. The damage is the weapon's die (a blowgun's is 1) and the same modifier.
+  const mean = (/** @type {string} */ dice) => { const [n, sides] = dice.split('d').map(Number); return sides ? (n * (sides + 1)) / 2 : n; };
+  const fistDie = /** @type {string} */ (at(MARTIAL_ARTS, level));
+  const dieOf = (/** @type {Record<string, any>} */ w, /** @type {string} */ own) => (monkWeapon(w) && mean(fistDie) > mean(own) ? fistDie : own);
+  const attackWith = (/** @type {string} */ id) => {
+    // Bracers of Archery: proficiency with the Longbow and Shortbow, and 2 more damage with them. A +1 weapon is the one in hand: 1 more to hit and for damage.
+    const braced = has('bracers-of-archery') && (id === 'longbow' || id === 'shortbow'), plus = has('weapon-1') && id === weaponId ? 1 : 0;
+    const w = WEAPONS[id], a = arm(id), skilled = trained(training, w) || braced;
+    // Heavy: Disadvantage on attack rolls with a Melee weapon under Strength 13, or a Ranged one under Dexterity 13.
+    const unwieldy = !!w.heavy && scores[w.r ? 'dex' : 'str'] < 13;
+    return {
+      id, name: `${w.name}${plus ? ', +1' : ''}`, toHit: mods[a] + (skilled ? PROFICIENCY : 0) + (styles.includes('Archery') && w.r ? 2 : 0) + plus, die: dieOf(w, w.dmg), modifier: mods[a] + plus + (braced ? 2 : 0), type: w.type, trained: skilled,
+      ...(plus ? { magicBonus: plus } : {}),
+      ability: a, properties: weaponProperties(w), ...(w.v ? { versatile: dieOf(w, w.v) } : {}), ...(w.range || w.thrown ? { range: (w.range ?? w.thrown).slice(0, 2) } : {}),
+      ...(mastered.includes(id) ? { mastery: mastery(id) } : {}), unwieldy,
+    };
+  };
+  /** An attack in a few words: what is rolled to hit and for damage, and what else the weapon does. */
+  const brief = (/** @type {ReturnType<typeof attackWith>} */ a) => [
+    `${signed(a.toHit)} to hit`, `${a.die}${a.modifier ? signed(a.modifier) : ''} ${a.type}${a.versatile ? ` (${a.versatile}${a.modifier ? signed(a.modifier) : ''} in two hands)` : ''}`,
+    ...a.properties, ...(a.mastery ? [`mastery ${a.mastery}`] : []), ...(a.trained ? [] : ['not trained']), ...(a.unwieldy ? ['Disadvantage to hit (Heavy)'] : []),
+  ].join(', ');
+  // The weapons carried, the one in hand first: left to the ring, those of the starting equipment. By hand, any
+  // of the Weapons table and any number, each listed with this character's own numbers; past a few they are named and given no attack.
+  const carried = choose('carried', Infinity, Object.keys(WEAPONS), () => [...new Set([weaponId, ...ownedWeapons])],
+    { any: true, amiss: (chosen) => chosen.filter((id) => id !== weaponId).slice(MOST_CARRIED - 1), label: (id) => `${WEAPONS[id].name}: ${brief(attackWith(id))}` });
+  const attacks = [...new Set([weaponId, ...carried])].slice(0, MOST_CARRIED).map(attackWith);
+  const [inHand] = attacks;
+  // What is worn or carried and is not in the starting equipment.
+  const besides = [
+    ...(bare || armorId === owned.armor ? [] : [armor.name]), ...(shield && !owned.shield ? ['Shield'] : []),
+    ...attacks.filter((a) => !ownedWeapons.includes(a.id)).map((a) => a.name),
+  ];
+  const swift = at(SWIFT[classId] ?? [], level) ?? 0;
+  // A barbarian's Fast Movement and a ranger's Roving are lost in Heavy armor; a monk's Unarmored Movement in any armor or with a Shield.
+  const swiftHolds = classId === 'monk' ? bare && !shield : armor.kind !== 'heavy';
+  // Mithral Armor (Medium or Heavy, and not Hide) has no Strength to ask for and no Disadvantage on Stealth.
+  const mithral = has('mithral-armor') && (armor.kind === 'medium' || armor.kind === 'heavy') && armorId !== 'hide';
+  const slowed = 'str' in armor && scores.str < armor.str && !mithral;
+  /** What the armor and the Shield do to this wearer besides the Armor Class, each as a sentence. */
+  const armorNotes = [
+    ...(armorTrained ? [] : [`No training with ${ARMOR_KINDS[armor.kind]} armor: Disadvantage on any D20 Test that involves Strength or Dexterity, and no spells can be cast.`]),
+    ...(shield && !shieldCounts ? ['No training with Shields: it adds nothing to Armor Class.'] : []),
+    ...(shield && weapon.two ? [`The ${weapon.name} needs both hands: the Shield is not held while it is used.`] : []),
+    ...(slowed ? [`Strength under ${armor.str}: Speed is 10 feet less.`] : []),
+    ...('loud' in armor && !mithral ? ['Disadvantage on Dexterity (Stealth) checks.'] : []),
+    ...(classId === 'monk' && !(bare && !shield) ? [`Martial Arts, Unarmored Defense${level >= 2 ? ' and Unarmored Movement' : ''} need no armor and no Shield.`] : []),
+    ...(swift && classId !== 'monk' && !swiftHolds ? [`${classId === 'barbarian' ? 'Fast Movement' : 'Roving'} gives no more Speed in Heavy armor.`] : []),
+  ];
 
   // Saving throws: the class's two; all six for a monk from level 14 (Disciplined Survivor); Wisdom and Charisma
   // too for a rogue from 15 (Slippery Mind). A paladin's Aura of Protection, from 6, adds to every one of them.
   const saves = classId === 'monk' && level >= 14 ? [...ABILITIES] : classId === 'rogue' && level >= 15 ? [...new Set([...cls.saves, 'wis', 'cha'])] : cls.saves;
   const aura = classId === 'paladin' && level >= 6 ? Math.max(1, mods.cha) : 0;
+  // A Cloak of Protection: 1 more to Armor Class and to every saving throw.
+  const cloaked = has('cloak-of-protection') ? 1 : 0;
   // What the class's features come to in numbers at this level.
-  const attacks = at(ATTACKS[classId] ?? [], level) ?? 1;
+  const attackCount = at(ATTACKS[classId] ?? [], level) ?? 1;
   const play = [];
-  if (attacks > 1) play.push(`${attacks} attacks with the Attack action`);
+  if (attackCount > 1) play.push(`${attackCount} attacks with the Attack action`);
   if (classId === 'barbarian') play.push(`Rage: ${at(RAGES, level)} a day, +${at(RAGE_DAMAGE, level)} damage`);
   if (classId === 'bard') play.push(`Bardic Inspiration: ${at(INSPIRATION_DIE, level)}, ${Math.max(1, mods.cha)} uses`);
   if (CHANNEL[classId] && at(CHANNEL[classId], level)) play.push(`Channel Divinity: ${at(CHANNEL[classId], level)} uses`);
@@ -651,9 +757,11 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
   // Spells. A caster's own: cantrips, and prepared spells of every level it has slots for, as many
   // as its table gives at this level; or exactly those kept by hand that are on its list, however many.
   const casting = CASTING[classId];
+  // A Wand of the War Mage, +1: 1 more to spell attack rolls.
+  const warMage = has('wand-of-the-war-mage-1') ? 1 : 0;
   const bonus = (/** @type {string} */ a) => ({
-    ability: ABILITY_NAMES[a], attack: signed(mods[a] + PROFICIENCY), save: String(8 + mods[a] + PROFICIENCY),
-    abilityId: a, attackBonus: mods[a] + PROFICIENCY, saveDC: 8 + mods[a] + PROFICIENCY,
+    ability: ABILITY_NAMES[a], attack: signed(mods[a] + PROFICIENCY + warMage), save: String(8 + mods[a] + PROFICIENCY),
+    abilityId: a, attackBonus: mods[a] + PROFICIENCY + warMage, saveDC: 8 + mods[a] + PROFICIENCY,
   });
   const known = new Set();
   let spells = null;
@@ -661,7 +769,7 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
   // druid's are those of a kind of land.
   // A species' lineage or legacy: its spells are had already, so the class need not choose them.
   // Armor that asks for more Strength than its wearer has slows them by 10 feet.
-  let speed = species.speed + (at(SWIFT[classId] ?? [], level) ?? 0) - ('str' in armor && scores.str < armor.str ? 10 : 0);
+  let speed = species.speed + (swiftHolds ? swift : 0) - (slowed ? 10 : 0);
   // A ranger climbs and swims as fast as they walk from level 6 (Roving).
   const roving = classId === 'ranger' && level >= 6;
   const lineage = LINEAGES[speciesId];
@@ -882,28 +990,35 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
   const resistances = [...new Set([
     ...(species.resist ?? []), ...(dragonKind ? [dragonKind.damage] : []), ...(choice?.resist ? [choice.resist] : []),
     ...(land && level >= 10 ? [land.resist] : []), ...(affinity ? [affinity.name] : []),
+    // Boots of the Winterlands and a Ring of Warmth: Cold. A Brooch of Shielding: Force.
+    ...(has('boots-of-the-winterlands') || has('ring-of-warmth') ? ['Cold'] : []), ...(has('brooch-of-shielding') ? ['Force'] : []),
   ])];
   // The starting kit, with the kinds chosen named in it: a bard's instrument (the first of the three), a monk's tool, a soldier's gaming set.
   const named = (/** @type {string} */ id) => picks.find((made) => made.id === id)?.names[0];
-  const classKit = (kitChoice === 'c' ? KITS_C[/** @type {keyof typeof KITS_C} */ (classId)] : kitChoice === 'b' ? KITS_B[/** @type {keyof typeof KITS_B} */ (classId)] : KITS[classId])
+  const classKit = classGear
     .replace('a Musical Instrument', named('instruments') ?? 'a Musical Instrument').replace("Artisan's Tools or a Musical Instrument", named('craft') ?? "Artisan's Tools or a Musical Instrument");
-  const backgroundKit = (packChoice === 'b' ? KITS_B[/** @type {keyof typeof KITS_B} */ (backgroundId)] : KITS[backgroundId]).replace('Gaming Set', named('gaming') ? `Gaming Set (${named('gaming')})` : 'Gaming Set');
+  const backgroundKit = backgroundGear.replace('Gaming Set', named('gaming') ? `Gaming Set (${named('gaming')})` : 'Gaming Set');
+  // From level 5 nothing is said of it: one who has come that far has the gold for any of it (the owner, 2026-12-11).
+  const moreKit = besides.length && level < ANY_GEAR_FROM ? `Besides, and not in the starting equipment: ${besides.join(', ')}` : '';
+  const magicKit = magic.length ? `Magic items: ${magic.map((id) => ITEMS[id].name).join('; ')}` : '';
   const traits = [...species.traits, ...(level >= 5 && species.at5 ? [species.at5] : [])];
   const featureNames = [...new Set([...gained, ...(subclass ? upTo(gains.subclass.features) : [])])];
   return {
     /**
      * The same character as plain values, not words for a page: what `format.js` writes down.
-     * `weapon.modifier` is added to the damage die. `slots`: spell slots by spell level, where there are any.
+     * `attacks`: one for each weapon carried, the one in hand first (`weapon` is that one). `modifier` is added to the damage
+     * die; `versatile` is the die in two hands. `slots`: spell slots by spell level, where there are any.
      */
     raw: {
       names: { species: species.name, class: cls.name, background: background.name, alignment: ALIGNMENTS[alignmentId].name, lineage: choice?.name ?? '', subclass },
       size, scores, mods, proficiency: PROFICIENCY, hitDie: cls.die, hitPoints, armorClass, speed, roving,
-      saves, saveBonus: aura, initiative, passivePerception: passive, skillBonuses, skills: [...skills].sort(), expertise: [...expert].sort(), tools, languages, feats, traits, senses, resistances,
+      saves, saveBonus: aura + cloaked, initiative, passivePerception: passive, skillBonuses, skills: [...skills].sort(), expertise: [...expert].sort(), tools, languages, feats, traits, senses, resistances,
       masteries: mastered.map((id) => ({ weapon: WEAPONS[id].name, property: mastery(id) })),
       features: featureNames.map((name) => (name === 'Epic Boon' && boon ? `Epic Boon: ${boon.name}` : name)), styles,
-      weapon: { id: weaponId, name: weapon.name, toHit, die: weaponDie, modifier: swing, type: weapon.type, trained: skilled },
-      armor: armor === ARMOR.none ? '' : armor.name, shield,
-      kit: [classKit, backgroundKit],
+      weapon: inHand, attacks,
+      armor: bare ? '' : armor.name, armorId, armorKind: bare ? '' : armor.kind, armorTrained, shield, armorNotes,
+      kit: [classKit, backgroundKit, ...(moreKit ? [moreKit] : []), ...(magicKit ? [magicKit] : [])],
+      magicItems: magic.map((id) => ({ id, name: ITEMS[id].name, kind: ITEMS[id].kind, rarity: ITEMS[id].rarity, attunement: !!ITEMS[id].attune, description: `${ITEMS[id].text}${ITEMS[id].more ? ' …' : ''}` })),
       slots: casting ? gains.casting.slots[level - 1] : null, pact: !!casting?.pact,
     },
     /** The choices, as they would be kept. */
@@ -955,7 +1070,7 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
         return times > 1 ? `${name} (${times} times)` : name;
       }).join(', '),
     play: play.join('. '),
-    kit: `${cls.name}: ${classKit}. ${background.name}: ${backgroundKit}.`,
+    kit: `${cls.name}: ${classKit}. ${background.name}: ${backgroundKit}.${moreKit ? ` ${moreKit}.` : ''}${magicKit ? ` ${magicKit}.` : ''}`,
     name,
     kind,
     line,
@@ -972,15 +1087,20 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
     hitPoints: String(hitPoints),
     armorClass: String(armorClass),
     speed: `${speed} feet${roving ? ', and as many to climb and to swim' : ''}`,
-    saves: saves.map((a) => `${a.toUpperCase()} ${signed(mods[a] + PROFICIENCY + aura)}`).join(', '),
+    saves: saves.map((a) => `${a.toUpperCase()} ${signed(mods[a] + PROFICIENCY + aura + cloaked)}`).join(', '),
     skills: [...skills].sort().map((skill) => `${skill} ${signed(skillBonuses[skill])}${expert.includes(skill) ? ' (Expertise)' : ''}`).join(', '),
     otherSkills: SKILLS.filter((skill) => !skills.includes(skill)).map((skill) => `${skill} ${signed(skillBonuses[skill])}`).join(', '),
     initiative: signed(initiative),
     passive: String(passive),
-    weaponDetail: `${signed(toHit)} to hit, ${weaponDie}${swing ? signed(swing) : ''} ${weapon.type}`
-      + (mastered.includes(weaponId) ? `. Mastery: ${mastery(weaponId)}` : '')
-      + (skilled ? '' : `. Not a weapon a ${cls.name.toLowerCase()} is trained with.`),
-    armor: armor.name + (cls.unarmored ? ' (Unarmored Defense)' : scaled ? ' (Draconic Resilience)' : '') + (shield ? ' and a shield' : ''),
+    weaponDetail: `${signed(inHand.toHit)} to hit, ${inHand.die}${inHand.modifier ? signed(inHand.modifier) : ''} ${inHand.type}`
+      + (inHand.versatile ? ` (${inHand.versatile}${inHand.modifier ? signed(inHand.modifier) : ''} in two hands)` : '')
+      + (inHand.properties.length ? `. ${inHand.properties.join(', ')}` : '')
+      + (inHand.mastery ? `. Mastery: ${inHand.mastery}` : '')
+      + (inHand.trained ? '' : `. Not a weapon a ${cls.name.toLowerCase()} is trained with.`)
+      + (inHand.unwieldy ? `. Heavy: Disadvantage on attack rolls under ${weapon.r ? 'Dexterity' : 'Strength'} 13.` : ''),
+    /** Every weapon carried, each with its numbers. */
+    weapons: attacks.map((a) => `${a.name}: ${brief(a)}.`).join(' '),
+    armor: [armor.name + (unarmored ? ' (Unarmored Defense)' : scales ? ' (Draconic Resilience)' : '') + (shield ? ' and a Shield' : '') + '.', ...armorNotes].join(' '),
     feats: feats.join(', '),
   };
 }

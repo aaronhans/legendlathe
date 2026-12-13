@@ -6,11 +6,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generate } from '../src/make.js';
+import { ARMOR, WEAPONS, CLASSES, KITS, weaponProperties, gearIn } from '../src/srd.js';
+import { WEAPON_MASTERY, MASTERIES } from '../src/choices.js';
+import { toCharacter } from '../src/format.js';
+import { ART, artOf } from '../src/art.js';
+import { existsSync } from 'node:fs';
 import { SPELLS } from '../src/spells.js';
 
 /** A character of a class at a level, with Constitution 14 and nothing that raises it: an orc acolyte whose Strength, the highest, takes the Ability Score Improvements. */
 // (A cleric here is a Protector and a druid a Warden, the orders that add no cantrip, so that the class tables are met as they stand.)
-const of = (cls, level, kept = {}) => generate({ brawn: 1 }, 1, 7, { class: cls, species: 'orc', background: 'acolyte', scores: '15.10.14.10.10.10', ...(cls === 'cleric' ? { order: 'protector' } : cls === 'druid' ? { order: 'warden' } : {}), ...kept }, level);
+// (And the magic items of a higher start are ones that change no number, unless a test says which: a Potion of Healing and Bags of Holding.)
+const of = (cls, level, kept = {}) => generate({ brawn: 1 }, 1, 7, { class: cls, species: 'orc', background: 'acolyte', scores: '15.10.14.10.10.10', common: 'potion-of-healing', common2: 'potion-of-healing', uncommon: 'bag-of-holding', uncommon2: 'bag-of-holding', uncommon3: 'bag-of-holding', uncommon4: 'bag-of-holding', ...(cls === 'cleric' ? { order: 'protector' } : cls === 'druid' ? { order: 'warden' } : {}), ...kept }, level);
 
 test('rules: Proficiency Bonus by level', () => {
   for (const [level, bonus] of [[1, 2], [3, 2], [4, 2], [5, 3], [8, 3], [9, 4], [11, 4], [13, 5], [17, 6], [20, 6]]) assert.equal(of('fighter', level).raw.proficiency, bonus, `level ${level}`);
@@ -374,16 +380,19 @@ test('rules: hit points rolled after level 1 take the place of the fixed value, 
   assert.deepEqual(of('wizard', 3, { hp: '8.2' }).hp.wrong, [8]);
 });
 
-test('rules: starting equipment may be gold in its place', () => {
-  assert.deepEqual(of('wizard', 1, { kit: 'b', pack: 'b' }).raw.kit, ['55 GP', '50 GP']);
-  assert.equal(of('fighter', 1, { kit: 'c' }).raw.kit[0], '155 GP');
+test('rules: starting equipment is the class’s and the background’s own, and a fighter has a second set', () => {
+  assert.deepEqual(of('wizard', 1).raw.kit.slice(0, 2), ["2 Daggers, Arcane Focus (Quarterstaff), Robe, Spellbook, Scholar's Pack, 5 GP", "Calligrapher's Supplies, Book (prayers), Holy Symbol, Parchment (10 sheets), Robe, 8 GP"]);
+  assert.ok(of('fighter', 1, { kit: 'a' }).raw.kit[0].startsWith('Chain Mail'));
   assert.ok(of('fighter', 1, { kit: 'b' }).raw.kit[0].startsWith('Studded Leather Armor'));
-  // Only a fighter has a C: for another it is not taken.
-  assert.ok(of('wizard', 1, { kit: 'c' }).raw.kit[0].startsWith('2 Daggers'));
+  // Gold in place of equipment is not offered (the owner, 2026-12-11): nobody but a fighter has the choice at all, and what a link says of it for another is passed over.
+  for (const cls of ['wizard', 'paladin', 'rogue']) assert.equal(of(cls, 1, { kit: 'b' }).picks.some((pick) => pick.id === 'kit'), false, cls);
+  assert.ok(of('wizard', 1, { kit: 'b' }).raw.kit[0].startsWith('2 Daggers'));
+  assert.deepEqual(of('fighter', 1).picks.find((pick) => pick.id === 'kit').options.map((option) => option.id), ['a', 'b']);
   // The kinds chosen are named in the kit.
   assert.ok(of('bard', 1, { instruments: 'lute.drum.flute' }).raw.kit[0].includes('Lute'));
   assert.ok(of('fighter', 1, { background: 'soldier', gaming: 'dice' }).raw.kit[1].includes('Gaming Set (Dice'));
 });
+
 
 test('rules: Grappler in place of an Ability Score Improvement or an Epic Boon', () => {
   // The fighter here has Strength 15: at level 4, Grappler and one point to Strength.
@@ -466,4 +475,182 @@ test('rules: a second Magic Initiate, a High Elf’s cantrip, and the ability su
 test('rules: a Hunter’s Prey at ranger level 3 and Defensive Tactics at 7', () => {
   const has = (level, id) => of('ranger', level).picks.some((pick) => pick.id === id);
   assert.deepEqual([has(2, 'prey'), has(3, 'prey'), has(6, 'tactics'), has(7, 'tactics')], [false, true, false, true]);
+});
+
+// Armor and weapons: read from the Weapons and Armor tables, "Armor Training", the weapon properties and each class's Core Traits table on 2026-12-10.
+
+test('rules: the Weapons table and the Armor table are whole', () => {
+  assert.equal(Object.keys(WEAPONS).length, 38);
+  assert.equal(Object.keys(ARMOR).length, 12 + 1);
+  for (const id of Object.keys(WEAPONS)) assert.ok(MASTERIES[WEAPON_MASTERY[id]], `${id} has a mastery property`);
+  // A line of each kind, as the table prints it.
+  const line = (id) => `${WEAPONS[id].name}: ${WEAPONS[id].dmg} ${WEAPONS[id].type}; ${weaponProperties(WEAPONS[id]).join(', ') || 'none'}; ${MASTERIES[WEAPON_MASTERY[id]].name}`;
+  assert.equal(line('spear'), 'Spear: 1d6 piercing; Thrown (Range 20/60), Versatile (1d8); Sap');
+  assert.equal(line('heavyCrossbow'), 'Heavy Crossbow: 1d10 piercing; Ammunition (Range 100/400; Bolt), Heavy, Loading, Two-Handed; Push');
+  assert.equal(line('whip'), 'Whip: 1d4 slashing; Finesse, Reach; Slow');
+  assert.equal(line('blowgun'), 'Blowgun: 1 piercing; Ammunition (Range 25/100; Needle), Loading; Vex');
+  assert.equal(line('morningstar'), 'Morningstar: 1d8 piercing; none; Sap');
+  // What the starting equipment holds is found in its words.
+  assert.deepEqual(gearIn(KITS.paladin), { armor: 'chainMail', shield: true, weapons: ['javelin', 'longsword'] });
+  assert.deepEqual(gearIn(KITS.druid), { armor: 'leather', shield: true, weapons: ['quarterstaff', 'sickle'] });
+  assert.deepEqual(gearIn('150 GP'), { armor: 'none', shield: false, weapons: [] });
+});
+
+test('rules: Armor Class in each kind of armor, and a Shield', () => {
+  // A fighter is trained with all of it (here with Archery, so that Defense adds nothing). Dexterity 16 (+3): all of it in Light armor, 2 of it in Medium, none in Heavy.
+  const ac = (armor, scores = '10.16.10.10.10.10', more = {}) => of('fighter', 1, { scores, armor, shield: 'none', weapon: 'longsword', style: 'archery', ...more }).raw.armorClass;
+  assert.deepEqual(['none', 'padded', 'leather', 'studded'].map((id) => ac(id)), [13, 14, 14, 15]);
+  assert.deepEqual(['hide', 'chainShirt', 'scaleMail', 'breastplate', 'halfPlate'].map((id) => ac(id)), [14, 15, 16, 16, 17]);
+  assert.deepEqual(['ringMail', 'chainMail', 'splint', 'plate'].map((id) => ac(id)), [14, 16, 17, 18]);
+  // A poor Dexterity (8, −1) counts in Light and Medium armor and not in Heavy.
+  assert.deepEqual(['leather', 'chainShirt', 'chainMail'].map((id) => ac(id, '10.8.10.10.10.10')), [10, 12, 16]);
+  // A Shield is 2 more for one trained with Shields, and nothing for one who is not.
+  assert.equal(ac('chainMail', undefined, { shield: 'shield' }), 18);
+  const wizard = (shield) => of('wizard', 1, { armor: 'none', shield, weapon: 'dagger' });
+  assert.equal(wizard('shield').raw.armorClass, wizard('none').raw.armorClass);
+  assert.match(wizard('shield').armor, /No training with Shields/);
+});
+
+test('rules: who is trained with which armor, and what the lack of it does', () => {
+  const trained = (cls, armor, more = {}) => of(cls, 1, { armor, ...more }).raw.armorTrained;
+  const table = { barbarian: 'LM', bard: 'L', cleric: 'LMH', druid: 'LM', fighter: 'LMH', monk: '', paladin: 'LMH', ranger: 'LM', rogue: 'L', sorcerer: '', warlock: 'L', wizard: '' };
+  // (`of` makes a cleric a Protector, with Heavy armor, and a druid a Warden, with Medium.)
+  for (const [cls, has] of Object.entries(table)) assert.equal([['L', 'leather'], ['M', 'hide'], ['H', 'plate']].filter(([, armor]) => trained(cls, armor)).map(([kind]) => kind).join(''), has, cls);
+  assert.equal(trained('cleric', 'plate', { order: 'thaumaturge' }), false);
+  assert.equal(trained('druid', 'hide', { order: 'magician' }), false);
+  for (const [cls, { trains }] of Object.entries(CLASSES)) assert.equal(trains.includes('shield'), ['barbarian', 'cleric', 'druid', 'fighter', 'paladin', 'ranger'].includes(cls), `${cls} and Shields`);
+  // It is said, not refused; and the armor still counts.
+  const wizard = of('wizard', 1, { armor: 'plate' });
+  assert.equal(wizard.raw.armorClass, 18);
+  assert.match(wizard.armor, /No training with Heavy armor: Disadvantage on any D20 Test that involves Strength or Dexterity, and no spells can be cast\./);
+  assert.deepEqual(wizard.picks.find((pick) => pick.id === 'armor').wrong, ['plate']);
+  assert.match(wizard.armor, /Disadvantage on Dexterity \(Stealth\) checks/);
+});
+
+test('rules: Unarmored Defense, Draconic Resilience and the Speed a class adds, in armor and with a Shield', () => {
+  // A barbarian keeps Unarmored Defense behind a Shield, and loses it in armor.
+  const barbarian = (more) => of('barbarian', 5, { scores: '15.14.16.10.10.10', rises: 'int.int', weapon: 'handaxe', ...more }).raw;
+  assert.equal(barbarian({ armor: 'none', shield: 'shield' }).armorClass, 10 + 2 + 3 + 2);
+  assert.equal(barbarian({ armor: 'hide', shield: 'none' }).armorClass, 12 + 2);
+  // Fast Movement: 10 feet more, but not in Heavy armor (and Plate slows one of Strength under 15 besides).
+  assert.equal(barbarian({ armor: 'hide' }).speed, 40);
+  assert.equal(barbarian({ armor: 'ringMail' }).speed, 30);
+  assert.equal(barbarian({ armor: 'plate', scores: '14.14.16.10.10.10' }).speed, 20);
+  // A monk's Unarmored Defense and Unarmored Movement need no armor and no Shield; so do Dexterity and the Martial Arts die with a Monk weapon.
+  const monk = (more) => of('monk', 2, { scores: '10.16.10.10.14.10', background: 'soldier', raise: 'str.con', weapon: 'club', ...more }).raw;
+  assert.deepEqual([monk({}).armorClass, monk({}).speed, monk({}).weapon.ability, monk({}).weapon.die], [10 + 3 + 2, 40, 'dex', '1d6']);
+  assert.deepEqual([monk({ shield: 'shield' }).armorClass, monk({ shield: 'shield' }).speed, monk({ shield: 'shield' }).weapon.ability, monk({ shield: 'shield' }).weapon.die], [10 + 3, 30, 'str', '1d4']);
+  assert.deepEqual([monk({ armor: 'leather' }).armorClass, monk({ armor: 'leather' }).speed], [11 + 3, 30]);
+  // A Draconic sorcerer's scales: 10, Dexterity and Charisma in no armor; the armor's own number in armor.
+  const sorcerer = (armor) => of('sorcerer', 3, { scores: '10.14.10.10.10.16', background: 'soldier', raise: 'str.con', armor }).raw.armorClass;
+  assert.deepEqual([sorcerer('none'), sorcerer('leather')], [10 + 2 + 3, 11 + 2]);
+  // A ranger's Roving, from level 6, likewise gives nothing in Heavy armor.
+  assert.deepEqual(['studded', 'ringMail'].map((armor) => of('ranger', 6, { armor }).raw.speed), [40, 30]);
+});
+
+test('rules: an attack with each weapon carried, and what its properties do', () => {
+  const fighter = of('fighter', 1, { scores: '16.14.10.10.10.10', weapon: 'longsword', carried: 'longsword.javelin.longbow.dagger.blowgun', mastery: 'longsword.longbow.dagger' });
+  const by = Object.fromEntries(fighter.raw.attacks.map((a) => [a.id, a]));
+  assert.deepEqual(fighter.raw.attacks.map((a) => a.id), ['longsword', 'javelin', 'longbow', 'dagger', 'blowgun']);
+  // Versatile: the greater die in two hands. Thrown: the same arm as in the hand, and a range.
+  assert.deepEqual([by.longsword.toHit, by.longsword.die, by.longsword.versatile, by.longsword.modifier, by.longsword.mastery], [3 + 2, '1d8', '1d10', 3, 'Sap']);
+  assert.deepEqual([by.javelin.ability, by.javelin.toHit, by.javelin.range], ['str', 5, [30, 120]]);
+  // A Ranged weapon goes by Dexterity; a Finesse one by the better of the two.
+  assert.deepEqual([by.longbow.ability, by.longbow.toHit, by.longbow.range], ['dex', 2 + 2, [150, 600]]);
+  assert.equal(by.dagger.ability, 'str');
+  // In the file: an attack for each, a roll to hit and for damage for each, and the damage in two hands; a blowgun's 1 is a die of one side.
+  const file = toCharacter(fighter);
+  assert.deepEqual(file.attacks.map((a) => a.weapon), ['longsword', 'javelin', 'longbow', 'dagger', 'blowgun']);
+  const dice = Object.fromEntries(file.rolls.map((roll) => [roll.id, roll.dice]));
+  assert.deepEqual([dice['attack-longsword'], dice['damage-longsword'], dice['damage-longsword-two-hands'], dice['attack-longbow'], dice['damage-blowgun']], ['1d20+5', '1d8+3', '1d10+3', '1d20+4', '1d1+2']);
+  assert.deepEqual(file.attacks[0].damage, { dice: '1d8', modifier: 3, type: 'slashing', versatile: '1d10' });
+  // Heavy: Disadvantage on attack rolls with a Melee weapon under Strength 13, or a Ranged one under Dexterity 13.
+  const weak = of('fighter', 1, { scores: '12.12.10.10.10.10', weapon: 'greatsword', carried: 'greatsword.longbow.rapier' }).raw.attacks;
+  assert.deepEqual(weak.map((a) => a.unwieldy), [true, true, false]);
+  assert.deepEqual(of('fighter', 1, { scores: '13.13.10.10.10.10', weapon: 'greatsword', carried: 'greatsword.longbow' }).raw.attacks.map((a) => a.unwieldy), [false, false]);
+  // A Shield and a weapon for two hands are said not to go together.
+  assert.match(of('fighter', 1, { weapon: 'greatsword', shield: 'shield' }).armor, /needs both hands/);
+});
+
+test('rules: left to the ring, what is worn and carried is what the starting equipment holds', () => {
+  for (const cls of Object.keys(CLASSES)) for (const seed of [1, 2, 3, 4, 5, 6]) for (const lean of [{ brawn: 1 }, { grace: 1 }, { arcane: 1, sea: 0.5 }]) {
+    const c = generate(lean, 1, seed, { class: cls });
+    const said = `${cls} ${seed} ${JSON.stringify(lean)}: ${c.kit}`;
+    assert.equal(c.raw.kit.length, 2, said);
+    for (const attack of c.raw.attacks) assert.ok(c.raw.kit.join(', ').includes(attack.name), `${attack.name}: ${said}`);
+    if (c.raw.armor) assert.ok(c.raw.kit[0].includes(c.raw.armor), said);
+    assert.equal(c.raw.shield && !c.raw.kit[0].includes('Shield'), false, said);
+    assert.ok(c.raw.armorTrained && c.raw.attacks.every((a) => a.trained), said);
+  }
+  // What is chosen besides is named beside it.
+  assert.equal(of('fighter', 1, { armor: 'plate', kit: 'a' }).raw.kit[2], 'Besides, and not in the starting equipment: Plate Armor');
+});
+
+test('every weapon and armor has its picture, but the two the owner left out, and every picture listed is there', () => {
+  // (The owner, 2026-12-10: none for the musket and the pistol.)
+  assert.deepEqual(Object.keys(WEAPONS).filter((id) => !artOf('weapons', id)), ['musket', 'pistol']);
+  assert.deepEqual(Object.keys(ARMOR).filter((id) => !artOf('armor', id)), ['none']);
+  assert.ok(artOf('armor', 'shield'));
+  for (const [kind, ids] of Object.entries(ART)) for (const id of ids) assert.ok(existsSync(new URL(`../${artOf(kind, id)}`, import.meta.url)), `${kind} ${id}`);
+});
+
+// Magic items: "Starting Equipment at Higher Levels" and "Magic Items A–Z", read on 2026-12-11.
+
+test('rules: the magic items a character starts with above level 1, by the level', () => {
+  const slots = (level) => of('fighter', level).picks.filter((pick) => /^(un)?common\d?$/.test(pick.id)).map((pick) => pick.id);
+  assert.deepEqual(slots(1), []);
+  for (const level of [2, 4]) assert.deepEqual(slots(level), ['common'], `level ${level}`);
+  for (const level of [5, 10]) assert.deepEqual(slots(level), ['common', 'uncommon'], `level ${level}`);
+  for (const level of [11, 16]) assert.deepEqual(slots(level), ['common', 'common2', 'uncommon', 'uncommon2', 'uncommon3'], `level ${level}`);
+  for (const level of [17, 20]) assert.deepEqual(slots(level), ['common', 'common2', 'uncommon', 'uncommon2', 'uncommon3', 'uncommon4'], `level ${level}`);
+  // Left to the ring, one this character can attune to; one for somebody else may be had by hand, and is said to.
+  for (let seed = 1; seed < 40; seed++) assert.notEqual(generate({ brawn: 1 }, 1, seed, { class: 'fighter' }, 10).chosen.uncommon, 'wand-of-web');
+  assert.deepEqual(of('fighter', 10, { uncommon: 'wand-of-web' }).picks.find((pick) => pick.id === 'uncommon').wrong, ['wand-of-web']);
+  assert.deepEqual(of('wizard', 10, { uncommon: 'wand-of-web' }).picks.find((pick) => pick.id === 'uncommon').wrong, []);
+  // In the file: each with the SRD's words.
+  const file = toCharacter(of('fighter', 10, { common: 'potion-of-healing', uncommon: 'cloak-of-protection' }));
+  assert.deepEqual(file.magicItems.map((item) => [item.id, item.name, item.rarity, item.attunement]), [['potion-of-healing', 'Potion of Healing', 'common', false], ['cloak-of-protection', 'Cloak of Protection', 'uncommon', true]]);
+  assert.equal(file.magicItems[1].description, 'You gain a +1 bonus to Armor Class and saving throws while you wear this cloak.');
+  assert.equal(toCharacter(of('fighter', 1)).magicItems, undefined);
+});
+
+test('rules: what a magic item adds to the numbers', () => {
+  const base = { scores: '14.14.14.10.10.10', weapon: 'longsword', carried: 'longsword.longbow', armor: 'chainMail', shield: 'shield', style: 'archery', common: 'potion-of-healing' };
+  const fighter = (uncommon) => of('fighter', 5, { ...base, uncommon });
+  const plain = fighter('bag-of-holding').raw;
+  const dice = (c) => Object.fromEntries(toCharacter(c).rolls.map((roll) => [roll.id, roll.dice]));
+  // A +1 weapon is the one in hand: 1 more to hit and for damage, and so named.
+  const sword = fighter('weapon-1');
+  assert.deepEqual([sword.raw.weapon.name, sword.raw.weapon.toHit - plain.weapon.toHit, sword.raw.weapon.modifier - plain.weapon.modifier], ['Longsword, +1', 1, 1]);
+  assert.deepEqual([sword.raw.attacks[1].toHit, sword.raw.attacks[1].modifier], [plain.attacks[1].toHit, plain.attacks[1].modifier]);
+  // (Strength 16 by level 5, with the improvement of level 4: +3, the Proficiency Bonus of 3, and the weapon's 1.)
+  assert.deepEqual([dice(sword)['attack-longsword'], dice(sword)['damage-longsword'], dice(sword)['damage-longsword-two-hands']], ['1d20+7', '1d8+4', '1d10+4']);
+  // A +1 Shield: 1 more Armor Class than the Shield's own 2. A Cloak of Protection: 1 more Armor Class and 1 more to every saving throw.
+  assert.equal(fighter('shield-1').raw.armorClass, plain.armorClass + 1);
+  assert.equal(of('fighter', 5, { ...base, shield: 'none', uncommon: 'shield-1' }).raw.armorClass, plain.armorClass - 2);
+  const cloak = fighter('cloak-of-protection');
+  assert.equal(cloak.raw.armorClass, plain.armorClass + 1);
+  const added = (roll) => Number(/[+-]\d+$/.exec(roll)?.[0] ?? 0);
+  for (const save of ['save-str', 'save-wis', 'save-int']) assert.equal(added(dice(cloak)[save]), added(dice(fighter('bag-of-holding'))[save]) + 1, save);
+  // Gauntlets of Ogre Power: Strength 19 where it was less, and nothing where it was more. A Headband of Intellect: Intelligence 19.
+  assert.deepEqual([fighter('gauntlets-of-ogre-power').raw.scores.str, fighter('gauntlets-of-ogre-power').raw.weapon.toHit], [19, 4 + 3]);
+  assert.equal(of('fighter', 5, { ...base, scores: '18.14.14.10.10.10', rises: 'str.str', uncommon: 'gauntlets-of-ogre-power' }).raw.scores.str, 20);
+  assert.equal(fighter('headband-of-intellect').raw.scores.int, 19);
+  // Bracers of Archery: 2 more damage with a Longbow or a Shortbow, and proficiency with them.
+  assert.equal(fighter('bracers-of-archery').raw.attacks[1].modifier, plain.attacks[1].modifier + 2);
+  assert.equal(of('wizard', 5, { weapon: 'longbow', uncommon: 'bracers-of-archery' }).raw.weapon.trained, true);
+  // Mithral Armor: no Strength asked for, and no Disadvantage on Stealth.
+  const weak = (uncommon) => of('paladin', 5, { scores: '8.10.14.10.10.15', armor: 'chainMail', uncommon });
+  assert.deepEqual([weak('bag-of-holding').raw.speed, weak('mithral-armor').raw.speed], [20, 30]);
+  assert.doesNotMatch(weak('mithral-armor').armor, /Stealth|Speed/);
+  // A Wand of the War Mage, +1: 1 more to spell attack rolls.
+  const mage = (uncommon) => of('wizard', 5, { uncommon }).spells.attackBonus;
+  assert.equal(mage('wand-of-the-war-mage-1'), mage('bag-of-holding') + 1);
+  // Boots of the Winterlands: Resistance to Cold damage.
+  assert.ok(fighter('boots-of-the-winterlands').raw.resistances.includes('Cold'));
+});
+
+test('rules: from level 5 nothing is said of gear that is not in the starting equipment', () => {
+  assert.match(of('fighter', 4, { armor: 'plate' }).kit, /not in the starting equipment: Plate Armor/);
+  assert.doesNotMatch(of('fighter', 5, { armor: 'plate' }).kit, /not in the starting equipment/);
 });

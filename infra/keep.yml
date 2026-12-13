@@ -4,14 +4,16 @@
 # NOT YET DEPLOYED. Written from the documentation; expect to fix something the first time.
 # To deploy (the owner does this), from the root of the repo:
 #
-#   rm -rf build && mkdir -p build/keep build/src build/docs \
-#     && cp keep/core.js keep/handler.js keep/lambda.mjs build/keep/ \
-#     && cp src/*.js build/src/ && cp docs/character.schema.json build/docs/ && cp package.json build/
+#   npm run package:keep       (makes build/: the function's files, the generator and the schema)
 #   aws cloudformation package --template-file infra/keep.yml \
 #     --s3-bucket <a bucket for deploy packages> --output-template-file build/keep.packaged.yml
 #   aws cloudformation deploy --template-file build/keep.packaged.yml \
 #     --stack-name legend-lathe-keep --capabilities CAPABILITY_IAM \
 #     --parameter-overrides SiteUrl=https://legendlathe.ink/ MayAsk=https://legendlathe.ink
+#
+# After that first time, a merge to main replaces the function's code by itself
+# (.github/workflows/deploy.yml): give infra/site.yml the FunctionArn output, and the repository
+# the FunctionName. Deploy this stack by hand again only when this file changes.
 #
 # Then write the stack's two outputs into the site: KeepUrl is `KEEP` in src/settings.js, and the host
 # of KeptUrl is one the table must be told it may fetch from.
@@ -190,3 +192,9 @@ Outputs:
   KeptUrl:
     Description: Where kept characters are served from. The table must be told it may fetch from this host.
     Value: !Sub 'https://${Served.DomainName}'
+  FunctionName:
+    Description: GitHub repository variable KEEP_FUNCTION, so that a deploy replaces the function's code.
+    Value: !Ref Keep
+  FunctionArn:
+    Description: Give this to infra/site.yml as DeployFunctionArn, so that the deploy role may replace the function's code.
+    Value: !GetAtt Keep.Arn

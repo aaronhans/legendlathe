@@ -20,7 +20,7 @@
   & .warn { color: var(--ember-hot); }
   & .warn:empty { display: none; }
 
-  /* What each one is: plain words to open, not a plate of iron. */
+  /* "All …": plain words to open, not a plate of iron. */
   & .what > summary, & .what[open] > summary {
     display: list-item;
     padding: 0.1rem 0;
@@ -67,7 +67,7 @@
 /*
  * A choice and the words that say what it is: the words beside the choice where there is
  * room, each row's words starting at the same line; beneath it where there is not.
- * "What each … is" stays right under the choice, however long the words run; opened,
+ * "All …" stays right under the choice, however long the words run; opened,
  * it takes the whole width.
  */
 .sheet .says { margin-block-start: 0.3rem; }
@@ -223,3 +223,25 @@ body.done #mode { display: none; }
 .sheet .chosen-row .count { color: var(--ash-quiet); }
 .sheet .chosen-row fieldset { margin: 0.6rem 0; padding: 0.4rem 0.8rem 0.6rem; border: 1px solid var(--iron-edge); border-radius: 2px; }
 .sheet .chosen-row legend { padding-inline: 0.4rem; font-family: var(--carved); letter-spacing: 0.04em; color: var(--brass); }
+
+/* A weapon's or an armor's picture (`art/`): white lines on nothing, shown in the color of the text. One with no picture keeps its room in a list. */
+.sheet .art { flex: none; display: inline-block; inline-size: 2.75rem; block-size: 2.75rem; background: var(--ash); mask: center / contain no-repeat; -webkit-mask: center / contain no-repeat; }
+.sheet .art.none { background: none; }
+/* Beside what is said of the thing chosen: the picture at the left of the words. */
+.sheet .says.pictured { display: grid; grid-template-columns: auto 1fr; column-gap: 0.8rem; align-items: start; }
+.sheet .says > .art { grid-row: 1 / span 3; inline-size: 3.5rem; block-size: 3.5rem; }
+.sheet .says > .art.none { display: none; }
+.sheet #p-carried { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.5rem 1rem; }
+.sheet #p-carried .check { align-items: center; }
+
+/* A species in the SRD's own words: paragraphs, a list of options, a table or two. */
+.sheet .srd { & p, & ul { margin-block: 0 0.45rem; } & ul { padding-inline-start: 1.1rem; }
+  & table { margin-block: 0.2rem 0.6rem; border-collapse: collapse; font-size: inherit; }
+  & caption { text-align: start; font-family: var(--carved); letter-spacing: 0.04em; color: var(--brass); }
+  & th, & td { padding: 0.15rem 0.8rem 0.15rem 0; text-align: start; vertical-align: top; border-block-end: 1px solid var(--iron-edge); }
+  & th { color: var(--ash); font-weight: 600; }
+  & b { color: var(--ash); } }
+
+/* In an open list drawn by the page, a picture is no taller than a line or two; where the browser draws the list, it shows none. */
+.sheet option > .art { inline-size: 2rem; block-size: 2rem; }
+@supports not (appearance: base-select) { .sheet option > .art { display: none; } }
