@@ -63,8 +63,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      # The fast tests need no packages. (The browser tests borrow Playwright from Mapfix on
-      # the owner's machine, and are not run here.)
+      # The fast tests need no packages. (The browser tests need Playwright and a
+      # browser, and are not run here.)
       - run: npm test
         env:
           FUZZ: 2000

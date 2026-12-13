@@ -14,7 +14,8 @@ npm run test:browser     # the page in a real browser (Playwright); starts its o
 ```
 
 The page needs no packages: it is plain HTML, CSS and JavaScript modules. The one package is
-Playwright, for the browser tests only (`npm install`).
+Playwright, for the browser tests only (`npm install`, then `npx playwright install chromium`
+for the browser itself).
 
 ## Where things are
 

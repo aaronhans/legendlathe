@@ -1,7 +1,7 @@
 # Keeping characters: one function behind an HTTP API, a private bucket for the files, and CloudFront
 # to serve them. Characters are kept for good (the owner, 2026-12-09): nothing here removes one.
 #
-# NOT YET DEPLOYED. Written from the documentation; expect to fix something the first time.
+# Deployed 2026-12-12 as `legend-lathe-keep` in us-west-2 (give every command below `--region us-west-2`).
 # To deploy (the owner does this), from the root of the repo:
 #
 #   npm run package:keep       (makes build/: the function's files, the generator and the schema)

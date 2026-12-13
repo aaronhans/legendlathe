@@ -2,7 +2,7 @@
 # role that lets this repository's GitHub Actions publish to it (the pages, and the keeping function's code). After Mapfix's
 # `infra/site.yml`, less what is Mapfix's alone.
 #
-# NOT YET DEPLOYED. Must be created in us-east-1: CloudFront only accepts certificates from there.
+# Deployed 2026-12-12 as `legendlathe-site`. Must be created in us-east-1: CloudFront only accepts certificates from there.
 # To deploy (the owner does this, once; again only when this file changes):
 #
 #   aws cloudformation deploy --region us-east-1 --template-file infra/site.yml \
