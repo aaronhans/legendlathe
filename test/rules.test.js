@@ -5,9 +5,10 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { generate } from '../src/make.js';
+import { generate, RING_WEAPONS } from '../src/make.js';
 import { ARMOR, WEAPONS, CLASSES, KITS, weaponProperties, gearIn } from '../src/srd.js';
-import { WEAPON_MASTERY, MASTERIES } from '../src/choices.js';
+import { WEAPON_MASTERY, MASTERIES, BLASTS, SPEARS, ITEM_ROLLS } from '../src/choices.js';
+import { ITEMS } from '../src/items.js';
 import { toCharacter } from '../src/format.js';
 import { ART, artOf } from '../src/art.js';
 import { existsSync } from 'node:fs';
@@ -233,6 +234,15 @@ test('rules: a ranger is 10 feet quicker from level 6 (Roving)', () => {
   assert.equal(of('ranger', 6).raw.speed, 40);
 });
 
+test('rules: a Thief climbs as fast as they walk from rogue level 3 (Second-Story Work), and does not swim so', () => {
+  // Found 2026-12-13 by the accuracy pass: the file gave a Climb Speed to a ranger of level 6 only.
+  for (let level = 1; level <= 20; level++) for (const species of ['human', 'goliath']) {
+    const speed = toCharacter(of('rogue', level, { species })).speed;
+    assert.deepEqual([speed.climb, speed.swim], [level >= 3 ? speed.walk : undefined, undefined], `rogue ${level}, ${species}`);
+  }
+  assert.equal(toCharacter(of('fighter', 10)).speed.climb, undefined);
+});
+
 test('rules: a barbarian has one more skill from level 3 (Primal Knowledge), and a College of Lore bard three more (Bonus Proficiencies)', () => {
   assert.equal(of('barbarian', 3).skillChoice.allowed, of('barbarian', 2).skillChoice.allowed + 1);
   assert.equal(of('bard', 3).skillChoice.allowed, of('bard', 2).skillChoice.allowed + 3);
@@ -262,6 +272,35 @@ test('rules: the spells a class feature always has prepared', () => {
   }
   // The prepared spells are as many as the table gives, besides.
   assert.equal(of('ranger', 1).spells.prepared.length, 2);
+});
+
+test('rules: a monk has an Unarmed Strike among the attacks, with the Martial Arts die and the better of Strength and Dexterity', () => {
+  // The accuracy pass, 2026-12-13: Martial Arts is built on the Unarmed Strike, and the file had none.
+  for (const [level, die] of [[1, '1d6'], [4, '1d6'], [5, '1d8'], [10, '1d8'], [11, '1d10'], [17, '1d12']]) for (const scores of ['10.16.14.10.14.10', '16.10.14.10.14.10']) {
+    const c = of('monk', level, { scores, species: 'human', background: 'sage' }), file = toCharacter(c), strike = file.attacks.at(-1), best = Math.max(c.raw.mods.str, c.raw.mods.dex);
+    assert.deepEqual([strike.name, strike.weapon, strike.bonus, strike.damage.dice, strike.damage.modifier, strike.damage.type, strike.proficient], ['Unarmed Strike', 'unarmed-strike', best + c.raw.proficiency, die, best, 'bludgeoning', true], `monk ${level} ${scores}`);
+    assert.equal(c.raw.mods[strike.ability], best);
+    assert.deepEqual(file.rolls.filter((roll) => roll.id.endsWith('unarmed-strike')).map((roll) => roll.kind), ['attack', 'damage']);
+    assert.ok(!c.raw.kit.join(' ').includes('Unarmed'), 'an Unarmed Strike is not carried');
+  }
+  // In armor it is anybody's: Strength, and 1 and the modifier. Nobody else has one among the attacks.
+  const armored = toCharacter(of('monk', 5, { scores: '10.16.14.10.14.10', armor: 'leather', species: 'human', background: 'sage' })).attacks.at(-1);
+  assert.deepEqual([armored.ability, armored.damage.dice, armored.damage.modifier], ['str', '1', 0]);
+  for (const cls of Object.keys(CLASSES).filter((id) => id !== 'monk')) assert.ok(!toCharacter(of(cls, 5)).attacks.some((a) => a.weapon === 'unarmed-strike'), cls);
+});
+
+test('rules: Pact of the Blade makes the Melee weapon in hand the pact weapon: trained with it, and Charisma where that is the better', () => {
+  // The accuracy pass, 2026-12-13: the invocation did nothing to an attack.
+  const warlock = (invocations, weapon, carried = weapon) => of('warlock', 5, { scores: '10.12.14.10.10.17', species: 'human', background: 'sage', invocations, weapon, carried }).raw;
+  const plain = warlock('eldritch-mind', 'longsword').attacks[0], pact = warlock('pact-of-the-blade', 'longsword').attacks[0];
+  assert.deepEqual([plain.ability, plain.trained, pact.ability, pact.trained], ['str', false, 'cha', true]);
+  const raw = warlock('pact-of-the-blade', 'longsword');
+  assert.deepEqual([pact.toHit, pact.modifier], [raw.mods.cha + raw.proficiency, raw.mods.cha]);
+  // Not a Ranged weapon, and not one that is only carried.
+  assert.equal(warlock('pact-of-the-blade', 'longbow').attacks[0].ability, 'dex');
+  assert.equal(warlock('pact-of-the-blade', 'dagger', 'dagger.longsword').attacks[1].ability, 'str');
+  // Where Strength or Dexterity is the better, that is used.
+  assert.equal(of('warlock', 5, { scores: '17.10.14.10.10.12', species: 'human', background: 'sage', invocations: 'pact-of-the-blade', weapon: 'longsword' }).raw.attacks[0].ability, 'str');
 });
 
 test('rules: a monk uses Dexterity and the Martial Arts die with Monk weapons only', () => {
@@ -411,6 +450,43 @@ test('rules: Grappler in place of an Ability Score Improvement or an Epic Boon',
   assert.ok(!['improvement', 'grappler'].includes(of('fighter', 19).boon.id));
 });
 
+test('rules: in place of an Ability Score Improvement, any feat they qualify for: an Origin feat, or a Fighting Style feat for one with that feature', () => {
+  // The accuracy pass, 2026-12-13: only Grappler was offered ("or another feat of your choice for which you qualify"). By hand only.
+  const plain = of('fighter', 4), amiss = (c) => c.improvements.amiss;
+  assert.ok(plain.improvements.points.every((to) => ['str', 'dex', 'con', 'int', 'wis', 'cha'].includes(to)), 'the ring takes the points');
+  // Alert: no point, the Proficiency Bonus on Initiative. (An orc acolyte has it from nowhere else.)
+  const alert = of('fighter', 4, { rises: 'alert.feat' });
+  assert.deepEqual([alert.chosen.rises, alert.raw.scores, alert.raw.initiative, amiss(alert)], ['alert.feat', of('fighter', 3).raw.scores, plain.raw.mods.dex + plain.raw.proficiency, []]);
+  assert.ok(alert.raw.feats.includes('Alert') && toCharacter(alert).feats.includes('Alert'));
+  // Skilled: three more skills, and it may be had again. Savage Attacker: a name only.
+  assert.equal(of('fighter', 4, { rises: 'skilled.feat' }).skillChoice.allowed, plain.skillChoice.allowed + 3);
+  assert.equal(of('fighter', 6, { rises: 'skilled.feat.skilled.feat' }).skillChoice.allowed, plain.skillChoice.allowed + 6);
+  assert.deepEqual(amiss(of('fighter', 6, { rises: 'skilled.feat.skilled.feat' })), []);
+  assert.ok(of('fighter', 4, { rises: 'savage-attacker.feat' }).raw.feats.includes('Savage Attacker'));
+  // Magic Initiate: two cantrips and a level 1 spell of its list. One only this way; and not a list had already (an acolyte's is Cleric).
+  const initiate = of('fighter', 4, { rises: 'magic-initiate-wizard.feat' }).extras.find((extra) => extra.source === 'Magic Initiate (Wizard)');
+  assert.deepEqual(initiate.spells.map((id) => SPELLS[id].level), [0, 0, 1]);
+  assert.ok(initiate.spells.every((id) => SPELLS[id].classes.includes('wizard')));
+  const two = of('fighter', 6, { rises: 'magic-initiate-wizard.feat.magic-initiate-druid.feat' });
+  assert.deepEqual([amiss(two).length, two.raw.feats.includes('Magic Initiate (Druid)'), two.chosen.rises], [1, false, 'magic-initiate-wizard.feat.magic-initiate-druid.feat']);
+  assert.equal(amiss(of('fighter', 4, { rises: 'magic-initiate-cleric.feat' })).length, 1);
+  // A feat had already is said to be, and counts once.
+  const twice = of('fighter', 4, { background: 'criminal', scores: '15.10.14.10.10.10', rises: 'alert.feat' });
+  assert.deepEqual([amiss(twice), twice.raw.feats.filter((feat) => feat === 'Alert').length, twice.raw.initiative], [['Alert can be taken only once.'], 1, twice.raw.mods.dex + twice.raw.proficiency]);
+  // A Fighting Style feat: with the class's own, and what it does. It needs the feature (a paladin has it from level 2, a wizard never).
+  const archer = of('fighter', 4, { style: 'defense', rises: 'archery.feat', weapon: 'longbow', carried: 'longbow' });
+  assert.deepEqual([archer.raw.styles, archer.raw.weapon.toHit, amiss(archer)], [['Defense', 'Archery'], archer.raw.mods.dex + archer.raw.proficiency + 2, []]);
+  assert.deepEqual(toCharacter(archer).fightingStyles, ['Defense', 'Archery']);
+  assert.equal(archer.chosen.style, 'defense');
+  assert.deepEqual(amiss(of('fighter', 4, { style: 'defense', rises: 'defense.feat' })), ['Defense can be taken only once.']);
+  const wizard = of('wizard', 4, { rises: 'defense.feat', armor: 'leather' });
+  assert.deepEqual([amiss(wizard), wizard.raw.styles], [['Defense needs the Fighting Style feature.'], ['Defense']]);
+  assert.deepEqual([plain.improvements.feats.some((feat) => feat.style), of('wizard', 4).improvements.feats.some((feat) => feat.style), of('paladin', 4).improvements.feats.some((feat) => feat.style)], [true, false, true]);
+  // A feat and then points; and what is left of a feat when the first of the two is changed back to an ability goes where the ring would put it.
+  assert.equal(of('fighter', 6, { rises: 'alert.feat.con.con' }).raw.scores.con, plain.raw.scores.con + 2);
+  assert.equal(of('fighter', 4, { rises: 'con.feat' }).chosen.rises, 'con.str');
+});
+
 test('rules: Blessed Warrior and Druidic Warrior give two cantrips in place of a Fighting Style feat', () => {
   const paladin = of('paladin', 2, { style: 'blessed-warrior' });
   const cantrips = paladin.extras.find((extra) => extra.source === 'Blessed Warrior').spells;
@@ -457,6 +533,23 @@ test('rules: what a warlock’s invocations give, and what they need', () => {
   assert.deepEqual(warlock('agonizing-blast', { spells: 'mage-hand.minor-illusion.hex' }).picks.find((pick) => pick.id === 'invocations').wrong, ['agonizing-blast']);
   assert.deepEqual(warlock('agonizing-blast', { spells: 'chill-touch.minor-illusion.hex' }).picks.find((pick) => pick.id === 'invocations').wrong, []);
   assert.ok(warlock('agonizing-blast').spells.cantrips.includes('eldritch-blast'));
+  // One taken a second time is for a different cantrip, so two that fit must be known (found 2026-12-13: the ring gave Eldritch Spear twice
+  // to a warlock whose only other damaging cantrip was Chill Touch, which is Touch). Eldritch Spear's must reach 10 feet: Eldritch Blast, Poison Spray.
+  const wrong = (invocations, spells) => warlock(invocations, spells ? { spells } : {}).picks.find((pick) => pick.id === 'invocations').wrong;
+  assert.deepEqual(wrong('eldritch-spear.eldritch-spear-2', 'eldritch-blast.chill-touch.hex'), ['eldritch-spear-2']);
+  assert.deepEqual(wrong('eldritch-spear.eldritch-spear-2', 'eldritch-blast.poison-spray.hex'), []);
+  assert.deepEqual(wrong('eldritch-spear', 'chill-touch.true-strike.hex'), ['eldritch-spear']);
+  assert.deepEqual(wrong('agonizing-blast.agonizing-blast-2', 'eldritch-blast.chill-touch.hex'), []);
+  assert.deepEqual(wrong('agonizing-blast.agonizing-blast-2', 'eldritch-blast.mage-hand.hex'), ['agonizing-blast-2']);
+  // Left to the ring, at every level and many seeds: as many cantrips that fit as the invocations taken ask for.
+  for (let level = 1; level <= 20; level++) for (let seed = 1; seed <= 60; seed++) {
+    const made = generate({ shadow: 1, arcane: 1 }, 1, seed, { class: 'warlock' }, level), said = `warlock ${level}, seed ${seed}`;
+    const taken = made.chosen.invocations.split('.').filter(Boolean), cantrips = [...made.spells.cantrips, ...made.extras.flatMap((extra) => extra.spells)];
+    assert.deepEqual(made.picks.find((pick) => pick.id === 'invocations').wrong, [], said);
+    for (const [name, fit] of [['agonizing-blast', BLASTS], ['repelling-blast', BLASTS], ['eldritch-spear', SPEARS]]) {
+      assert.ok(cantrips.filter((id) => fit.includes(id)).length >= taken.filter((id) => id.startsWith(name)).length, `${said}: ${name} with ${cantrips}`);
+    }
+  }
 });
 
 test('rules: a second Magic Initiate, a High Elf’s cantrip, and the ability such spells are cast with', () => {
@@ -577,7 +670,15 @@ test('rules: left to the ring, what is worn and carried is what the starting equ
     const c = generate(lean, 1, seed, { class: cls });
     const said = `${cls} ${seed} ${JSON.stringify(lean)}: ${c.kit}`;
     assert.equal(c.raw.kit.length, 2, said);
-    for (const attack of c.raw.attacks) assert.ok(c.raw.kit.join(', ').includes(attack.name), `${attack.name}: ${said}`);
+    // (A monk's Unarmed Strike is an attack and no thing carried.)
+    for (const attack of c.raw.attacks.filter((a) => a.id !== 'unarmed-strike')) assert.ok(c.raw.kit.join(', ').includes(attack.name), `${attack.name}: ${said}`);
+    // Left to the ring, a tool chosen is not one the background gave already, and a mastery is of a weapon carried while there is one
+    // unmastered (the accuracy pass, 2026-12-13: a monk's tool was the Acolyte's own, and every rogue had mastered a Hand Crossbow they had not).
+    assert.equal(new Set(c.raw.tools).size, c.raw.tools.length, `a tool twice: ${said}`);
+    if (cls === 'monk') assert.equal(c.raw.tools.length, 2, `${c.raw.tools}: ${said}`);
+    const carried = c.raw.attacks.map((a) => a.id), mastered = c.chosen.mastery.split('.').filter(Boolean);
+    const open = c.picks.find((pick) => pick.id === 'mastery')?.options.map((option) => option.id).filter((id) => carried.includes(id)) ?? [];
+    assert.ok(mastered.every((id) => carried.includes(id)) || open.every((id) => mastered.includes(id)), `mastered ${mastered} carrying ${carried}: ${said}`);
     if (c.raw.armor) assert.ok(c.raw.kit[0].includes(c.raw.armor), said);
     assert.equal(c.raw.shield && !c.raw.kit[0].includes('Shield'), false, said);
     assert.ok(c.raw.armorTrained && c.raw.attacks.every((a) => a.trained), said);
@@ -603,6 +704,15 @@ test('rules: the magic items a character starts with above level 1, by the level
   for (const level of [5, 10]) assert.deepEqual(slots(level), ['common', 'uncommon'], `level ${level}`);
   for (const level of [11, 16]) assert.deepEqual(slots(level), ['common', 'common2', 'uncommon', 'uncommon2', 'uncommon3'], `level ${level}`);
   for (const level of [17, 20]) assert.deepEqual(slots(level), ['common', 'common2', 'uncommon', 'uncommon2', 'uncommon3', 'uncommon4'], `level ${level}`);
+  // Left to the ring, the first Uncommon one is a magic weapon (the owner, 2026-12-13), whoever it is and at every level that has one;
+  // the SRD has no Common magic weapon, so there is none before level 5. A hand may still choose anything.
+  for (const cls of Object.keys(CLASSES)) for (let level = 1; level <= 20; level++) for (let seed = 1; seed <= 12; seed++) {
+    const made = generate({ brawn: 1 }, 1, seed, { class: cls }, level), said = `${cls} ${level}, seed ${seed}`;
+    if (level < 5) assert.equal(made.chosen.uncommon, '', said);
+    else assert.ok(RING_WEAPONS.includes(made.chosen.uncommon), `${said}: ${made.chosen.uncommon}`);
+    assert.equal(made.raw.weapon.name.endsWith(', +1'), made.chosen.uncommon === 'weapon-1', said);
+  }
+  assert.deepEqual([...new Set(Array.from({ length: 40 }, (_, seed) => generate({ brawn: 1 }, 1, seed + 1, { class: 'fighter' }, 5).chosen.uncommon))].sort(), [...RING_WEAPONS].sort());
   // Left to the ring, one this character can attune to; one for somebody else may be had by hand, and is said to.
   for (let seed = 1; seed < 40; seed++) assert.notEqual(generate({ brawn: 1 }, 1, seed, { class: 'fighter' }, 10).chosen.uncommon, 'wand-of-web');
   assert.deepEqual(of('fighter', 10, { uncommon: 'wand-of-web' }).picks.find((pick) => pick.id === 'uncommon').wrong, ['wand-of-web']);
@@ -612,6 +722,103 @@ test('rules: the magic items a character starts with above level 1, by the level
   assert.deepEqual(file.magicItems.map((item) => [item.id, item.name, item.rarity, item.attunement]), [['potion-of-healing', 'Potion of Healing', 'common', false], ['cloak-of-protection', 'Cloak of Protection', 'uncommon', true]]);
   assert.equal(file.magicItems[1].description, 'You gain a +1 bonus to Armor Class and saving throws while you wear this cloak.');
   assert.equal(toCharacter(of('fighter', 1)).magicItems, undefined);
+});
+
+test('rules: the uses of features and traits are counters in the file, with the rest that brings them back, and their dice are rolls', () => {
+  // Every number here from the class tables and the features' own words in the SRD, read 2026-12-13 (the accuracy pass: none of it was in a file).
+  // [id, how many, the rest that brings all back, how many a Short Rest brings back where that is not all]
+  const human = (cls, level, kept = {}) => of(cls, level, { species: 'human', feat: 'savage-attacker', ...kept });
+  const counted = (c) => toCharacter(c).counters.filter((k) => !/-slots|^hit-dice/.test(k.id)).map((k) => [k.id, k.max, k.rest, ...(k.shortRest ? [k.shortRest] : [])]);
+  const rolled = (c) => Object.fromEntries(toCharacter(c).rolls.filter((roll) => !/^(initiative|attack-|damage-|spell-attack|save-|skill-|check-|item-)/.test(roll.id)).map((roll) => [roll.id, `${roll.kind} ${roll.dice}`]));
+  const cases = [
+    ['barbarian', 1, [['rage', 2, 'long', 1]], {}],
+    ['barbarian', 3, [['rage', 3, 'long', 1]], { frenzy: 'damage 2d6' }],
+    ['barbarian', 9, [['rage', 4, 'long', 1]], { frenzy: 'damage 3d6' }],
+    ['cleric', 1, [], {}],
+    ['cleric', 2, [['channel-divinity', 2, 'long', 1]], {}],
+    ['cleric', 6, [['channel-divinity', 3, 'long', 1]], { 'sear-undead': 'damage 1d8' }],
+    ['druid', 1, [], {}],
+    ['druid', 2, [['wild-shape', 2, 'long', 1]], {}],
+    ['druid', 6, [['wild-shape', 3, 'long', 1]], {}],
+    ['fighter', 1, [['second-wind', 2, 'long', 1]], { 'second-wind': 'other 1d10+1' }],
+    ['fighter', 2, [['second-wind', 2, 'long', 1], ['action-surge', 1, 'short']], { 'second-wind': 'other 1d10+2' }],
+    ['fighter', 4, [['second-wind', 3, 'long', 1], ['action-surge', 1, 'short']], { 'second-wind': 'other 1d10+4' }],
+    ['fighter', 10, [['second-wind', 4, 'long', 1], ['action-surge', 1, 'short'], ['indomitable', 1, 'long']], { 'second-wind': 'other 1d10+10' }],
+    ['fighter', 17, [['second-wind', 4, 'long', 1], ['action-surge', 2, 'short'], ['indomitable', 3, 'long']], { 'second-wind': 'other 1d10+17' }],
+    ['paladin', 1, [['lay-on-hands', 5, 'long']], {}],
+    ['paladin', 3, [['channel-divinity', 2, 'long', 1], ['lay-on-hands', 15, 'long']], {}],
+    ['paladin', 11, [['channel-divinity', 3, 'long', 1], ['lay-on-hands', 55, 'long']], {}],
+    ['ranger', 1, [['favored-enemy', 2, 'long']], {}],
+    ['ranger', 5, [['favored-enemy', 3, 'long']], { 'colossus-slayer': 'damage 1d8' }],
+    ['ranger', 9, [['favored-enemy', 4, 'long']], { 'colossus-slayer': 'damage 1d8' }],
+    ['rogue', 1, [], { 'sneak-attack': 'damage 1d6' }],
+    ['rogue', 3, [], { 'sneak-attack': 'damage 2d6' }],
+    ['rogue', 10, [], { 'sneak-attack': 'damage 5d6' }],
+    ['sorcerer', 1, [['innate-sorcery', 2, 'long']], {}],
+    ['sorcerer', 2, [['innate-sorcery', 2, 'long'], ['sorcery-points', 2, 'long']], {}],
+    ['sorcerer', 10, [['innate-sorcery', 2, 'long'], ['sorcery-points', 10, 'long']], {}],
+    ['warlock', 5, [], {}],
+    ['wizard', 5, [], {}],
+  ];
+  for (const [cls, level, counters, rolls] of cases) {
+    const c = human(cls, level, cls === 'ranger' ? { prey: 'colossus' } : {});
+    assert.deepEqual(counted(c), counters, `${cls} ${level}: counters`);
+    assert.deepEqual(rolled(c), rolls, `${cls} ${level}: rolls`);
+  }
+  // Those that go by an ability: a bard's Inspiration (Charisma, once at least; a Short Rest from level 5) and its die;
+  // a monk's Focus Points, Deflect Attacks (1d10, Dexterity and the level) and Wholeness of Body (Wisdom; the Martial Arts die and Wisdom).
+  for (const [level, rest, die] of [[1, 'long', '1d6'], [4, 'long', '1d6'], [5, 'short', '1d8'], [10, 'short', '1d10']]) {
+    const bard = human('bard', level, { scores: '8.14.12.10.10.16' });
+    assert.deepEqual([counted(bard), rolled(bard)], [[['bardic-inspiration', Math.max(1, bard.raw.mods.cha), rest]], { 'bardic-inspiration': `other ${die}` }], `bard ${level}`);
+  }
+  assert.deepEqual(counted(human('bard', 1, { scores: '15.14.12.10.10.8' }))[0][1], 1, 'once at least');
+  const monk = (level) => human('monk', level, { scores: '10.16.12.10.16.8' }), added = (n) => (n > 0 ? `+${n}` : n < 0 ? `${n}` : '');
+  assert.deepEqual([counted(monk(1)), rolled(monk(1))], [[], {}]);
+  assert.deepEqual([counted(monk(2)), rolled(monk(3))], [[['focus-points', 2, 'short']], { 'deflect-attacks': `other 1d10${added(monk(3).raw.mods.dex + 3)}` }]);
+  const six = monk(6);
+  assert.deepEqual(counted(six), [['focus-points', 6, 'short'], ['wholeness-of-body', Math.max(1, six.raw.mods.wis), 'long']]);
+  assert.equal(rolled(six)['wholeness-of-body'], `other 1d8${added(six.raw.mods.wis)}`);
+  const ten = human('ranger', 10, { scores: '10.16.12.10.16.8', prey: 'horde' });
+  assert.deepEqual([counted(ten), rolled(ten)], [[['favored-enemy', 4, 'long'], ['tireless', Math.max(1, ten.raw.mods.wis), 'long']], { tireless: `other 1d8${added(ten.raw.mods.wis)}` }]);
+  // A species' traits: as many as the Proficiency Bonus. An orc's come back on a Short Rest; a dragonborn's breath is 1d10, and 2d10 from level 5.
+  const wizard = (species, level, kept = {}) => of('wizard', level, { species, ...kept });
+  assert.deepEqual(counted(wizard('dwarf', 5)), [['stonecunning', 3, 'long']]);
+  assert.deepEqual(counted(wizard('orc', 1)), [['adrenaline-rush', 2, 'short']]);
+  assert.deepEqual(counted(wizard('goliath', 9, { gift: 'stone' })), [['giant-ancestry', 4, 'long']]);
+  assert.equal(toCharacter(wizard('goliath', 9, { gift: 'stone' })).counters.at(-1).name, 'Stone’s Endurance (Stone Giant)');
+  assert.deepEqual([counted(wizard('dragonborn', 4, { ancestry: 'red' })), rolled(wizard('dragonborn', 4, { ancestry: 'red' }))], [[['breath-weapon', 2, 'long']], { 'breath-weapon': 'damage 1d10' }]);
+  assert.deepEqual([rolled(wizard('dragonborn', 5, { ancestry: 'red' })), toCharacter(wizard('dragonborn', 5, { ancestry: 'red' })).rolls.find((roll) => roll.id === 'breath-weapon').name], [{ 'breath-weapon': 'damage 2d10' }, 'Breath Weapon (Fire)']);
+  // The slots and the Hit Point Dice say their rest too: a warlock's on a Short Rest.
+  assert.deepEqual(toCharacter(human('warlock', 5)).counters.map((k) => [k.id, k.rest]), [['pact-slots', 'short'], ['hit-dice-d8', 'long']]);
+  // A cleric and a druid who strike with a weapon (level 7): the dice of the strike.
+  assert.equal(rolled(human('cleric', 7, { strikes: 'divine' }))['divine-strike'], 'damage 1d8');
+  assert.equal(rolled(human('druid', 7, { fury: 'primal' }))['primal-strike'], 'damage 1d8');
+});
+
+test('rules: the dice of a magic item that is used are the SRD\'s own, and are a roll in the file', () => {
+  // The table session, 2026-12-13: a Potion of Healing's 2d4+2 was only in its words, and nothing to press.
+  for (const [id, { dice, plus }] of Object.entries(ITEM_ROLLS)) {
+    const spaced = dice.replace('+', ' + ');
+    assert.ok(`${ITEMS[id].text} ${ITEMS[id].more ?? ''}`.includes(spaced), `${id}: ${spaced} is not in the SRD's words for it`);
+    const slot = ITEMS[id].rarity === 'common' ? 'common' : 'uncommon';
+    const c = of('fighter', 5, { scores: '14.16.14.10.10.10', [slot]: id }), roll = toCharacter(c).rolls.find((each) => each.id === `item-${id}`);
+    assert.deepEqual([roll.name, roll.kind, roll.dice], [ITEMS[id].name, 'other', plus ? `${dice}+${c.raw.mods[plus]}` : dice], id);
+  }
+  // Two of one potion are one roll; an item that is not rolled for has none.
+  const two = toCharacter(of('fighter', 11, { common: 'potion-of-healing', common2: 'potion-of-healing', uncommon: 'bag-of-holding', uncommon2: 'bag-of-holding', uncommon3: 'bag-of-holding' }));
+  assert.deepEqual(two.rolls.filter((roll) => roll.id.startsWith('item-')).map((roll) => roll.id), ['item-potion-of-healing']);
+});
+
+test('rules: a magic weapon that may be any weapon is the one in hand, and says so: in its own name, by `weapon`, and in the attack\'s name', () => {
+  // The table session, 2026-12-13: a Weapon of Warning showed on no attack, and neither item said which weapon it was.
+  const base = { weapon: 'longsword', carried: 'longsword.longbow', common: 'potion-of-healing' };
+  const item = (uncommon) => { const file = toCharacter(of('fighter', 5, { ...base, uncommon })); return [file.magicItems[1].name, file.magicItems[1].weapon, file.attacks[0].name, file.attacks[1].name, file.rolls[1].name]; };
+  assert.deepEqual(item('weapon-1'), ['Longsword, +1', 'longsword', 'Longsword, +1', 'Longbow', 'Longsword, +1']);
+  assert.deepEqual(item('weapon-of-warning'), ['Longsword of Warning', 'longsword', 'Longsword of Warning', 'Longbow', 'Longsword of Warning']);
+  assert.deepEqual(item('bag-of-holding').slice(0, 3), ['Bag of Holding', undefined, 'Longsword']);
+  // A Weapon of Warning adds to no number.
+  const plain = of('fighter', 5, { ...base, uncommon: 'bag-of-holding' }).raw.weapon, warned = of('fighter', 5, { ...base, uncommon: 'weapon-of-warning' }).raw.weapon;
+  assert.deepEqual([warned.toHit, warned.modifier], [plain.toHit, plain.modifier]);
 });
 
 test('rules: what a magic item adds to the numbers', () => {

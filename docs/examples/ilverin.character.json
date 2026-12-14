@@ -148,14 +148,15 @@
   ],
   "attacks": [
     {
-      "name": "Quarterstaff",
+      "name": "Quarterstaff, +1",
       "weapon": "quarterstaff",
-      "bonus": 2,
+      "bonus": 3,
       "proficient": true,
       "ability": "str",
+      "magicBonus": 1,
       "damage": {
         "dice": "1d6",
-        "modifier": -1,
+        "modifier": 0,
         "type": "bludgeoning",
         "versatile": "1d8"
       },
@@ -193,7 +194,7 @@
   "equipment": [
     "2 Daggers, Arcane Focus (Quarterstaff), Robe, Spellbook, Scholar's Pack, 5 GP",
     "Quarterstaff, Calligrapher's Supplies, Book (history), Parchment (8 sheets), Robe, 8 GP",
-    "Magic items: Spell Scroll (Level 1); Headband of Intellect"
+    "Magic items: Spell Scroll (Level 1); Weapon, +1"
   ],
   "magicItems": [
     {
@@ -205,12 +206,13 @@
       "description": "A Spell Scroll bears the words of a single spell, written in a mystical cipher. If the spell is on your spell list, you can read the scroll and cast its spell without Material components. Otherwise, the scroll is unintelligible. Casting the spell by reading the scroll requires the spell’s normal casting time. Once the spell is cast, the scroll crumbles to dust. If the casting is interrupted, the scroll isn’t lost. If the spell is on your spell list but of a higher level than you can normally cast, you make an ability check using your spellcasting ability to determine whether you cast the spell. Save DC 13, attack bonus +5. …"
     },
     {
-      "id": "headband-of-intellect",
-      "name": "Headband of Intellect",
-      "kind": "Wondrous Item",
+      "id": "weapon-1",
+      "name": "Quarterstaff, +1",
+      "weapon": "quarterstaff",
+      "kind": "Weapon",
       "rarity": "uncommon",
-      "attunement": true,
-      "description": "Your Intelligence is 19 while you wear this headband. It has no effect on you if your Intelligence is 19 or higher without it."
+      "attunement": false,
+      "description": "You have a bonus to attack rolls and damage rolls made with this magic weapon. The bonus is determined by the weapon’s rarity. Bonus: +1."
     }
   ],
   "spellcasting": [
@@ -545,8 +547,8 @@
       "name": "Uncommon magic item",
       "chosen": [
         {
-          "id": "headband-of-intellect",
-          "name": "Headband of Intellect"
+          "id": "weapon-1",
+          "name": "Weapon, +1"
         }
       ]
     },
@@ -686,21 +688,21 @@
     },
     {
       "id": "attack-quarterstaff",
-      "name": "Quarterstaff",
+      "name": "Quarterstaff, +1",
       "kind": "attack",
-      "dice": "1d20+2"
+      "dice": "1d20+3"
     },
     {
       "id": "damage-quarterstaff",
-      "name": "Quarterstaff damage",
+      "name": "Quarterstaff, +1 damage",
       "kind": "damage",
-      "dice": "1d6-1"
+      "dice": "1d6"
     },
     {
       "id": "damage-quarterstaff-two-hands",
-      "name": "Quarterstaff damage (two hands)",
+      "name": "Quarterstaff, +1 damage (two hands)",
       "kind": "damage",
-      "dice": "1d8-1"
+      "dice": "1d8"
     },
     {
       "id": "attack-dagger",
@@ -906,25 +908,29 @@
       "id": "spell-slots-1",
       "name": "Level 1 spell slots",
       "max": 4,
-      "current": 4
+      "current": 4,
+      "rest": "long"
     },
     {
       "id": "spell-slots-2",
       "name": "Level 2 spell slots",
       "max": 3,
-      "current": 3
+      "current": 3,
+      "rest": "long"
     },
     {
       "id": "spell-slots-3",
       "name": "Level 3 spell slots",
       "max": 2,
-      "current": 2
+      "current": 2,
+      "rest": "long"
     },
     {
       "id": "hit-dice-d6",
       "name": "Hit Point Dice (d6)",
       "max": 5,
-      "current": 5
+      "current": 5,
+      "rest": "long"
     }
   ],
   "inPlay": {

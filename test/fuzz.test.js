@@ -11,8 +11,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ABILITIES, SPECIES, CLASSES, BACKGROUNDS, ALIGNMENTS, WEAPONS, ARMOR, LINEAGES, SKILLS, SKILL_ABILITY } from '../src/srd.js';
 import { SPELLS } from '../src/spells.js';
+import { BLASTS, SPEARS, ITEM_ROLLS } from '../src/choices.js';
 import { LEANINGS } from '../src/flavor.js';
-import { generate, keepable, rng, skillId, FEAT_CHOICES, CHOICE_TABLES, MOST_CARRIED } from '../src/make.js';
+import { generate, keepable, rng, skillId, FEAT_CHOICES, CHOICE_TABLES, MOST_CARRIED, RISE_FEATS, NAME_MOST, RING_WEAPONS } from '../src/make.js';
 import { toCharacter } from '../src/format.js';
 import { SPELL_TEXT } from '../src/spell-text.js';
 import { wrong } from './schema.js';
@@ -47,7 +48,7 @@ const leaning = (rand) => Object.fromEntries(some(rand, LEANINGS, 5).map((l) => 
 function choices(rand) {
   const maybe = (value) => (rand() < 0.4 ? value() : undefined);
   const given = {
-    name: maybe(() => one(rand, ['Pip', 'Ålva the Bold', ' x ', 'Zed'])),
+    name: maybe(() => one(rand, ['Pip', 'Ålva the Bold', ' x ', 'Zed', 'Wolfeschlegelsteinhausenbergerdorff '.repeat(7)])),
     species: maybe(() => one(rand, Object.keys(SPECIES))),
     class: maybe(() => one(rand, Object.keys(CLASSES))),
     background: maybe(() => one(rand, Object.keys(BACKGROUNDS))),
@@ -56,7 +57,7 @@ function choices(rand) {
     lineage: maybe(() => one(rand, LINEAGE_IDS)),
     feat: maybe(() => one(rand, Object.keys(FEAT_CHOICES))),
     method: maybe(() => one(rand, ['array', 'buy', 'roll'])),
-    rises: maybe(() => Array.from({ length: whole(rand, 12) }, () => one(rand, [...ABILITIES, ...ABILITIES, 'grappler'])).join('.')),
+    rises: maybe(() => Array.from({ length: whole(rand, 12) }, () => one(rand, [...ABILITIES, ...ABILITIES, ...ABILITIES, 'grappler', 'feat', ...Object.keys(RISE_FEATS)])).join('.')),
     hp: maybe(() => Array.from({ length: whole(rand, 20) }, () => 1 + whole(rand, 12)).join('.')),
     boon: maybe(() => `${one(rand, ['prowess', 'travel', 'fate', 'offense', 'recall', 'night', 'truesight', 'improvement', 'grappler'])}${rand() < 0.6 ? `.${one(rand, ABILITIES)}` : ''}${rand() < 0.3 ? `.${one(rand, ABILITIES)}` : ''}`),
     scores: maybe(() => ABILITIES.map(() => 3 + whole(rand, 16)).join('.')),
@@ -78,6 +79,26 @@ function* values(thing, at = '') {
 
 /** What must be so of any character at all. */
 function sound(c, said) {
+  // Ability Score Improvements: each is two points, or Grappler and where its point goes, or another feat and nothing more.
+  const points = c.improvements.points;
+  for (let i = 0; i < points.length; i += 2) {
+    const [first, second] = points.slice(i, i + 2);
+    if (Object.hasOwn(RISE_FEATS, first)) assert.equal(second, 'feat', `a feat and a point: ${said}`);
+    else if (first === 'grappler') assert.ok(second === 'str' || second === 'dex', `Grappler's point: ${said}`);
+    else assert.ok(ABILITIES.includes(first) && (second === undefined || ABILITIES.includes(second)), `points ${first}, ${second}: ${said}`);
+  }
+  // A Fighting Style is had once, whoever chose it. (An Origin feat chosen twice by hand is named twice, and said to be: `feat.again`.)
+  assert.equal(new Set(c.raw.styles).size, c.raw.styles.length, `a style twice, ${c.raw.styles}: ${said}`);
+  // A warlock's invocation that works on a damaging cantrip has one to work on, a different one for each taking, or is said to be
+  // wrong: whoever chose the invocations and whoever chose the spells (the accuracy pass, 2026-12-13).
+  const invoked = c.picks.find((pick) => pick.id === 'invocations');
+  for (const [name, fit] of [['agonizing-blast', BLASTS], ['repelling-blast', BLASTS], ['eldritch-spear', SPEARS]]) {
+    const taken = (invoked?.chosen ?? []).filter((id) => id.startsWith(name) && !invoked.wrong.includes(id));
+    assert.ok((c.spells?.cantrips ?? []).filter((id) => fit.includes(id)).length >= taken.length, `${name} ${taken.length} times with ${c.spells?.cantrips}: ${said}`);
+  }
+  // A climb or swim speed, where there is one, is the walking speed: a ranger's from level 6 (Roving), a rogue's climb from 3 (a Thief).
+  const moves = toCharacter(c).speed, cls = c.chosen.class, lvl = c.raw.level ?? toCharacter(c).level;
+  assert.deepEqual([moves.climb, moves.swim], [(cls === 'ranger' && lvl >= 6) || (cls === 'rogue' && lvl >= 3) ? moves.walk : undefined, cls === 'ranger' && lvl >= 6 ? moves.walk : undefined], `speeds: ${said}`);
   for (const [at, value] of values(c)) {
     // A name is whatever was typed, and may read as anything.
     if (/(^|\.)(name|label)$/.test(at) && typeof value === 'string') continue;
@@ -115,7 +136,10 @@ function sound(c, said) {
   // With every spell's whole description, still inside what every reader takes (the limits in format.html).
   const cast = file.spellcasting.flatMap((from) => [...from.cantrips, ...from.prepared, ...(from.spellbook ?? [])]);
   assert.ok(JSON.stringify(file, null, 2).length <= 256_000 && cast.length <= 120, `too big a file, ${JSON.stringify(file, null, 2).length} letters and ${cast.length} spells: ${said}`);
-  for (const each of cast) assert.ok(each.description && each.description.length <= 10_000 && each.name.length <= 40 && each.school.length <= 40 && [each.castingTime, each.range, each.duration].every((fact) => fact.length <= 200), `a spell past the limits, ${each.id}: ${said}`);
+  for (const each of cast) assert.ok(each.description && each.description.length <= 10_000 && [each.name, each.school, each.castingTime, each.range, each.duration].every((fact) => fact.length <= 200), `a spell past the limits, ${each.id}: ${said}`);
+  // Magic items, inside the same limits.
+  assert.ok((file.magicItems ?? []).length <= 40 && (file.magicItems ?? []).every((item) => [item.name, item.kind, item.rarity].every((fact) => fact.length <= 200) && item.description.length <= 10_000), `a magic item past the limits: ${said}`);
+  assert.ok(file.name.length <= NAME_MOST, `a name past the limit: ${said}`);
   assert.deepEqual(wrong(file, schema, schema), [], `not a character by the schema: ${said}`);
   // Rolls: each one readable by a roller that knows no rules (this is how the Mapfix table reads dice, with its limits),
   // no id twice, one Initiative, and what is added the same number as is written elsewhere in the file.
@@ -124,7 +148,16 @@ function sound(c, said) {
     assert.ok(roll.name && roll.dice.length <= 60 && /^(\d*d\d+|\d+)([+-](\d*d\d+|\d+)){0,7}$/.test(roll.dice) && /^\d*d/.test(roll.dice), `a roll that cannot be read, ${JSON.stringify(roll)}: ${said}`);
     // And by this app's own reader, which leaves out a roll it cannot read.
     assert.ok(readable(roll.dice), `a roll our own reader would leave out, ${JSON.stringify(roll)}: ${said}`);
-    if (roll.kind !== 'damage') assert.match(roll.dice, /^1d20([+-][1-9]\d*)?$/, `not a d20 roll, ${JSON.stringify(roll)}: ${said}`);
+    if (roll.kind !== 'damage' && roll.kind !== 'other') assert.match(roll.dice, /^1d20([+-][1-9]\d*)?$/, `not a d20 roll, ${JSON.stringify(roll)}: ${said}`);
+  }
+  // A magic item's roll: one for each kind of item had whose use is rolled for, named for it, with the SRD's dice.
+  const used = [...new Set((file.magicItems ?? []).map((item) => item.id))].filter((id) => Object.hasOwn(ITEM_ROLLS, id));
+  assert.deepEqual(file.rolls.filter((roll) => roll.id.startsWith('item-')).map((roll) => [roll.id, roll.kind]).sort(), used.map((id) => [`item-${id}`, 'other']).sort(), `items' rolls: ${said}`);
+  for (const id of used) assert.ok(file.rolls.find((roll) => roll.id === `item-${id}`).dice.startsWith(ITEM_ROLLS[id].dice.split('+')[0]), `the dice of ${id}: ${said}`);
+  // A magic weapon that may be any weapon says which it is: the one in hand, whose attack is named as the item is.
+  for (const item of (file.magicItems ?? []).filter((each) => RING_WEAPONS.includes(each.id))) {
+    assert.equal(item.weapon, file.attacks[0].weapon, `which weapon ${item.id} is: ${said}`);
+    assert.ok(file.attacks[0].name.includes(item.id === 'weapon-1' ? ', +1' : ' of Warning') && item.name.startsWith(file.attacks[0].name.split(/ of Warning|, \+1/)[0]), `${item.name} and ${file.attacks[0].name}: ${said}`);
   }
   assert.equal(new Set(file.rolls.map((roll) => roll.id)).size, file.rolls.length, `a roll's id twice: ${said}`);
   assert.deepEqual(file.rolls.filter((roll) => roll.kind === 'initiative').map((roll) => added(roll.dice)), [file.initiative], `initiative: ${said}`);
@@ -136,7 +169,10 @@ function sound(c, said) {
   }
   // An attack for each weapon carried, the one in hand first, none twice and no more than a reader's limit leaves room for;
   // each with its roll to hit and for damage, and for damage in two hands exactly where it is Versatile.
-  assert.ok(file.attacks.length >= 1 && file.attacks.length <= MOST_CARRIED && file.attacks[0].weapon === file.rolls[1].id.slice('attack-'.length), `attacks: ${said}`);
+  // (A monk's Unarmed Strike is one more than the weapons carried, and the last.)
+  const fists = file.classes[0].id === 'monk' ? 1 : 0;
+  assert.equal(file.attacks.filter((attack) => attack.weapon === 'unarmed-strike').length, fists, `Unarmed Strike: ${said}`);
+  assert.ok(file.attacks.length >= 1 && file.attacks.length <= MOST_CARRIED + fists && file.attacks[0].weapon === file.rolls[1].id.slice('attack-'.length), `attacks: ${said}`);
   assert.equal(new Set(file.attacks.map((attack) => attack.weapon)).size, file.attacks.length, `a weapon twice: ${said}`);
   for (const attack of file.attacks) {
     assert.equal(added(file.rolls.find((roll) => roll.id === `attack-${attack.weapon}`).dice), attack.bonus, `attack: ${said}`);
@@ -154,6 +190,13 @@ function sound(c, said) {
   if (raw.armor) assert.ok(file.armorClass >= ARMOR[raw.armorId].base + Math.min(0, raw.mods.dex), `Armor Class ${file.armorClass} in ${raw.armorId}: ${said}`);
   assert.equal(file.armor.trained ?? true, raw.armorTrained, `armor training: ${said}`);
   assert.deepEqual(file.rolls.filter((roll) => roll.id.startsWith('spell-attack-')).map((roll) => added(roll.dice)).sort(), [...new Set(file.spellcasting.map((from) => `${from.ability} ${from.attackBonus}`))].map((each) => Number(each.split(' ')[1])).sort(), `spell attacks: ${said}`);
+  // Every counter says the rest that brings it back; one that a Short Rest only partly brings back says how many, and fewer than all.
+  for (const counter of file.counters) {
+    assert.ok(counter.rest === 'short' || counter.rest === 'long', `a counter with no rest, ${JSON.stringify(counter)}: ${said}`);
+    assert.ok(!('shortRest' in counter) || (counter.rest === 'long' && counter.shortRest >= 1 && counter.shortRest < counter.max), `a Short Rest's part, ${JSON.stringify(counter)}: ${said}`);
+  }
+  // A roll with a counter's id is of the same thing, and by the same name or a longer one; every other roll's id is no counter's.
+  for (const roll of file.rolls) { const counter = file.counters.find((each) => each.id === roll.id); if (counter) assert.ok(roll.name.startsWith(counter.name.split(' (')[0]), `${roll.name} and ${counter.name}: ${said}`); }
   // Counters: no id twice, each full, the slots those of the class's own spellcasting, and a Hit Point Die for each level.
   assert.equal(new Set(file.counters.map((counter) => counter.id)).size, file.counters.length, `a counter's id twice: ${said}`);
   for (const counter of file.counters) assert.ok(counter.name && counter.max >= 1 && counter.current === counter.max, `a counter that is not full, ${JSON.stringify(counter)}: ${said}`);
@@ -162,7 +205,7 @@ function sound(c, said) {
   assert.deepEqual(file.counters.filter((counter) => /-slots/.test(counter.id)).map((counter) => [counter.id, counter.max]), slots, `slot counters: ${said}`);
   // What a reader may count on (the limits in format.html), with room to spare.
   assert.ok(file.rolls.length <= 100 && file.counters.length <= 40, `too many rolls or counters: ${said}`);
-  for (const each of [...file.rolls, ...file.counters]) assert.ok(each.name.length <= 40 && /^[a-z0-9_-]{1,64}$/.test(each.id), `a name or an id past the limits, ${JSON.stringify(each)}: ${said}`);
+  for (const each of [...file.rolls, ...file.counters]) assert.ok(each.name.length <= 200 && /^[a-z0-9_-]{1,64}$/.test(each.id), `a name or an id past the limits, ${JSON.stringify(each)}: ${said}`);
   assert.deepEqual(file.counters.filter((counter) => counter.id.startsWith('hit-dice-')).map((counter) => [counter.id, counter.max]), [[`hit-dice-${file.classes[0].hitDie}`, file.level]], `Hit Point Dice: ${said}`);
 }
 
@@ -204,7 +247,7 @@ test('fuzz: keeping every choice just as it is on show changes nothing', () => {
   });
 });
 
-test('fuzz: a level more never takes away hit points, proficiency or spell slots', () => {
+test('fuzz: a level more never takes away hit points, proficiency, spell slots, or the uses and dice of a feature', () => {
   many((rand) => {
     const lean = leaning(rand), seed = whole(rand, 2 ** 32), level = 1 + whole(rand, 19);
     const kept = keepable(generate(lean, 1, seed, choices(rand), level).chosen);
@@ -215,6 +258,9 @@ test('fuzz: a level more never takes away hit points, proficiency or spell slots
     // A warlock's few slots are all of one level, which rises: count what they come to instead.
     const worth = (slots) => (slots ?? []).reduce((sum, n, i) => sum + n * (i + 1), 0);
     assert.ok(worth(next.slots) >= worth(now.slots), `slots ${now.slots} then ${next.slots}: ${said}`);
+    // Nor a use of a feature or a trait: each is there still, by its id, with as many or more, and no dice of theirs are fewer.
+    for (const use of now.uses) assert.ok(next.uses.find((each) => each.id === use.id)?.max >= use.max, `${use.id} ${use.max} then ${next.uses.find((each) => each.id === use.id)?.max}: ${said}`);
+    for (const roll of now.featureRolls) assert.ok(next.featureRolls.some((each) => each.id === roll.id), `${roll.id} is gone: ${said}`);
   });
 });
 
@@ -241,7 +287,7 @@ test('fuzz: whatever a link holds is cleaned to choices that make sense, and the
       assert.equal(typeof value, 'string', `${key} is not text: ${said}`);
       assert.ok(value.length > 0 && value.length <= 700, `${key} is ${value.length} long: ${said}`);
     }
-    assert.ok((kept.name ?? '').length <= 40, said);
+    assert.ok((kept.name ?? '').length <= NAME_MOST, said);
     assert.deepEqual(keepable(kept), kept, `not the same cleaned twice: ${said}`);
     sound(generate(leaning(rand), rand(), whole(rand, 2 ** 32), kept, 1 + whole(rand, 20)), said);
   });

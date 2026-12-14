@@ -1,15 +1,17 @@
 /**
  * The example files in `docs/examples/`: whole characters in the format, for anyone building a
  * reader to try it on. Each is what the page saves for its link. Run after the format or the
- * generator changes; a test fails if it was not.
+ * generator changes; a test fails if it was not. It writes the example in `format.html` again too:
+ * the same recipe as is there, as the code now makes it.
  *
  *   node scripts/make-examples.mjs
  */
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { parse, make, recipe, serialize } from '../src/state.js';
 import { toCharacter, fileName } from '../src/format.js';
 import { SPELL_TEXT } from '../src/spell-text.js';
+import { generate, blend, pulls, keepable, LIMIT } from '../src/make.js';
 
 /** Where the page is to live: only so that an example has a way back to show. */
 const SITE = 'https://legendlathe.ink/';
@@ -31,7 +33,24 @@ export function examples() {
   });
 }
 
+/**
+ * A page of `format.html` with its example file (`<pre id="example-file">`) as the code now writes it for the recipe it holds.
+ * @param {string} page
+ */
+export function withExample(page) {
+  const open = '<pre id="example-file"><code>', at = page.indexOf(open) + open.length, end = page.indexOf('</code></pre>', at);
+  const was = page.slice(at, end);
+  const { recipe: given } = JSON.parse(was.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&')).madeWith;
+  const { ring, at: place, seed, level, ...kept } = given;
+  const [x, y] = place.split(',').map(Number);
+  const made = generate(blend(ring.split('.'), pulls(x, y)), Math.hypot(x, y) / LIMIT, parseInt(seed, 16), keepable(kept), Number(level));
+  const text = JSON.stringify(toCharacter(made, given, undefined, SPELL_TEXT), null, 2).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  return page.slice(0, at) + was.replace(was.trim(), text) + page.slice(end);
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const page = new URL('../format.html', import.meta.url);
+  writeFileSync(page, withExample(readFileSync(page, 'utf8')));
   const folder = new URL('../docs/examples/', import.meta.url);
   mkdirSync(folder, { recursive: true });
   for (const [name, text] of examples()) writeFileSync(new URL(name, folder), text);

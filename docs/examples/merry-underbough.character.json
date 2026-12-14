@@ -150,14 +150,15 @@
   ],
   "attacks": [
     {
-      "name": "Quarterstaff",
+      "name": "Quarterstaff, +1",
       "weapon": "quarterstaff",
-      "bonus": 8,
+      "bonus": 9,
       "proficient": true,
       "ability": "str",
+      "magicBonus": 1,
       "damage": {
         "dice": "1d6",
-        "modifier": 4,
+        "modifier": 5,
         "type": "bludgeoning",
         "versatile": "1d8"
       },
@@ -200,7 +201,8 @@
       },
       "properties": [
         "Versatile (1d10)"
-      ]
+      ],
+      "mastery": "Sap"
     }
   ],
   "weaponMasteries": [
@@ -209,7 +211,7 @@
       "property": "Topple"
     },
     {
-      "weapon": "Mace",
+      "weapon": "Longsword",
       "property": "Sap"
     }
   ],
@@ -226,7 +228,7 @@
   "equipment": [
     "Chain Mail, Shield, Longsword, 6 Javelins, Holy Symbol, Priest's Pack, 9 GP",
     "Quarterstaff, Calligrapher's Supplies, Book (history), Parchment (8 sheets), Robe, 8 GP",
-    "Magic items: Bead of Nourishment; Spell Scroll (Cantrip); Decanter of Endless Water; Lantern of Revealing; Ring of Water Walking"
+    "Magic items: Bead of Nourishment; Spell Scroll (Cantrip); Weapon, +1; Lantern of Revealing; Ring of Water Walking"
   ],
   "magicItems": [
     {
@@ -246,12 +248,13 @@
       "description": "A Spell Scroll bears the words of a single spell, written in a mystical cipher. If the spell is on your spell list, you can read the scroll and cast its spell without Material components. Otherwise, the scroll is unintelligible. Casting the spell by reading the scroll requires the spell’s normal casting time. Once the spell is cast, the scroll crumbles to dust. If the casting is interrupted, the scroll isn’t lost. If the spell is on your spell list but of a higher level than you can normally cast, you make an ability check using your spellcasting ability to determine whether you cast the spell. Save DC 13, attack bonus +5. …"
     },
     {
-      "id": "decanter-of-endless-water",
-      "name": "Decanter of Endless Water",
-      "kind": "Wondrous Item",
+      "id": "weapon-1",
+      "name": "Quarterstaff, +1",
+      "weapon": "quarterstaff",
+      "kind": "Weapon",
       "rarity": "uncommon",
       "attunement": false,
-      "description": "This stoppered flask sloshes when shaken, as if it contains water. The decanter weighs 2 pounds. You can take a Magic action to remove the stopper and issue one of three command words, whereupon an amount of fresh water or salt water (your choice) pours out of the flask. The water stops pouring out at the start of your next turn. Choose from the following command words: Splash. The decanter produces 1 gallon of water. Fountain. The decanter produces 5 gallons of water. Geyser. The decanter produces 30 gallons of water that gushes forth in a Line 30 feet long and 1 foot wide. …"
+      "description": "You have a bonus to attack rolls and damage rolls made with this magic weapon. The bonus is determined by the weapon’s rarity. Bonus: +1."
     },
     {
       "id": "lantern-of-revealing",
@@ -562,8 +565,8 @@
       "name": "Uncommon magic item",
       "chosen": [
         {
-          "id": "decanter-of-endless-water",
-          "name": "Decanter of Endless Water"
+          "id": "weapon-1",
+          "name": "Weapon, +1"
         }
       ]
     },
@@ -620,8 +623,8 @@
           "name": "Quarterstaff (Topple)"
         },
         {
-          "id": "mace",
-          "name": "Mace (Sap)"
+          "id": "longsword",
+          "name": "Longsword (Sap)"
         }
       ]
     },
@@ -683,21 +686,21 @@
     },
     {
       "id": "attack-quarterstaff",
-      "name": "Quarterstaff",
+      "name": "Quarterstaff, +1",
       "kind": "attack",
-      "dice": "1d20+8"
+      "dice": "1d20+9"
     },
     {
       "id": "damage-quarterstaff",
-      "name": "Quarterstaff damage",
+      "name": "Quarterstaff, +1 damage",
       "kind": "damage",
-      "dice": "1d6+4"
+      "dice": "1d6+5"
     },
     {
       "id": "damage-quarterstaff-two-hands",
-      "name": "Quarterstaff damage (two hands)",
+      "name": "Quarterstaff, +1 damage (two hands)",
       "kind": "damage",
-      "dice": "1d8+4"
+      "dice": "1d8+5"
     },
     {
       "id": "attack-javelin",
@@ -927,25 +930,44 @@
       "id": "spell-slots-1",
       "name": "Level 1 spell slots",
       "max": 4,
-      "current": 4
+      "current": 4,
+      "rest": "long"
     },
     {
       "id": "spell-slots-2",
       "name": "Level 2 spell slots",
       "max": 3,
-      "current": 3
+      "current": 3,
+      "rest": "long"
     },
     {
       "id": "spell-slots-3",
       "name": "Level 3 spell slots",
       "max": 3,
-      "current": 3
+      "current": 3,
+      "rest": "long"
     },
     {
       "id": "hit-dice-d10",
       "name": "Hit Point Dice (d10)",
       "max": 11,
-      "current": 11
+      "current": 11,
+      "rest": "long"
+    },
+    {
+      "id": "channel-divinity",
+      "name": "Channel Divinity",
+      "max": 3,
+      "current": 3,
+      "rest": "long",
+      "shortRest": 1
+    },
+    {
+      "id": "lay-on-hands",
+      "name": "Lay On Hands (Hit Points)",
+      "max": 55,
+      "current": 55,
+      "rest": "long"
     }
   ],
   "inPlay": {

@@ -109,7 +109,7 @@
     <table>
       <thead><tr><th scope="col">Key</th><th scope="col">Type</th><th scope="col">What it is</th></tr></thead>
       <tbody>
-        <tr><td><code>name</code></td><td>string</td><td>The character's name. Legend Lathe writes at most 40 characters.</td></tr>
+        <tr><td><code>name</code></td><td>string</td><td>The character's name. Legend Lathe writes at most 200 characters.</td></tr>
         <tr><td><code>size</code></td><td>string</td><td><code>"Small"</code> or <code>"Medium"</code> from Legend Lathe; any of the six size words of the rules is allowed.</td></tr>
         <tr><td><code>species</code></td><td>object</td><td><code>id</code>, <code>name</code>, and <code>traits</code> (a list of names). <code>lineage</code> (<code>id</code>, <code>name</code>) is there only for a species that has lineages: an elf, a gnome, a tiefling.</td></tr>
         <tr><td><code>classes</code></td><td>list</td><td>One entry for each class: <code>id</code>, <code>name</code>, <code>level</code>, <code>hitDie</code> (<code>"d10"</code>), and <code>subclass</code> (a name) from level 3. It is a list so that a character of two classes needs no new shape; Legend Lathe writes one class today.</td></tr>
@@ -150,11 +150,11 @@
         <tr><td><code>feats</code></td><td>list</td><td>Names, as the rules give them: <code>"Magic Initiate (Wizard)"</code>.</td></tr>
         <tr><td><code>features</code></td><td>list</td><td>Class and subclass features gained by this level, by name. What a feature does is not in the file.</td></tr>
         <tr><td><code>fightingStyles</code></td><td>list</td><td>Optional. Names, for a class that has chosen one.</td></tr>
-        <tr><td><code>attacks</code></td><td>list</td><td>One for each weapon carried, the one in hand first. Each has <code>name</code>, <code>weapon</code> (an id), <code>bonus</code> to hit, <code>proficient</code> (true or false), <code>ability</code> (the one attacked with), and <code>damage</code>: <code>dice</code> (<code>"1d8"</code>; a blowgun's is <code>"1"</code>), <code>modifier</code> (a number to add), <code>type</code>, and <code>versatile</code> (the dice in two hands) where the weapon has that property. Also <code>properties</code> (a list, in the SRD's words: <code>"Thrown (Range 20/60)"</code>), <code>range</code> (<code>normal</code> and <code>long</code>, in feet) where it can be thrown or shot, and <code>mastery</code> where the character can use the weapon's mastery property.</td></tr>
+        <tr><td><code>attacks</code></td><td>list</td><td>One for each weapon carried, the one in hand first; and after them a monk's Unarmed Strike (its <code>weapon</code> is <code>unarmed-strike</code>). Each has <code>name</code>, <code>weapon</code> (an id), <code>bonus</code> to hit, <code>proficient</code> (true or false), <code>ability</code> (the one attacked with), and <code>damage</code>: <code>dice</code> (<code>"1d8"</code>; a blowgun's is <code>"1"</code>), <code>modifier</code> (a number to add), <code>type</code>, and <code>versatile</code> (the dice in two hands) where the weapon has that property. Also <code>properties</code> (a list, in the SRD's words: <code>"Thrown (Range 20/60)"</code>), <code>range</code> (<code>normal</code> and <code>long</code>, in feet) where it can be thrown or shot, and <code>mastery</code> where the character can use the weapon's mastery property.</td></tr>
         <tr><td><code>weaponMasteries</code></td><td>list</td><td>Optional. The kinds of weapon whose mastery property the character can use: each <code>weapon</code> and <code>property</code>, by name.</td></tr>
         <tr><td><code>armor</code></td><td>object</td><td><code>shield</code> (true or false). Where armor is worn: its <code>id</code>, <code>name</code>, <code>category</code> (<code>light</code>, <code>medium</code> or <code>heavy</code>) and <code>trained</code> (true or false). <code>notes</code>, optional: what the armor or shield does to this wearer besides, each a sentence (no training, Speed lost, Disadvantage on Stealth).</td></tr>
         <tr><td><code>equipment</code></td><td>list</td><td>What they start with, as lines of text: the class's kit, then the background's; then, where there is any, what is worn or carried besides, and the magic items by name.</td></tr>
-        <tr><td><code>magicItems</code></td><td>list</td><td>Optional. Magic items carried: each has <code>id</code>, <code>name</code>, <code>kind</code> (Armor, Potion, Ring, Rod, Scroll, Staff, Wand, Weapon or Wondrous Item), <code>rarity</code>, <code>attunement</code> (true where it must be attuned to) and <code>description</code>, the SRD's words (ending in … where the SRD says more). What an item adds to a number (a +1 weapon's attack, a Cloak of Protection's Armor Class) is already in that number; an attack with a magic weapon has its <code>magicBonus</code>.</td></tr>
+        <tr><td><code>magicItems</code></td><td>list</td><td>Optional. Magic items carried: each has <code>id</code>, <code>name</code>, <code>kind</code> (Armor, Potion, Ring, Rod, Scroll, Staff, Wand, Weapon or Wondrous Item), <code>rarity</code>, <code>attunement</code> (true where it must be attuned to) and <code>description</code>, the SRD's words (ending in … where the SRD says more). A magic weapon that may be any weapon (a +1 weapon, a Weapon of Warning) is named for the one it is (<code>"Longsword of Warning"</code>) and has <code>weapon</code>, the <code>weapon</code> of its attack. An item whose use is rolled for (a Potion of Healing's 2d4+2) has a roll of its own in <code>rolls</code>, of the kind <code>other</code>, named for the item. What an item adds to a number (a +1 weapon's attack, a Cloak of Protection's Armor Class) is already in that number; an attack with a magic weapon has its <code>magicBonus</code>.</td></tr>
         <tr><td><code>spellcasting</code></td><td>list</td><td>One entry for each source of spells; empty for a character with none. See below.</td></tr>
         <tr><td><code>choices</code></td><td>list</td><td>Every further choice the rules gave this character and what was chosen: each has <code>id</code>, <code>name</code> and <code>chosen</code>, a list of things with <code>id</code> and <code>name</code>. See below.</td></tr>
       </tbody>
@@ -239,7 +239,8 @@
       <li><strong>At most one roll has the kind <code>initiative</code>.</strong> That is the one to roll when a fight begins. With none, roll <code>1d20</code>.</li>
       <li>A roll's result is the sum. Skip a roll whose <code>dice</code> you cannot read.</li>
       <li>Legend Lathe writes, in this order: Initiative; for each weapon carried, the one in hand first, its attack, its damage, and its damage in two hands where it is Versatile; a spell attack for each ability the character casts with; the six saving throws; the eighteen skills; a plain check with each ability.</li>
-      <li>What depends on the moment is not here: Advantage, a Critical Hit, a rogue's Sneak Attack, the damage of a spell. A person rolls those themselves.</li>
+      <li>Then the dice of a class's features and a species' traits, each a roll of its own to press when it comes up: a rogue's Sneak Attack (<code>damage</code>), a fighter's Second Wind (<code>other</code>: the Hit Points won back). One that belongs to a counter has that counter's <code>id</code> (<code>second-wind</code>, <code>breath-weapon</code>), so the two can be shown as one thing. And a magic item's use (<code>item-potion-of-healing</code>).</li>
+      <li>What depends on the moment is not here: Advantage, a Critical Hit, the damage of a spell. A person rolls those themselves, and adds a roll such as Sneak Attack when it applies: it is not added into a weapon's damage.</li>
     </ul>
 
     <h3>Counters</h3>
@@ -251,6 +252,8 @@
         <tr><td><code>name</code></td><td>string</td><td>What to show: <code>"Level 1 spell slots"</code>.</td></tr>
         <tr><td><code>max</code></td><td>number</td><td>How many at most. A whole number, 0 or more. It may differ from one file of a character to the next.</td></tr>
         <tr><td><code>current</code></td><td>number</td><td>Optional. How many are left now, from 0 to <code>max</code>. Missing means all of them.</td></tr>
+        <tr><td><code>rest</code></td><td>string</td><td>Optional. The rest that brings all of them back: <code>"short"</code> (a Short Rest, and so a Long one too) or <code>"long"</code> (a Long Rest only). Missing means it is not said: bring them back when the people at the table say.</td></tr>
+        <tr><td><code>shortRest</code></td><td>number</td><td>Optional, and only where <code>rest</code> is <code>"long"</code>. How many a Short Rest brings back: a barbarian's Rage, <code>1</code>.</td></tr>
         <tr><td><code>id</code></td><td>string</td><td>A name for programs, different for each counter in a file, and <strong>the same from one file of a character to the next</strong>: when a character gains a level, a reader carries what is left across by it.</td></tr>
       </tbody>
     </table>
@@ -263,10 +266,20 @@
         <tr><td><code>spell-slots-1</code> to <code>spell-slots-9</code></td><td>Level 1 spell slots</td><td>Spellcasters, one for each spell level they have slots of</td></tr>
         <tr><td><code>pact-slots</code></td><td>Pact Magic slots (level 3)</td><td>Warlocks: one counter, since their slots are all of one level. The level is in the name, and rises.</td></tr>
         <tr><td><code>hit-dice-d6</code> to <code>hit-dice-d12</code></td><td>Hit Point Dice (d10)</td><td>Everyone: as many as their level</td></tr>
+        <tr><td><code>rage</code></td><td>Rage</td><td>Barbarians. One comes back on a Short Rest.</td></tr>
+        <tr><td><code>bardic-inspiration</code></td><td>Bardic Inspiration</td><td>Bards: as many as the Charisma modifier. All on a Short Rest from level 5.</td></tr>
+        <tr><td><code>channel-divinity</code></td><td>Channel Divinity</td><td>Clerics from level 2, paladins from 3. One comes back on a Short Rest.</td></tr>
+        <tr><td><code>wild-shape</code></td><td>Wild Shape</td><td>Druids from level 2. One comes back on a Short Rest.</td></tr>
+        <tr><td><code>second-wind</code>, <code>action-surge</code>, <code>indomitable</code></td><td>Second Wind</td><td>Fighters: from levels 1, 2 and 9. Second Wind: one on a Short Rest. Action Surge: all on a Short Rest.</td></tr>
+        <tr><td><code>focus-points</code>, <code>wholeness-of-body</code></td><td>Focus Points</td><td>Monks: from levels 2 and 6. Focus Points: all on a Short Rest.</td></tr>
+        <tr><td><code>lay-on-hands</code></td><td>Lay On Hands (Hit Points)</td><td>Paladins: a pool of Hit Points to give, five for each level, not a number of uses.</td></tr>
+        <tr><td><code>favored-enemy</code>, <code>tireless</code></td><td>Favored Enemy (Hunter’s Mark)</td><td>Rangers: Hunter’s Mark cast without a slot; and from level 10.</td></tr>
+        <tr><td><code>innate-sorcery</code>, <code>sorcery-points</code></td><td>Sorcery Points</td><td>Sorcerers: from levels 1 and 2.</td></tr>
+        <tr><td><code>breath-weapon</code>, <code>stonecunning</code>, <code>adrenaline-rush</code>, <code>giant-ancestry</code></td><td>Breath Weapon</td><td>Dragonborn, dwarves, orcs (all on a Short Rest) and goliaths (named for the gift: "Stone’s Endurance (Stone Giant)"): as many as the Proficiency Bonus.</td></tr>
       </tbody>
     </table>
     </div>
-    <p>The uses of a class's features (a barbarian's Rages, a cleric's Channel Divinity) are not counters yet. They will be added to this list in the same shape, so a reader that shows every counter it finds needs no change.</p>
+    <p>More will be added to this list in the same shape (what a feature gives once between rests, a spell cast without a slot), so a reader that shows every counter it finds needs no change.</p>
 
     <h3>The way back</h3>
     <p><code>madeWith.url</code>, where a file has it, is the address of the character's own page in the tool that made it: the place to change the character or raise their level. A tabletop can show it as a link on the token. Use it only if it begins <code>https://</code> (or <code>http://</code>), and only as a link for a person to follow. It may be long, since a tool may keep the whole character in it.</p>
@@ -280,14 +293,17 @@
         <tr><td>The whole file</td><td>256 KB</td></tr>
         <tr><td><code>rolls</code></td><td>100 rolls</td></tr>
         <tr><td><code>counters</code></td><td>40 counters</td></tr>
-        <tr><td>A name to show (<code>name</code>, a roll's, a counter's)</td><td>40 characters</td></tr>
+        <tr><td>A name to show (<code>name</code>, a roll's, a counter's, a spell's, a magic item's)</td><td>200 characters; a reader shows what it has room for</td></tr>
         <tr><td>An <code>id</code></td><td>64 characters: letters, digits, <code>-</code> and <code>_</code></td></tr>
         <tr><td><code>dice</code></td><td>60 characters and 8 terms; 1 to 100 dice in a term, of 1 to 1,000 sides (damage that is a plain number is written as dice of one side: <code>"1d1+2"</code>); a plain number up to 10,000</td></tr>
         <tr><td>A counter's <code>max</code></td><td>9,999</td></tr>
         <tr><td><code>madeWith.url</code></td><td>2,000 characters</td></tr>
         <tr><td>Spells, over all of <code>spellcasting</code></td><td>120 spells</td></tr>
         <tr><td>A spell's <code>description</code></td><td>10,000 characters; a longer one may be cut short</td></tr>
-        <tr><td>A spell's <code>castingTime</code>, <code>range</code>, <code>duration</code></td><td>200 characters each; <code>school</code>, 40</td></tr>
+        <tr><td>A spell's <code>castingTime</code>, <code>range</code>, <code>duration</code>, <code>school</code></td><td>200 characters each</td></tr>
+        <tr><td><code>magicItems</code></td><td>40 items</td></tr>
+        <tr><td>A magic item's <code>description</code></td><td>10,000 characters; a longer one may be cut short</td></tr>
+        <tr><td>A magic item's <code>kind</code>, <code>rarity</code></td><td>200 characters each</td></tr>
       </tbody>
     </table>
     </div>
@@ -549,7 +565,8 @@
       "properties": [
         "Finesse",
         "Light"
-      ]
+      ],
+      "mastery": "Vex"
     },
     {
       "name": "Dagger",
@@ -580,8 +597,8 @@
       "property": "Slow"
     },
     {
-      "weapon": "Sling",
-      "property": "Slow"
+      "weapon": "Shortsword",
+      "property": "Vex"
     }
   ],
   "armor": {
@@ -786,8 +803,8 @@
           "name": "Longbow (Slow)"
         },
         {
-          "id": "sling",
-          "name": "Sling (Slow)"
+          "id": "shortsword",
+          "name": "Shortsword (Vex)"
         }
       ]
     },
@@ -898,6 +915,18 @@
       "name": "Dagger damage",
       "kind": "damage",
       "dice": "1d4+3"
+    },
+    {
+      "id": "colossus-slayer",
+      "name": "Colossus Slayer",
+      "kind": "damage",
+      "dice": "1d8"
+    },
+    {
+      "id": "item-potion-of-healing",
+      "name": "Potion of Healing",
+      "kind": "other",
+      "dice": "2d4+2"
     },
     {
       "id": "spell-attack-wis",
@@ -1091,13 +1120,22 @@
       "id": "spell-slots-1",
       "name": "Level 1 spell slots",
       "max": 3,
-      "current": 3
+      "current": 3,
+      "rest": "long"
     },
     {
       "id": "hit-dice-d10",
       "name": "Hit Point Dice (d10)",
       "max": 3,
-      "current": 3
+      "current": 3,
+      "rest": "long"
+    },
+    {
+      "id": "favored-enemy",
+      "name": "Favored Enemy (Hunter’s Mark)",
+      "max": 2,
+      "current": 2,
+      "rest": "long"
     }
   ],
   "inPlay": {

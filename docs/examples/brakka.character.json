@@ -183,7 +183,8 @@
       "properties": [
         "Heavy",
         "Two-Handed"
-      ]
+      ],
+      "mastery": "Graze"
     },
     {
       "name": "Spear",
@@ -205,7 +206,8 @@
         "normal": 20,
         "long": 60,
         "unit": "ft"
-      }
+      },
+      "mastery": "Sap"
     },
     {
       "name": "Shortbow",
@@ -235,12 +237,12 @@
       "property": "Slow"
     },
     {
-      "weapon": "Greatclub",
-      "property": "Push"
+      "weapon": "Spear",
+      "property": "Sap"
     },
     {
-      "weapon": "Club",
-      "property": "Slow"
+      "weapon": "Greatsword",
+      "property": "Graze"
     }
   ],
   "armor": {
@@ -312,12 +314,12 @@
           "name": "Javelin (Slow)"
         },
         {
-          "id": "greatclub",
-          "name": "Greatclub (Push)"
+          "id": "spear",
+          "name": "Spear (Sap)"
         },
         {
-          "id": "club",
-          "name": "Club (Slow)"
+          "id": "greatsword",
+          "name": "Greatsword (Graze)"
         }
       ]
     },
@@ -440,6 +442,12 @@
       "name": "Shortbow damage",
       "kind": "damage",
       "dice": "1d6+1"
+    },
+    {
+      "id": "second-wind",
+      "name": "Second Wind",
+      "kind": "other",
+      "dice": "1d10+1"
     },
     {
       "id": "save-str",
@@ -627,7 +635,23 @@
       "id": "hit-dice-d10",
       "name": "Hit Point Dice (d10)",
       "max": 1,
-      "current": 1
+      "current": 1,
+      "rest": "long"
+    },
+    {
+      "id": "second-wind",
+      "name": "Second Wind",
+      "max": 2,
+      "current": 2,
+      "rest": "long",
+      "shortRest": 1
+    },
+    {
+      "id": "adrenaline-rush",
+      "name": "Adrenaline Rush",
+      "max": 2,
+      "current": 2,
+      "rest": "short"
     }
   ],
   "inPlay": {

@@ -4,8 +4,8 @@
  * The AWS SDK comes with Lambda's Node runtime, so nothing is packaged with this but this folder,
  * `src/` and the schema, laid out as they are here.
  *
- * NOT YET RUN ON AWS. `handler.js` and `core.js` are tested and the dev server runs them; this file
- * and the template are written from the documentation: expect to fix something the first time.
+ * `handler.js` and `core.js` are tested and the dev server runs them; this file has no test of its
+ * own. On AWS since 2026-12-12.
  */
 import { readFileSync } from 'node:fs';
 import { S3Client, HeadObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';

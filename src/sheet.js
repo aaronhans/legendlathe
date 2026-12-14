@@ -14,7 +14,8 @@ import { pulls } from './make.js';
 
 const esc = (/** @type {unknown} */ text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const signed = (/** @type {number} */ n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '+0');
-const pips = (/** @type {number} */ n) => `<span class="pips">${'<i></i>'.repeat(Math.max(0, Math.min(n, 40)))}</span>`;
+// (A pool too large to mark off one by one, as a paladin's Lay On Hands is, is its number.)
+const pips = (/** @type {number} */ n) => (n > 20 ? `<span class="pips"><b>${Math.min(n, 9999)}</b></span>` : `<span class="pips">${'<i></i>'.repeat(Math.max(0, n))}</span>`);
 const mark = (/** @type {number} */ n) => `<b class="mark m${n}"></b>`;
 const ordinal = (/** @type {number} */ n) => `${n}${['th', 'st', 'nd', 'rd'][n % 10 < 4 && (n % 100 < 11 || n % 100 > 13) ? n % 10 : 0]}`;
 const words = (/** @type {string} */ title, /** @type {string[]} */ list) => (list.length ? `<section class="words"><h3>${esc(title)}</h3><p>${list.map((item, i) => `<span class="item">${esc(item)}${i < list.length - 1 ? ' <i>·</i>' : ''}</span>`).join(' ')}</p></section>` : '');
@@ -96,7 +97,7 @@ export function sheet(c) {
     <div class="vital roll">${d20(signed(c.initiative ?? abilities[1].modifier))}<span>Initiative</span></div>
     ${vital('Speed', `${c.speed.walk}<sub>ft</sub>`, also ? `<small>also ${esc(also)}</small>` : '')}${vital('Proficiency', signed(c.proficiencyBonus))}</div>
   <table class="attacks"><thead><tr><th>Attack</th><th>To hit</th><th>Damage</th></tr></thead><tbody>${
-    (c.attacks ?? []).map((/** @type {any} */ x) => `<tr><td>${esc(x.name)}${mastery(x.name) ? ` <small>${esc(mastery(x.name))}</small>` : ''}</td><td class="n">${signed(x.bonus)}</td><td>${esc(x.damage.dice)}${x.damage.modifier ? signed(x.damage.modifier) : ''} <small>${esc(x.damage.type)}</small></td></tr>`).join('')}${
+    (c.attacks ?? []).map((/** @type {any} */ x) => `<tr><td>${esc(x.name)}${x.mastery ?? mastery(x.name) ? ` <small>${esc(x.mastery ?? mastery(x.name))}</small>` : ''}</td><td class="n">${signed(x.bonus)}</td><td>${esc(x.damage.dice)}${x.damage.modifier ? signed(x.damage.modifier) : ''} <small>${esc(x.damage.type)}</small></td></tr>`).join('')}${
     [...new Map(casting.map((/** @type {any} */ from) => [from.ability, from]))].map(([a, from]) => `<tr><td>Spell <small>${esc(String(a).toUpperCase())} · save DC ${from.saveDC}</small></td><td class="n">${signed(from.attackBonus)}</td><td><small>by the spell</small></td></tr>`).join('')
   }<tr class="empty"><td></td><td></td><td></td></tr><tr class="empty"><td></td><td></td><td></td></tr></tbody></table>
   <ul class="counters">${[...slots, ...dice, ...others].map((/** @type {any} */ k) => `<li><span>${esc(k.name)}</span>${pips(k.max)}</li>`).join('')

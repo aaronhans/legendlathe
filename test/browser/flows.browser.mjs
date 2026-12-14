@@ -136,6 +136,36 @@ test('by hand: the three ways to set ability scores, and what the background add
   await context.close();
 });
 
+test('by hand: a feat in place of an Ability Score Improvement fills the whole of it, and its choices are there to make', async () => {
+  const { page, errors, context } = await open('#ring=mirror.wraps.bow.spellbook.beads.pelt.key.hammer&at=0.23,-0.55&seed=7&level=6&class=fighter&species=orc&background=acolyte&scores=15.10.14.10.10.10&raise=str.con&mode=plain');
+  await page.click('#change-scores > summary');
+  const options = (id) => page.locator(`#${id} option`).evaluateAll((all) => all.map((o) => o.value));
+  // A fighter may have a Fighting Style feat there, with the Origin feats and Grappler.
+  assert.deepEqual((await options('i-0-0')).slice(6), ['grappler', 'alert', 'magic-initiate-cleric', 'magic-initiate-druid', 'magic-initiate-wizard', 'savage-attacker', 'skilled', 'archery', 'defense', 'great-weapon', 'two-weapon']);
+  const strength = await page.textContent('#t-str');
+  // Alert at level 4: no point, the second of the two says so and cannot be changed, and the feat is had.
+  await page.selectOption('#i-0-0', 'alert');
+  assert.deepEqual([await page.inputValue('#i-0-1'), await page.isDisabled('#i-0-1')], ['feat', true]);
+  assert.ok(page.url().includes('rises=alert.'), page.url());
+  assert.notEqual(await page.textContent('#t-str'), strength, 'the two points are gone from Strength');
+  assert.equal(await page.textContent('#improve-warning'), '');
+  // Magic Initiate of another list than the background's: its spells are there to choose.
+  await page.selectOption('#i-1-0', 'magic-initiate-wizard');
+  assert.ok(page.url().includes('rises=alert.feat.magic-initiate-wizard.'), page.url());
+  assert.ok(await page.locator('text=Magic Initiate (Wizard)').count() > 0);
+  // A list had already is said to be.
+  await page.selectOption('#i-1-0', 'magic-initiate-cleric');
+  assert.match(await page.textContent('#improve-warning'), /only once/);
+  // Back to points: the second is open again, with an ability in it.
+  await page.selectOption('#i-0-0', 'con');
+  assert.deepEqual([await page.isDisabled('#i-0-1'), ['str', 'dex', 'con', 'int', 'wis', 'cha'].includes(await page.inputValue('#i-0-1'))], [false, true]);
+  // A wizard has no Fighting Style feat to take.
+  await page.selectOption('#k-class', 'wizard');
+  assert.ok(!(await options('i-0-0')).includes('archery'));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('by hand: Ability Score Improvements point by point, and the Epic Boon', async () => {
   const { page, errors, context } = await open('#ring=mirror.wraps.bow.spellbook.beads.pelt.key.hammer&at=0.23,-0.55&seed=7&level=19&class=wizard&species=orc&background=acolyte&scores=15.10.14.10.10.10&raise=wis.cha&mode=plain&common=potion-of-healing&common2=potion-of-healing&uncommon=bag-of-holding&uncommon2=bag-of-holding&uncommon3=bag-of-holding&uncommon4=bag-of-holding');
   await page.click('#change-scores > summary');
@@ -246,6 +276,18 @@ test('on a phone nothing is wider than the screen, by the ring, by hand, or done
   for (const width of [320, 375]) for (const mode of ['', '&pass=2', '&mode=plain', '&pass=3']) {
     const { page, errors, context } = await open(WIZARD + mode, { viewport: { width, height: 740 }, isMobile: true, hasTouch: true });
     for (const id of ['change-scores', 'change-skills', 'change-spells']) await page.evaluate((i) => { document.getElementById(i).open = true; }, id);
+    assert.equal(await wide(page), false, `${width} wide, ${mode || 'by the ring'}`);
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+});
+
+test('a name as long as a name may be is kept whole, and makes nothing wider than the screen', async () => {
+  // The owner, 2026-12-13: a long thing is somebody's own choice and is kept; the layout need only not break.
+  const long = `${'Wolfeschlegelsteinhausenbergerdorff'.repeat(5)} the ${'Unhyphenated'.repeat(2)}`.slice(0, 200);
+  for (const [width, mode] of [[320, ''], [320, '&mode=plain'], [320, '&pass=3'], [1280, '&pass=3']]) {
+    const { page, errors, context } = await open(`${WIZARD}&name=${encodeURIComponent(long)}${mode}`, { viewport: { width, height: 740 } });
+    assert.equal(await page.inputValue('#k-name'), long, 'kept whole');
     assert.equal(await wide(page), false, `${width} wide, ${mode || 'by the ring'}`);
     assert.deepEqual(errors, []);
     await context.close();

@@ -1,22 +1,23 @@
 # Keeping characters: one function behind an HTTP API, a private bucket for the files, and CloudFront
 # to serve them. Characters are kept for good (the owner, 2026-12-09): nothing here removes one.
 #
-# Deployed 2026-12-12 as `legend-lathe-keep` in us-west-2 (give every command below `--region us-west-2`).
-# To deploy (the owner does this), from the root of the repo:
+# Deployed 2026-12-12 as `legend-lathe-keep` in us-west-2.
+# To deploy (the owner does this, and again only when this file changes), from the root of the repo:
 #
 #   npm run package:keep       (makes build/: the function's files, the generator and the schema)
-#   aws cloudformation package --template-file infra/keep.yml \
-#     --s3-bucket <a bucket for deploy packages> --output-template-file build/keep.packaged.yml
-#   aws cloudformation deploy --template-file build/keep.packaged.yml \
+#   aws cloudformation package --region us-west-2 --template-file infra/keep.yml \
+#     --s3-bucket <a bucket for deploy packages, in the same region> --output-template-file build/keep.packaged.yml
+#   aws cloudformation deploy --region us-west-2 --template-file build/keep.packaged.yml \
 #     --stack-name legend-lathe-keep --capabilities CAPABILITY_IAM \
 #     --parameter-overrides SiteUrl=https://legendlathe.ink/ MayAsk=https://legendlathe.ink
 #
 # After that first time, a merge to main replaces the function's code by itself
 # (.github/workflows/deploy.yml): give infra/site.yml the FunctionArn output, and the repository
-# the FunctionName. Deploy this stack by hand again only when this file changes.
+# the FunctionName.
 #
-# Then write the stack's two outputs into the site: KeepUrl is `KEEP` in src/settings.js, and the host
-# of KeptUrl is one the table must be told it may fetch from.
+# The stack's outputs are settings, not code: KeepUrl is the repository's KEEP_URL variable, which a
+# deploy writes into the published src/settings.js; and the host of KeptUrl is one the table must be
+# told it may fetch from.
 AWSTemplateFormatVersion: '2010-09-09'
 Description: Legend Lathe, keeping characters (HTTP API, Lambda, S3, CloudFront)
 

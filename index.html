@@ -50,7 +50,7 @@
         <p class="small by-ring kept-note">Anything you set here stays as the ring changes the rest.</p>
         <p class="name">
           <label for="k-name">Name</label>
-          <input id="k-name" maxlength="40" autocomplete="off" spellcheck="false">
+          <input id="k-name" maxlength="200" autocomplete="off" spellcheck="false">
           <label class="check"><input type="checkbox" id="keep-name"> Keep<span class="unseen"> the name</span></label>
         </p>
         <p id="line" aria-live="polite"></p>
@@ -203,7 +203,7 @@
           </fieldset>
           <fieldset id="improve-part" hidden>
             <legend>Ability Score Improvements</legend>
-            <p class="small" id="improve-help">Each is two points: both to one ability, or one each to two. None takes a score past 20. In place of one you may take the Grappler feat (choose it as the first point): it needs Strength or Dexterity 13, and gives one point to Strength or Dexterity.</p>
+            <p class="small" id="improve-help">Each is two points: both to one ability, or one each to two. None takes a score past 20. In place of one you may take another feat (choose it as the first point). An Origin feat or a Fighting Style feat is the whole of the improvement and gives no point. Grappler needs Strength or Dexterity 13, and gives one point to Strength or Dexterity.</p>
             <ul id="improve-list"></ul>
             <p class="warn" id="improve-warning" role="status"></p>
           </fieldset>

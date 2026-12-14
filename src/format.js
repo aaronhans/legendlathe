@@ -47,6 +47,9 @@ export function rolls(made) {
       { id: `damage-${kebab(weapon.id)}`, name: `${weapon.name} damage`, kind: 'damage', dice: dice(weapon.die, weapon.modifier) },
       ...(weapon.versatile ? [{ id: `damage-${kebab(weapon.id)}-two-hands`, name: `${weapon.name} damage (two hands)`, kind: 'damage', dice: dice(weapon.versatile, weapon.modifier) }] : []),
     ]),
+    // The dice of a feature or a trait (a rogue's Sneak Attack, a dragonborn's breath), then of a magic item's use (a potion drunk).
+    ...(raw.featureRolls ?? []).map((/** @type {any} */ feature) => ({ id: feature.id, name: feature.name, kind: feature.kind, dice: dice(feature.dice, feature.modifier) })),
+    ...(raw.itemRolls ?? []).map((/** @type {any} */ item) => ({ id: `item-${kebab(item.id)}`, name: item.name, kind: 'other', dice: dice(item.dice, item.modifier) })),
     ...casts.map(([a, bonus]) => ({ id: `spell-attack-${a}`, name: casts.length > 1 ? `Spell attack (${ABILITY_NAMES[a]})` : 'Spell attack', kind: 'attack', dice: dice('1d20', bonus) })),
     ...ABILITIES.map((a) => ({ id: `save-${a}`, name: `${ABILITY_NAMES[a]} save`, kind: 'save', dice: dice('1d20', save(a)) })),
     ...SKILLS.map((skill) => ({ id: `skill-${slug(skill)}`, name: skill, kind: 'skill', dice: dice('1d20', raw.skillBonuses[skill]) })),
@@ -63,12 +66,16 @@ export function rolls(made) {
  */
 export function counters(made) {
   const { raw } = made;
-  const full = (/** @type {string} */ id, /** @type {string} */ name, /** @type {number} */ max) => ({ id, name, max, current: max });
+  // `rest`: the rest that brings all of them back. Pact Magic's slots come back on a Short Rest; the others, and every
+  // Hit Point Die ("all spent Hit Point Dice"), on a Long one.
+  const full = (/** @type {string} */ id, /** @type {string} */ name, /** @type {number} */ max, rest = 'long', shortRest = 0) => ({ id, name, max, current: max, rest, ...(shortRest ? { shortRest } : {}) });
   return [
     ...(raw.slots ?? []).flatMap((/** @type {number} */ n, /** @type {number} */ i) => (n
-      ? [raw.pact ? full('pact-slots', `Pact Magic slots (level ${i + 1})`, n) : full(`spell-slots-${i + 1}`, `Level ${i + 1} spell slots`, n)]
+      ? [raw.pact ? full('pact-slots', `Pact Magic slots (level ${i + 1})`, n, 'short') : full(`spell-slots-${i + 1}`, `Level ${i + 1} spell slots`, n)]
       : [])),
     full(`hit-dice-d${raw.hitDie}`, `Hit Point Dice (d${raw.hitDie})`, made.level),
+    // The uses of a class's features and a species' traits (`uses` in `make.js`).
+    ...(raw.uses ?? []).map((/** @type {any} */ use) => full(use.id, use.name, use.max, use.rest, use.shortRest)),
   ];
 }
 
@@ -115,7 +122,7 @@ export function toCharacter(made, recipe, url, texts) {
     armorClass: raw.armorClass,
     initiative: raw.initiative,
     passivePerception: raw.passivePerception,
-    speed: { walk: raw.speed, ...(raw.roving ? { climb: raw.speed, swim: raw.speed } : {}), unit: 'ft' },
+    speed: { walk: raw.speed, ...(raw.roving ? { climb: raw.speed, swim: raw.speed } : raw.climber ? { climb: raw.speed } : {}), unit: 'ft' },
     proficiencies: { savingThrows: raw.saves, skills: raw.skills, expertise: raw.expertise, tools: raw.tools },
     // Added to every saving throw, whether or not the character is proficient in it (a paladin's Aura of Protection).
     ...(raw.saveBonus ? { savingThrowBonus: raw.saveBonus } : {}),
@@ -139,7 +146,7 @@ export function toCharacter(made, recipe, url, texts) {
     armor: { ...(raw.armor ? { id: kebab(raw.armorId), name: raw.armor, category: raw.armorKind, trained: raw.armorTrained } : {}), shield: raw.shield, ...(raw.armorNotes.length ? { notes: raw.armorNotes } : {}) },
     equipment: raw.kit,
     // Magic items carried, each with what it does in the SRD's words. What one adds to a number is already in that number.
-    ...(raw.magicItems.length ? { magicItems: raw.magicItems.map((/** @type {any} */ item) => ({ ...item, id: kebab(item.id) })) } : {}),
+    ...(raw.magicItems.length ? { magicItems: raw.magicItems.map((/** @type {any} */ item) => ({ ...item, id: kebab(item.id), ...(item.weapon ? { weapon: kebab(item.weapon) } : {}) })) } : {}),
     spellcasting: casting,
     // Every further choice made, whatever it is of: a reader that knows one by its id may use it, and one that does not may show its name.
     choices: made.picks.map((pick) => ({ id: pick.id, name: pick.label, chosen: pick.chosen.map((id, i) => ({ id: kebab(id), name: pick.names[i] })) })),

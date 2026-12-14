@@ -181,15 +181,21 @@ function showByHand(/** @type {ReturnType<typeof generate>} */ made) {
   // Ability Score Improvements: a row for each, by the level it came at, with where its two points went.
   const { improvements, boon } = made;
   $('improve-part').hidden = improvements.levels.length === 0;
-  if (shown.improvedAt !== improvements.levels.join()) {
-    shown.improvedAt = improvements.levels.join();
+  // (Made again when the levels change, or the feats that may be had in place of one: a Fighting Style feat is for some classes only.)
+  const improveKey = `${improvements.levels.join()}|${improvements.feats.map((feat) => feat.id).join()}`;
+  if (shown.improvedAt !== improveKey) {
+    shown.improvedAt = improveKey;
     $('improve-list').replaceChildren(...improvements.levels.map((level, n) => {
       const li = document.createElement('li');
       li.append(Object.assign(document.createElement('span'), { className: 'at', textContent: `Level ${level}` }), ...[0, 1].flatMap((half) => {
         const choice = Object.assign(document.createElement('select'), { id: `i-${n}-${half}`, className: 'rise' });
         choice.setAttribute('aria-label', `Improvement at level ${level}: the ${half ? 'second' : 'first'} point goes to`);
         choice.setAttribute('aria-describedby', 'improve-help');
-        choice.append(...ABILITIES.map((ability) => new Option(ABILITY_NAMES[ability], ability)), ...(half ? [] : [new Option('Grappler (a feat, in its place)', 'grappler')]));
+        // The first of the two may be a feat in place of the improvement. Grappler has a point of its own, which the second says;
+        // any other is the whole of it, and the second then says so and cannot be changed.
+        choice.append(...ABILITIES.map((ability) => new Option(ABILITY_NAMES[ability], ability)), ...(half
+          ? [Object.assign(new Option('nothing: the feat is all of it', 'feat'), { hidden: true })]
+          : [new Option('Grappler (a feat, in its place)', 'grappler'), ...improvements.feats.map((feat) => new Option(`${feat.name} (a ${feat.style ? 'Fighting Style ' : ''}feat, in its place)`, feat.id))]));
         return [half ? ' and ' : ' ', '+1 ', choice];
       }));
       return li;
@@ -199,6 +205,7 @@ function showByHand(/** @type {ReturnType<typeof generate>} */ made) {
     const choice = /** @type {HTMLSelectElement} */ ($(`i-${n}-${half}`)), to = improvements.points[n * 2 + half];
     // A point with nowhere to go (every score at 20 already) shows no ability.
     choice.value = to ?? '';
+    if (half) choice.disabled = to === 'feat';
   }));
   $('improve-warning').textContent = [improvements.lost ? `${improvements.lost} ${improvements.lost === 1 ? 'point was' : 'points were'} put on a score already at 20, and lost.` : '', ...improvements.amiss].join(' ').trim();
   // Hit points rolled, level by level.

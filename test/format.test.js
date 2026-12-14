@@ -67,13 +67,16 @@ test('a character is written fresh from a Long Rest, with a place for all that c
   const c = toCharacter(made);
   assert.deepEqual(c.hitPoints, { max: Number(made.hitPoints), current: Number(made.hitPoints), temporary: 0 });
   assert.deepEqual(c.counters, [
-    { id: 'spell-slots-1', name: 'Level 1 spell slots', max: 4, current: 4 },
-    { id: 'spell-slots-2', name: 'Level 2 spell slots', max: 3, current: 3 },
-    { id: 'spell-slots-3', name: 'Level 3 spell slots', max: 2, current: 2 },
-    { id: 'hit-dice-d6', name: 'Hit Point Dice (d6)', max: 5, current: 5 },
+    { id: 'spell-slots-1', name: 'Level 1 spell slots', max: 4, current: 4, rest: 'long' },
+    { id: 'spell-slots-2', name: 'Level 2 spell slots', max: 3, current: 3, rest: 'long' },
+    { id: 'spell-slots-3', name: 'Level 3 spell slots', max: 2, current: 2, rest: 'long' },
+    { id: 'hit-dice-d6', name: 'Hit Point Dice (d6)', max: 5, current: 5, rest: 'long' },
   ]);
+  // A rest that is neither, or a Short Rest that brings back none, is not one by the schema.
+  assert.ok(wrong({ ...c, counters: [{ id: 'x', name: 'X', max: 1, rest: 'nap' }] }, schema).length);
+  assert.ok(wrong({ ...c, counters: [{ id: 'x', name: 'X', max: 1, rest: 'long', shortRest: 0 }] }, schema).length);
   // A warlock's slots are one counter, at their own level, and by another name.
-  assert.deepEqual(toCharacter(generate({ arcane: 1 }, 1, 7, { class: 'warlock' }, 5)).counters[0], { id: 'pact-slots', name: 'Pact Magic slots (level 3)', max: 2, current: 2 });
+  assert.deepEqual(toCharacter(generate({ arcane: 1 }, 1, 7, { class: 'warlock' }, 5)).counters[0], { id: 'pact-slots', name: 'Pact Magic slots (level 3)', max: 2, current: 2, rest: 'short' });
   // The schema holds what is counted to 0 or more, asks every counter for an id, and takes a kind of roll it has not heard of.
   assert.ok(wrong({ ...c, hitPoints: { max: 10, current: -1 } }, schema).length);
   assert.ok(wrong({ ...c, counters: [{ id: 'x', name: 'X', max: -1 }] }, schema).length);

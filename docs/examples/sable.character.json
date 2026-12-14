@@ -143,14 +143,15 @@
   ],
   "attacks": [
     {
-      "name": "Quarterstaff",
+      "name": "Quarterstaff, +1",
       "weapon": "quarterstaff",
-      "bonus": 2,
+      "bonus": 7,
       "proficient": true,
-      "ability": "str",
+      "ability": "cha",
+      "magicBonus": 1,
       "damage": {
         "dice": "1d6",
-        "modifier": -1,
+        "modifier": 4,
         "type": "bludgeoning",
         "versatile": "1d8"
       },
@@ -207,7 +208,7 @@
   "equipment": [
     "Leather Armor, Sickle, 2 Daggers, Arcane Focus (orb), Book (occult lore), Scholar's Pack, 15 GP",
     "Quarterstaff, Calligrapher's Supplies, Book (history), Parchment (8 sheets), Robe, 8 GP",
-    "Magic items: Bead of Nourishment; Adamantine Armor"
+    "Magic items: Bead of Nourishment; Weapon, +1"
   ],
   "magicItems": [
     {
@@ -219,12 +220,13 @@
       "description": "This flavorless, gelatinous bead dissolves on your tongue and provides as much nourishment as 1 day of Rations."
     },
     {
-      "id": "adamantine-armor",
-      "name": "Adamantine Armor",
-      "kind": "Armor",
+      "id": "weapon-1",
+      "name": "Quarterstaff, +1",
+      "weapon": "quarterstaff",
+      "kind": "Weapon",
       "rarity": "uncommon",
       "attunement": false,
-      "description": "This suit of armor is reinforced with adamantine, one of the hardest substances in existence. While you’re wearing it, any Critical Hit against you becomes a normal hit."
+      "description": "You have a bonus to attack rolls and damage rolls made with this magic weapon. The bonus is determined by the weapon’s rarity. Bonus: +1."
     }
   ],
   "spellcasting": [
@@ -526,8 +528,8 @@
       "name": "Uncommon magic item",
       "chosen": [
         {
-          "id": "adamantine-armor",
-          "name": "Adamantine Armor"
+          "id": "weapon-1",
+          "name": "Weapon, +1"
         }
       ]
     },
@@ -639,21 +641,21 @@
     },
     {
       "id": "attack-quarterstaff",
-      "name": "Quarterstaff",
+      "name": "Quarterstaff, +1",
       "kind": "attack",
-      "dice": "1d20+2"
+      "dice": "1d20+7"
     },
     {
       "id": "damage-quarterstaff",
-      "name": "Quarterstaff damage",
+      "name": "Quarterstaff, +1 damage",
       "kind": "damage",
-      "dice": "1d6-1"
+      "dice": "1d6+4"
     },
     {
       "id": "damage-quarterstaff-two-hands",
-      "name": "Quarterstaff damage (two hands)",
+      "name": "Quarterstaff, +1 damage (two hands)",
       "kind": "damage",
-      "dice": "1d8-1"
+      "dice": "1d8+4"
     },
     {
       "id": "attack-dagger",
@@ -871,13 +873,15 @@
       "id": "pact-slots",
       "name": "Pact Magic slots (level 3)",
       "max": 2,
-      "current": 2
+      "current": 2,
+      "rest": "short"
     },
     {
       "id": "hit-dice-d8",
       "name": "Hit Point Dice (d8)",
       "max": 5,
-      "current": 5
+      "current": 5,
+      "rest": "long"
     }
   ],
   "inPlay": {

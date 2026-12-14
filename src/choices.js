@@ -110,8 +110,8 @@ export const METAMAGIC = {
 
 /**
  * A warlock's Eldritch Invocations. `level`: the warlock level it needs, where it needs one.
- * `needs`: another invocation it needs. `cantrip`: it needs a warlock cantrip that deals damage
- * (said in the gist; not checked here).
+ * `needs`: another invocation it needs. `cantrip`: it needs a warlock cantrip that deals damage,
+ * and one taken again needs a second such cantrip (`BLASTS`, `SPEARS`; checked in `make.js`).
  */
 export const INVOCATIONS = {
   'agonizing-blast': { name: 'Agonizing Blast', level: 2, cantrip: true, gist: 'Prerequisite: Level 2+ Warlock, a Warlock Cantrip That Deals Damage Choose one of your known Warlock cantrips that deals damage. You can add your Charisma modifier to that spell’s damage rolls. Repeatable. You can gain this invocation more than once. Each time you do so, choose a different eligible cantrip.' },
@@ -171,8 +171,27 @@ export const FURIES = {
 const affinity = (/** @type {string} */ damage) => ({ name: damage, gist: 'Your draconic magic has an affinity with a damage type associated with dragons. Choose one of those types: Acid, Cold, Fire, Lightning, or Poison. You have Resistance to that damage type, and when you cast a spell that deals damage of that type, you can add your Charisma modifier to one damage roll of that spell.' });
 export const AFFINITIES = { acid: affinity('Acid'), cold: affinity('Cold'), fire: affinity('Fire'), lightning: affinity('Lightning'), poison: affinity('Poison') };
 
+/**
+ * The dice a magic item's use is rolled with, for a roll of its own in a file (`rolls`, kind `other`, named for the item): what is
+ * drunk, thrown or worn and then rolled for by whoever has it. Read from the SRD's words for each (`items.js`; a test holds
+ * each to them). `plus`: an ability whose modifier is added. Not here: the dice a thing's charges come back with at dawn,
+ * and a spell cast from a wand, which is the spell's own.
+ * @type {Record<string, { dice: string, plus?: string }>}
+ */
+export const ITEM_ROLLS = {
+  'potion-of-healing': { dice: '2d4+2' },
+  'potion-of-healing-greater': { dice: '4d4+4' },
+  'potion-of-poison': { dice: '4d6' },
+  'periapt-of-health': { dice: '2d4+2' },
+  'gloves-of-missile-snaring': { dice: '1d10', plus: 'dex' },
+  'ring-of-warmth': { dice: '2d8' },
+  'javelin-of-lightning': { dice: '4d6' },
+};
+
 /** The warlock cantrips that deal damage, which some invocations need one of (the SRD's warlock cantrips: these, and Mage Hand, Minor Illusion and Prestidigitation). */
 export const BLASTS = ['chill-touch', 'eldritch-blast', 'poison-spray', 'true-strike'];
+/** Those of them with a range of 10 feet or more, which Eldritch Spear needs (Chill Touch is Touch and True Strike is Self). */
+export const SPEARS = ['eldritch-blast', 'poison-spray'];
 /** The ability spells from a feat or a species are cast with: one of three, chosen when they are gained. */
 export const MINDS = { int: { name: 'Intelligence' }, wis: { name: 'Wisdom' }, cha: { name: 'Charisma' } };
 /** A Hunter's Prey (ranger 3) and Defensive Tactics (7): one of two, which can be changed after a rest. */

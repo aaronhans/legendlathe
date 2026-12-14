@@ -1,9 +1,11 @@
 # Legend Lathe
 
 Stir a cauldron of eight things and a D&D 5e character comes of it. Drag the marker towards the
-hand mirror and the bloodied hand wraps and you have a vain brawler; nobody types a word.
+hand mirror and the bloodied hand wraps and you have a vain brawler.
 
 The rules come from the System Reference Document 5.2.1 (levels 1 to 20, all 339 spells).
+
+It lives at https://legendlathe.ink.
 
 ## Run
 
@@ -33,6 +35,14 @@ for the browser itself).
 - `src/spells.js`, `src/levels.js`: made from the SRD's text by the scripts in `scripts/`.
 - `src/flavor.js`, `src/spell-lean.js`: our own part, the leanings that join things to rules.
 - `src/pictures.js`: the drawings of the things.
+
+## Putting it up
+
+A merge to `main` tests and publishes (`.github/workflows/deploy.yml`, which says at its head what
+the repository must be given). The two AWS stacks it publishes to are `infra/keep.yml` (where
+characters are kept) and `infra/site.yml` (the pages); each says at its head how it is made.
+`src/settings.js` in the repository is a developer's own machine: a deploy writes the real
+addresses into what it publishes.
 
 ## Legal
 
