@@ -143,6 +143,8 @@ export function toCharacter(made, recipe, url, texts) {
       ...(weapon.mastery ? { mastery: weapon.mastery } : {}),
     })),
     weaponMasteries: raw.masteries,
+    // What a feature or a trait comes to that is neither counted nor rolled: a save DC, a bonus, a pool.
+    ...(raw.numbers?.length ? { numbers: raw.numbers } : {}),
     armor: { ...(raw.armor ? { id: kebab(raw.armorId), name: raw.armor, category: raw.armorKind, trained: raw.armorTrained } : {}), shield: raw.shield, ...(raw.armorNotes.length ? { notes: raw.armorNotes } : {}) },
     equipment: raw.kit,
     // Magic items carried, each with what it does in the SRD's words. What one adds to a number is already in that number.

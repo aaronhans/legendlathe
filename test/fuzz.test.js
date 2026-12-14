@@ -197,6 +197,10 @@ function sound(c, said) {
   }
   // A roll with a counter's id is of the same thing, and by the same name or a longer one; every other roll's id is no counter's.
   for (const roll of file.rolls) { const counter = file.counters.find((each) => each.id === roll.id); if (counter) assert.ok(roll.name.startsWith(counter.name.split(' (')[0]), `${roll.name} and ${counter.name}: ${said}`); }
+  // Numbers to show: each a name and a few words, no id twice, inside what every reader takes.
+  const shown = file.numbers ?? [];
+  assert.ok(shown.length <= 40 && new Set(shown.map((each) => each.id)).size === shown.length, `numbers: ${said}`);
+  for (const each of shown) assert.ok(each.name && each.value && each.name.length <= 200 && each.value.length <= 200 && /^[a-z0-9-]{1,64}$/.test(each.id) && !/undefined|NaN|null/.test(each.value), `a number that cannot be shown, ${JSON.stringify(each)}: ${said}`);
   // Counters: no id twice, each full, the slots those of the class's own spellcasting, and a Hit Point Die for each level.
   assert.equal(new Set(file.counters.map((counter) => counter.id)).size, file.counters.length, `a counter's id twice: ${said}`);
   for (const counter of file.counters) assert.ok(counter.name && counter.max >= 1 && counter.current === counter.max, `a counter that is not full, ${JSON.stringify(counter)}: ${said}`);

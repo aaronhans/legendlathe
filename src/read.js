@@ -12,7 +12,7 @@ import { wrong, only } from './schema.js';
 import { parse, make, recipe, serialize } from './state.js';
 
 /** What every reader takes (`format.html`): past these a file is refused, or the thing is left out. */
-export const LIMITS = { letters: 256_000, rolls: 100, counters: 40, spells: 120, most: 9_999 };
+export const LIMITS = { letters: 256_000, rolls: 100, counters: 40, spells: 120, most: 9_999, numbers: 40 };
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 /** Dice as any roller reads them: at most 60 letters and 8 terms, 1 to 100 dice of 1 to 1,000 sides (a blowgun's plain 1 is `1d1`), a number up to 10,000. */
 export function readable(/** @type {unknown} */ dice) {
@@ -51,6 +51,8 @@ export function readCharacter(file, schema, texts) {
     c.counters = c.counters.map((/** @type {any} */ k) => ('current' in k ? { ...k, current: Math.min(k.current, k.max) } : k));
   }
   if ('current' in c.hitPoints) c.hitPoints.current = Math.min(c.hitPoints.current, c.hitPoints.max);
+  // Numbers to show: no more than a reader takes.
+  if (c.numbers) c.numbers = c.numbers.slice(0, LIMITS.numbers);
   // Spells: one of ours by its id is ours in every word; any other keeps what it came with, cut to length.
   const ours = spellWith(texts);
   let spells = 0;

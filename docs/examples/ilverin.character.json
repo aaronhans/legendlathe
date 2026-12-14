@@ -188,6 +188,13 @@
     }
   ],
   "weaponMasteries": [],
+  "numbers": [
+    {
+      "id": "arcane-recovery",
+      "name": "Arcane Recovery",
+      "value": "spell slots worth 3 levels in all, none of level 6 or more"
+    }
+  ],
   "armor": {
     "shield": false
   },
@@ -930,6 +937,34 @@
       "name": "Hit Point Dice (d6)",
       "max": 5,
       "current": 5,
+      "rest": "long"
+    },
+    {
+      "id": "arcane-recovery",
+      "name": "Arcane Recovery",
+      "max": 1,
+      "current": 1,
+      "rest": "long"
+    },
+    {
+      "id": "lineage-spell-3",
+      "name": "Detect Magic (High Elf)",
+      "max": 1,
+      "current": 1,
+      "rest": "long"
+    },
+    {
+      "id": "lineage-spell-5",
+      "name": "Misty Step (High Elf)",
+      "max": 1,
+      "current": 1,
+      "rest": "long"
+    },
+    {
+      "id": "magic-initiate-wizard",
+      "name": "Floating Disk (Magic Initiate)",
+      "max": 1,
+      "current": 1,
       "rest": "long"
     }
   ],

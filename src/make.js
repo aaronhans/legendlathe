@@ -877,6 +877,71 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
   if (speciesId === 'dwarf') use('stonecunning', 'Stonecunning', PROFICIENCY);
   if (speciesId === 'orc') use('adrenaline-rush', 'Adrenaline Rush', PROFICIENCY, 'short');
   if (giant) use('giant-ancestry', giant.name, PROFICIENCY);
+  // The second round (2026-12-13): what is had once between Long Rests, and more dice. Each from its own words in the SRD.
+  // A giant's gift that is rolled for: Fire's Burn 1d10, Frost's Chill 1d6, Storm's Thunder 1d8, and Stone's Endurance, which takes 1d12 and the Constitution modifier off.
+  if (giant === GIFTS.fire) rolled('giant-ancestry', giant.name, '1d10', 0, 'damage');
+  if (giant === GIFTS.frost) rolled('giant-ancestry', giant.name, '1d6', 0, 'damage');
+  if (giant === GIFTS.storm) rolled('giant-ancestry', giant.name, '1d8', 0, 'damage');
+  if (giant === GIFTS.stone) rolled('giant-ancestry', giant.name, '1d12', mods.con);
+  if (speciesId === 'orc') use('relentless-endurance', 'Relentless Endurance', 1);
+  if (speciesId === 'dragonborn' && level >= 5) use('draconic-flight', 'Draconic Flight', 1);
+  if (speciesId === 'goliath' && level >= 5) use('large-form', 'Large Form', 1);
+  if (classId === 'barbarian' && level >= 9) rolled('brutal-strike', 'Brutal Strike', `${level >= 17 ? 2 : 1}d10`, 0, 'damage');
+  // Divine Spark: "Roll 1d8 and add your Wisdom modifier", to heal or to harm; a d8 more at levels 7, 13 and 18.
+  if (classId === 'cleric' && level >= 2) rolled('divine-spark', 'Divine Spark', `${1 + [7, 13, 18].filter((from) => level >= from).length}d8`, mods.wis);
+  if (classId === 'cleric' && level >= 10) use('divine-intervention', 'Divine Intervention', 1);
+  if (classId === 'druid') {
+    // Land's Aid: 2d6 to harm and to heal, 3d6 from level 10 and 4d6 from 14 (it spends a use of Wild Shape).
+    if (level >= 3) rolled('lands-aid', 'Land’s Aid', `${level >= 14 ? 4 : level >= 10 ? 3 : 2}d6`);
+    if (level >= 5) use('wild-resurgence', 'Wild Resurgence (a level 1 spell slot)', 1);
+    if (level >= 6) { use('natural-recovery', 'Natural Recovery (spell slots)', 1); use('natural-recovery-spell', 'Natural Recovery (a Circle spell)', 1); }
+  }
+  if (classId === 'monk' && level >= 2) {
+    // "Roll your Martial Arts die, and regain a number of Hit Points equal to your Monk level plus the number rolled."
+    use('uncanny-metabolism', 'Uncanny Metabolism', 1);
+    rolled('uncanny-metabolism', 'Uncanny Metabolism', /** @type {string} */ (at(MARTIAL_ARTS, level)), level);
+  }
+  if (classId === 'paladin') {
+    if (level >= 2) use('divine-smite', 'Divine Smite (without a slot)', 1);
+    if (level >= 5) use('find-steed', 'Find Steed (without a slot)', 1);
+  }
+  if (classId === 'ranger' && level >= 14) use('natures-veil', 'Nature’s Veil', wise);
+  if (classId === 'sorcerer' && level >= 5) use('sorcerous-restoration', 'Sorcerous Restoration', 1);
+  if (classId === 'warlock') {
+    const pactSlot = gains.casting.slots[level - 1].findLastIndex((/** @type {number} */ n) => n > 0) + 1;
+    if (level >= 2) use('magical-cunning', 'Magical Cunning', 1);
+    if (level >= 6) { use('dark-ones-own-luck', 'Dark One’s Own Luck', Math.max(1, mods.cha)); rolled('dark-ones-own-luck', 'Dark One’s Own Luck', '1d10'); }
+    if (level >= 9) use('contact-patron', 'Contact Patron (Contact Other Plane)', 1);
+    // Eldritch Smite: "an extra 1d8 Force damage, plus another 1d8 per level of the spell slot": a warlock's slots are all of one level.
+    if (invoked.includes('eldritch-smite')) rolled('eldritch-smite', 'Eldritch Smite', `${pactSlot + 1}d8`, 0, 'damage');
+    if (invoked.includes('lifedrinker')) rolled('lifedrinker', 'Lifedrinker', '1d6', 0, 'damage');
+    if (invoked.includes('gift-of-the-depths')) use('gift-of-the-depths', 'Water Breathing (Gift of the Depths)', 1);
+  }
+  if (classId === 'wizard') use('arcane-recovery', 'Arcane Recovery', 1);
+
+  // What a feature or a trait comes to that is neither counted nor rolled, for a file (`numbers`): a name and a value in a
+  // few words, to show. One that is of a thing with a counter or a roll has its id.
+  /** @type {{ id: string, name: string, value: string }[]} */
+  const numbers = [];
+  const number = (/** @type {string} */ id, /** @type {string} */ name, /** @type {string} */ value) => { numbers.push({ id, name, value }); };
+  const half = Math.ceil(level / 2);
+  if (attackCount > 1) number('attacks', 'Attacks with the Attack action', String(attackCount));
+  if (classId === 'barbarian') number('rage', 'Rage Damage', `+${at(RAGE_DAMAGE, level)}`);
+  if (classId === 'fighter' && level >= 3) number('critical-hit', 'Critical Hit', `on a ${at(CRITICAL, level)}`);
+  if (classId === 'fighter' && level >= 9) number('indomitable', 'Indomitable', `+${level} to the roll made again`);
+  // "The save DC equals 8 plus your Wisdom modifier and Proficiency Bonus"; a rogue's, "8 plus your Dexterity modifier and Proficiency Bonus".
+  if (classId === 'monk' && level >= 2) number('focus-points', 'Focus save DC', String(8 + mods.wis + PROFICIENCY));
+  if (classId === 'rogue' && level >= 5) number('cunning-strike', 'Cunning Strike save DC', String(8 + mods.dex + PROFICIENCY));
+  if (dragonKind) number('breath-weapon', 'Breath Weapon save', `Dexterity, DC ${8 + mods.con + PROFICIENCY}`);
+  if (speciesId === 'orc') number('adrenaline-rush', 'Adrenaline Rush', `${PROFICIENCY} Temporary Hit Points`);
+  if (classId === 'cleric' && level >= 3) number('preserve-life', 'Preserve Life', `${5 * level} Hit Points to restore`);
+  if (aura) number('aura-of-protection', 'Aura of Protection', `+${aura} to saving throws, theirs and their allies’ within ${level >= 18 ? 30 : 10} feet`);
+  if (classId === 'warlock' && level >= 3) number('dark-ones-blessing', 'Dark One’s Blessing', `${Math.max(1, mods.cha + level)} Temporary Hit Points`);
+  if (classId === 'warlock' && level >= 2) number('magical-cunning', 'Magical Cunning', `${Math.ceil(gains.casting.slots[level - 1].reduce((/** @type {number} */ sum, /** @type {number} */ n) => sum + n, 0) / 2)} Pact Magic ${Math.ceil(gains.casting.slots[level - 1].reduce((/** @type {number} */ sum, /** @type {number} */ n) => sum + n, 0) / 2) === 1 ? 'slot' : 'slots'} won back`);
+  if (classId === 'wizard') number('arcane-recovery', 'Arcane Recovery', `spell slots worth ${half} ${half === 1 ? 'level' : 'levels'} in all, none of level 6 or more`);
+  if (classId === 'druid' && level >= 6) number('natural-recovery', 'Natural Recovery', `spell slots worth ${half} levels in all, none of level 6 or more`);
+  if (classId === 'sorcerer' && level >= 5) number('sorcerous-restoration', 'Sorcerous Restoration', `${Math.floor(level / 2)} Sorcery Points won back`);
+  if (strike === 'potent' || fury === 'potent') number('potent-spellcasting', 'Potent Spellcasting', `${signed(mods.wis)} damage with ${classId} cantrips`);
 
   // Spells. A caster's own: cantrips, and prepared spells of every level it has slots for, as many
   // as its table gives at this level; or exactly those kept by hand that are on its list, however many.
@@ -1067,6 +1132,18 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
     for (const spell of got) known.add(spell);
     extras.push({ source: feat, ...bonus(featMind), spells: [...got].sort(byLevel), note: 'The level 1 spell can be cast once a day without a slot.', twice });
   });
+  // The spells cast once without a slot between Long Rests, each a counter: a lineage's or a legacy's at levels 3 and 5
+  // ("You can cast it once without a spell slot"), a Forest Gnome's Speak with Animals as often as the Proficiency Bonus,
+  // and the level 1 spell of each Magic Initiate.
+  if (choice) {
+    if (choice.at3 && level >= 3 && SPELLS[choice.at3]) use('lineage-spell-3', `${SPELLS[choice.at3].name} (${choice.name})`, 1);
+    if (choice.at5 && level >= 5 && SPELLS[choice.at5]) use('lineage-spell-5', `${SPELLS[choice.at5].name} (${choice.name})`, 1);
+    if (choice === LINEAGES.gnome.choices.forest) use('speak-with-animals', `Speak with Animals (${choice.name})`, PROFICIENCY);
+  }
+  for (const extra of extras.filter((each) => each.source.startsWith('Magic Initiate ('))) {
+    const spell = extra.spells.find((/** @type {string} */ id) => SPELLS[id]?.level === 1);
+    if (spell) use(`magic-initiate-${extra.source.slice(16, -1).toLowerCase()}`, `${SPELLS[spell].name} (Magic Initiate)`, 1);
+  }
   // What two invocations give in spells. Pact of the Chain: Find Familiar. Pact of the Tome: a Book of Shadows of three
   // cantrips and two level 1 rituals from any list, none of them prepared already.
   if (invoked.includes('pact-of-the-chain') && !known.has('find-familiar')) {
@@ -1155,7 +1232,7 @@ export function generate(lean, strength, seed, kept = {}, level = 1) {
         kind: ITEMS[id].kind, rarity: ITEMS[id].rarity, attunement: !!ITEMS[id].attune, description: `${ITEMS[id].text}${ITEMS[id].more ? ' …' : ''}`,
       })),
       // What an item's use is rolled with, once for each kind of item had (`ITEM_ROLLS`).
-      uses, featureRolls,
+      uses, featureRolls, numbers,
       itemRolls: [...new Set(magic)].filter((id) => Object.hasOwn(ITEM_ROLLS, id)).map((id) => ({ id, name: ITEMS[id].name, dice: ITEM_ROLLS[id].dice, modifier: ITEM_ROLLS[id].plus ? mods[ITEM_ROLLS[id].plus] : 0 })),
       slots: casting ? gains.casting.slots[level - 1] : null, pact: !!casting?.pact,
     },

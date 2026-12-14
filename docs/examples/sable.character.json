@@ -198,6 +198,18 @@
     }
   ],
   "weaponMasteries": [],
+  "numbers": [
+    {
+      "id": "dark-ones-blessing",
+      "name": "Dark One’s Blessing",
+      "value": "8 Temporary Hit Points"
+    },
+    {
+      "id": "magical-cunning",
+      "name": "Magical Cunning",
+      "value": "1 Pact Magic slot won back"
+    }
+  ],
   "armor": {
     "id": "leather",
     "name": "Leather Armor",
@@ -881,6 +893,34 @@
       "name": "Hit Point Dice (d8)",
       "max": 5,
       "current": 5,
+      "rest": "long"
+    },
+    {
+      "id": "magical-cunning",
+      "name": "Magical Cunning",
+      "max": 1,
+      "current": 1,
+      "rest": "long"
+    },
+    {
+      "id": "lineage-spell-3",
+      "name": "Hellish Rebuke (Infernal)",
+      "max": 1,
+      "current": 1,
+      "rest": "long"
+    },
+    {
+      "id": "lineage-spell-5",
+      "name": "Darkness (Infernal)",
+      "max": 1,
+      "current": 1,
+      "rest": "long"
+    },
+    {
+      "id": "magic-initiate-wizard",
+      "name": "Find Familiar (Magic Initiate)",
+      "max": 1,
+      "current": 1,
       "rest": "long"
     }
   ],

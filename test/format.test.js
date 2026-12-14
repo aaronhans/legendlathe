@@ -66,7 +66,8 @@ test('a character is written fresh from a Long Rest, with a place for all that c
   const made = generate({ arcane: 1 }, 1, 7, { class: 'wizard', species: 'human' }, 5);
   const c = toCharacter(made);
   assert.deepEqual(c.hitPoints, { max: Number(made.hitPoints), current: Number(made.hitPoints), temporary: 0 });
-  assert.deepEqual(c.counters, [
+  // (After them come the uses of its features: a wizard's Arcane Recovery.)
+  assert.deepEqual(c.counters.filter((k) => /-slots|^hit-dice/.test(k.id)), [
     { id: 'spell-slots-1', name: 'Level 1 spell slots', max: 4, current: 4, rest: 'long' },
     { id: 'spell-slots-2', name: 'Level 2 spell slots', max: 3, current: 3, rest: 'long' },
     { id: 'spell-slots-3', name: 'Level 3 spell slots', max: 2, current: 2, rest: 'long' },

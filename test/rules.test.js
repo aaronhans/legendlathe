@@ -727,27 +727,34 @@ test('rules: the magic items a character starts with above level 1, by the level
 test('rules: the uses of features and traits are counters in the file, with the rest that brings them back, and their dice are rolls', () => {
   // Every number here from the class tables and the features' own words in the SRD, read 2026-12-13 (the accuracy pass: none of it was in a file).
   // [id, how many, the rest that brings all back, how many a Short Rest brings back where that is not all]
-  const human = (cls, level, kept = {}) => of(cls, level, { species: 'human', feat: 'savage-attacker', ...kept });
+  // (A human soldier with Alert: nothing of the species, the background or a feat is counted or rolled.)
+  const human = (cls, level, kept = {}) => of(cls, level, { species: 'human', background: 'soldier', feat: 'alert', ...kept });
   const counted = (c) => toCharacter(c).counters.filter((k) => !/-slots|^hit-dice/.test(k.id)).map((k) => [k.id, k.max, k.rest, ...(k.shortRest ? [k.shortRest] : [])]);
   const rolled = (c) => Object.fromEntries(toCharacter(c).rolls.filter((roll) => !/^(initiative|attack-|damage-|spell-attack|save-|skill-|check-|item-)/.test(roll.id)).map((roll) => [roll.id, `${roll.kind} ${roll.dice}`]));
+  const once = (id) => [id, 1, 'long'];
+  const plain = 'eldritch-mind.armor-of-shadows.devil-s-sight.fiendish-vigor.mask-of-many-faces.misty-visions.otherworldly-leap';
   const cases = [
     ['barbarian', 1, [['rage', 2, 'long', 1]], {}],
     ['barbarian', 3, [['rage', 3, 'long', 1]], { frenzy: 'damage 2d6' }],
-    ['barbarian', 9, [['rage', 4, 'long', 1]], { frenzy: 'damage 3d6' }],
+    ['barbarian', 9, [['rage', 4, 'long', 1]], { frenzy: 'damage 3d6', 'brutal-strike': 'damage 1d10' }],
+    ['barbarian', 17, [['rage', 6, 'long', 1]], { frenzy: 'damage 4d6', 'brutal-strike': 'damage 2d10' }],
     ['cleric', 1, [], {}],
-    ['cleric', 2, [['channel-divinity', 2, 'long', 1]], {}],
-    ['cleric', 6, [['channel-divinity', 3, 'long', 1]], { 'sear-undead': 'damage 1d8' }],
+    ['cleric', 2, [['channel-divinity', 2, 'long', 1]], { 'divine-spark': 'other 1d8' }],
+    ['cleric', 6, [['channel-divinity', 3, 'long', 1]], { 'sear-undead': 'damage 1d8', 'divine-spark': 'other 1d8' }],
+    ['cleric', 10, [['channel-divinity', 3, 'long', 1], once('divine-intervention')], { 'sear-undead': 'damage 1d8', 'divine-spark': 'other 2d8' }],
     ['druid', 1, [], {}],
     ['druid', 2, [['wild-shape', 2, 'long', 1]], {}],
-    ['druid', 6, [['wild-shape', 3, 'long', 1]], {}],
+    ['druid', 3, [['wild-shape', 2, 'long', 1]], { 'lands-aid': 'other 2d6' }],
+    ['druid', 6, [['wild-shape', 3, 'long', 1], ['wild-resurgence', 1, 'long'], once('natural-recovery'), once('natural-recovery-spell')], { 'lands-aid': 'other 2d6' }],
+    ['druid', 10, [['wild-shape', 3, 'long', 1], ['wild-resurgence', 1, 'long'], once('natural-recovery'), once('natural-recovery-spell')], { 'lands-aid': 'other 3d6' }],
     ['fighter', 1, [['second-wind', 2, 'long', 1]], { 'second-wind': 'other 1d10+1' }],
     ['fighter', 2, [['second-wind', 2, 'long', 1], ['action-surge', 1, 'short']], { 'second-wind': 'other 1d10+2' }],
     ['fighter', 4, [['second-wind', 3, 'long', 1], ['action-surge', 1, 'short']], { 'second-wind': 'other 1d10+4' }],
     ['fighter', 10, [['second-wind', 4, 'long', 1], ['action-surge', 1, 'short'], ['indomitable', 1, 'long']], { 'second-wind': 'other 1d10+10' }],
     ['fighter', 17, [['second-wind', 4, 'long', 1], ['action-surge', 2, 'short'], ['indomitable', 3, 'long']], { 'second-wind': 'other 1d10+17' }],
     ['paladin', 1, [['lay-on-hands', 5, 'long']], {}],
-    ['paladin', 3, [['channel-divinity', 2, 'long', 1], ['lay-on-hands', 15, 'long']], {}],
-    ['paladin', 11, [['channel-divinity', 3, 'long', 1], ['lay-on-hands', 55, 'long']], {}],
+    ['paladin', 3, [['channel-divinity', 2, 'long', 1], ['lay-on-hands', 15, 'long'], once('divine-smite')], {}],
+    ['paladin', 11, [['channel-divinity', 3, 'long', 1], ['lay-on-hands', 55, 'long'], once('divine-smite'), once('find-steed')], {}],
     ['ranger', 1, [['favored-enemy', 2, 'long']], {}],
     ['ranger', 5, [['favored-enemy', 3, 'long']], { 'colossus-slayer': 'damage 1d8' }],
     ['ranger', 9, [['favored-enemy', 4, 'long']], { 'colossus-slayer': 'damage 1d8' }],
@@ -756,17 +763,20 @@ test('rules: the uses of features and traits are counters in the file, with the 
     ['rogue', 10, [], { 'sneak-attack': 'damage 5d6' }],
     ['sorcerer', 1, [['innate-sorcery', 2, 'long']], {}],
     ['sorcerer', 2, [['innate-sorcery', 2, 'long'], ['sorcery-points', 2, 'long']], {}],
-    ['sorcerer', 10, [['innate-sorcery', 2, 'long'], ['sorcery-points', 10, 'long']], {}],
-    ['warlock', 5, [], {}],
-    ['wizard', 5, [], {}],
+    ['sorcerer', 10, [['innate-sorcery', 2, 'long'], ['sorcery-points', 10, 'long'], once('sorcerous-restoration')], {}],
+    ['warlock', 1, [], {}],
+    ['warlock', 5, [once('magical-cunning')], {}],
+    ['wizard', 5, [once('arcane-recovery')], {}],
   ];
   for (const [cls, level, counters, rolls] of cases) {
-    const c = human(cls, level, cls === 'ranger' ? { prey: 'colossus' } : {});
+    // (A cleric and a druid here are those who cast, not strike: the strike's dice are below.)
+    const c = human(cls, level, cls === 'ranger' ? { prey: 'colossus' } : cls === 'warlock' ? { invocations: plain.split('.').slice(0, level === 1 ? 1 : 5).join('.') } : cls === 'cleric' ? { strikes: 'potent' } : cls === 'druid' ? { fury: 'potent' } : {});
     assert.deepEqual(counted(c), counters, `${cls} ${level}: counters`);
     assert.deepEqual(rolled(c), rolls, `${cls} ${level}: rolls`);
   }
   // Those that go by an ability: a bard's Inspiration (Charisma, once at least; a Short Rest from level 5) and its die;
-  // a monk's Focus Points, Deflect Attacks (1d10, Dexterity and the level) and Wholeness of Body (Wisdom; the Martial Arts die and Wisdom).
+  // a monk's Focus Points, Uncanny Metabolism (the Martial Arts die and the level), Deflect Attacks (1d10, Dexterity and the level)
+  // and Wholeness of Body (Wisdom; the Martial Arts die and Wisdom).
   for (const [level, rest, die] of [[1, 'long', '1d6'], [4, 'long', '1d6'], [5, 'short', '1d8'], [10, 'short', '1d10']]) {
     const bard = human('bard', level, { scores: '8.14.12.10.10.16' });
     assert.deepEqual([counted(bard), rolled(bard)], [[['bardic-inspiration', Math.max(1, bard.raw.mods.cha), rest]], { 'bardic-inspiration': `other ${die}` }], `bard ${level}`);
@@ -774,25 +784,74 @@ test('rules: the uses of features and traits are counters in the file, with the 
   assert.deepEqual(counted(human('bard', 1, { scores: '15.14.12.10.10.8' }))[0][1], 1, 'once at least');
   const monk = (level) => human('monk', level, { scores: '10.16.12.10.16.8' }), added = (n) => (n > 0 ? `+${n}` : n < 0 ? `${n}` : '');
   assert.deepEqual([counted(monk(1)), rolled(monk(1))], [[], {}]);
-  assert.deepEqual([counted(monk(2)), rolled(monk(3))], [[['focus-points', 2, 'short']], { 'deflect-attacks': `other 1d10${added(monk(3).raw.mods.dex + 3)}` }]);
+  assert.deepEqual(counted(monk(2)), [['focus-points', 2, 'short'], once('uncanny-metabolism')]);
+  assert.deepEqual(rolled(monk(3)), { 'deflect-attacks': `other 1d10${added(monk(3).raw.mods.dex + 3)}`, 'uncanny-metabolism': 'other 1d6+3' });
   const six = monk(6);
-  assert.deepEqual(counted(six), [['focus-points', 6, 'short'], ['wholeness-of-body', Math.max(1, six.raw.mods.wis), 'long']]);
-  assert.equal(rolled(six)['wholeness-of-body'], `other 1d8${added(six.raw.mods.wis)}`);
+  assert.deepEqual(counted(six), [['focus-points', 6, 'short'], ['wholeness-of-body', Math.max(1, six.raw.mods.wis), 'long'], once('uncanny-metabolism')]);
+  assert.deepEqual([rolled(six)['wholeness-of-body'], rolled(six)['uncanny-metabolism']], [`other 1d8${added(six.raw.mods.wis)}`, 'other 1d8+6']);
   const ten = human('ranger', 10, { scores: '10.16.12.10.16.8', prey: 'horde' });
   assert.deepEqual([counted(ten), rolled(ten)], [[['favored-enemy', 4, 'long'], ['tireless', Math.max(1, ten.raw.mods.wis), 'long']], { tireless: `other 1d8${added(ten.raw.mods.wis)}` }]);
-  // A species' traits: as many as the Proficiency Bonus. An orc's come back on a Short Rest; a dragonborn's breath is 1d10, and 2d10 from level 5.
-  const wizard = (species, level, kept = {}) => of('wizard', level, { species, ...kept });
-  assert.deepEqual(counted(wizard('dwarf', 5)), [['stonecunning', 3, 'long']]);
-  assert.deepEqual(counted(wizard('orc', 1)), [['adrenaline-rush', 2, 'short']]);
-  assert.deepEqual(counted(wizard('goliath', 9, { gift: 'stone' })), [['giant-ancestry', 4, 'long']]);
-  assert.equal(toCharacter(wizard('goliath', 9, { gift: 'stone' })).counters.at(-1).name, 'Stone’s Endurance (Stone Giant)');
-  assert.deepEqual([counted(wizard('dragonborn', 4, { ancestry: 'red' })), rolled(wizard('dragonborn', 4, { ancestry: 'red' }))], [[['breath-weapon', 2, 'long']], { 'breath-weapon': 'damage 1d10' }]);
-  assert.deepEqual([rolled(wizard('dragonborn', 5, { ancestry: 'red' })), toCharacter(wizard('dragonborn', 5, { ancestry: 'red' })).rolls.find((roll) => roll.id === 'breath-weapon').name], [{ 'breath-weapon': 'damage 2d10' }, 'Breath Weapon (Fire)']);
+  // A warlock's: Dark One's Own Luck from level 6 (Charisma, once at least; 1d10), Contact Patron from 9; and what three invocations give:
+  // Eldritch Smite (a d8 and one for each level of the slot, which at level 9 is 5), Lifedrinker's 1d6, Gift of the Depths' one Water Breathing.
+  const nine = human('warlock', 9, { scores: '8.14.12.10.10.16', invocations: 'pact-of-the-blade.eldritch-smite.lifedrinker.gift-of-the-depths.eldritch-mind.devil-s-sight' });
+  assert.deepEqual(counted(nine), [once('magical-cunning'), ['dark-ones-own-luck', Math.max(1, nine.raw.mods.cha), 'long'], once('contact-patron'), once('gift-of-the-depths')]);
+  assert.deepEqual(rolled(nine), { 'dark-ones-own-luck': 'other 1d10', 'eldritch-smite': 'damage 6d8', lifedrinker: 'damage 1d6' });
+  // A species' traits, on a rogue: as many as the Proficiency Bonus. An orc's rush comes back on a Short Rest; a dragonborn's breath is 1d10,
+  // and 2d10 from level 5, when Draconic Flight comes; a goliath's Large Form at 5; and a giant's gift that is rolled for.
+  const rogue = (species, level, kept = {}) => of('rogue', level, { species, background: 'soldier', ...kept });
+  assert.deepEqual(counted(rogue('dwarf', 5)), [['stonecunning', 3, 'long']]);
+  assert.deepEqual(counted(rogue('orc', 1)), [['adrenaline-rush', 2, 'short'], once('relentless-endurance')]);
+  assert.deepEqual([counted(rogue('goliath', 4, { gift: 'stone' })), counted(rogue('goliath', 9, { gift: 'stone' }))], [[['giant-ancestry', 2, 'long']], [['giant-ancestry', 4, 'long'], once('large-form')]]);
+  assert.equal(toCharacter(rogue('goliath', 9, { gift: 'stone' })).counters.find((k) => k.id === 'giant-ancestry').name, 'Stone’s Endurance (Stone Giant)');
+  const stone = rogue('goliath', 1, { gift: 'stone' });
+  assert.equal(rolled(stone)['giant-ancestry'], `other 1d12${added(stone.raw.mods.con)}`);
+  assert.deepEqual(['fire', 'frost', 'storm', 'hill', 'cloud'].map((gift) => rolled(rogue('goliath', 1, { gift }))['giant-ancestry']), ['damage 1d10', 'damage 1d6', 'damage 1d8', undefined, undefined]);
+  assert.deepEqual([counted(rogue('dragonborn', 4, { ancestry: 'red' })), rolled(rogue('dragonborn', 4, { ancestry: 'red' }))], [[['breath-weapon', 2, 'long']], { 'sneak-attack': 'damage 2d6', 'breath-weapon': 'damage 1d10' }]);
+  assert.deepEqual([counted(rogue('dragonborn', 5, { ancestry: 'red' })), rolled(rogue('dragonborn', 5, { ancestry: 'red' }))['breath-weapon'], toCharacter(rogue('dragonborn', 5, { ancestry: 'red' })).rolls.find((roll) => roll.id === 'breath-weapon').name],
+    [[['breath-weapon', 3, 'long'], once('draconic-flight')], 'damage 2d10', 'Breath Weapon (Fire)']);
+  // Spells cast without a slot, once between Long Rests: a lineage's at levels 3 and 5, named for the spell; a Forest Gnome's Speak
+  // with Animals as often as the Proficiency Bonus; the level 1 spell of each Magic Initiate (an acolyte's is the Cleric's).
+  const names = (c) => toCharacter(c).counters.filter((k) => !/-slots|^hit-dice/.test(k.id)).map((k) => [k.id, k.name, k.max]);
+  assert.deepEqual([names(rogue('elf', 2, { lineage: 'drow' })), names(rogue('elf', 3, { lineage: 'drow' })), names(rogue('elf', 5, { lineage: 'drow' }))],
+    [[], [['lineage-spell-3', 'Faerie Fire (Drow)', 1]], [['lineage-spell-3', 'Faerie Fire (Drow)', 1], ['lineage-spell-5', 'Darkness (Drow)', 1]]]);
+  assert.deepEqual(names(rogue('tiefling', 5, { lineage: 'infernal' })), [['lineage-spell-3', 'Hellish Rebuke (Infernal)', 1], ['lineage-spell-5', 'Darkness (Infernal)', 1]]);
+  assert.deepEqual([names(rogue('gnome', 5, { lineage: 'forest' })), names(rogue('gnome', 5, { lineage: 'rock' }))], [[['speak-with-animals', 'Speak with Animals (Forest Gnome)', 3]], []]);
+  const acolyte = of('rogue', 1, { species: 'halfling', background: 'acolyte' }), initiate = acolyte.extras.find((extra) => extra.source === 'Magic Initiate (Cleric)').spells.find((id) => SPELLS[id].level === 1);
+  assert.deepEqual(names(acolyte), [['magic-initiate-cleric', `${SPELLS[initiate].name} (Magic Initiate)`, 1]]);
   // The slots and the Hit Point Dice say their rest too: a warlock's on a Short Rest.
-  assert.deepEqual(toCharacter(human('warlock', 5)).counters.map((k) => [k.id, k.rest]), [['pact-slots', 'short'], ['hit-dice-d8', 'long']]);
+  assert.deepEqual(toCharacter(human('warlock', 5)).counters.slice(0, 2).map((k) => [k.id, k.rest]), [['pact-slots', 'short'], ['hit-dice-d8', 'long']]);
   // A cleric and a druid who strike with a weapon (level 7): the dice of the strike.
   assert.equal(rolled(human('cleric', 7, { strikes: 'divine' }))['divine-strike'], 'damage 1d8');
   assert.equal(rolled(human('druid', 7, { fury: 'primal' }))['primal-strike'], 'damage 1d8');
+});
+
+test('rules: what a feature comes to that is neither counted nor rolled is a number in the file, by name', () => {
+  // Read from the SRD 2026-12-13: a save DC is 8, the ability's modifier and the Proficiency Bonus.
+  const human = (cls, level, kept = {}) => of(cls, level, { species: 'human', background: 'soldier', feat: 'alert', scores: '14.14.14.10.14.14', ...kept });
+  const numbers = (c) => Object.fromEntries((toCharacter(c).numbers ?? []).map((n) => [n.id, n.value]));
+  const dc = (c, ability) => String(8 + c.raw.mods[ability] + c.raw.proficiency);
+  assert.deepEqual(numbers(human('barbarian', 1)), { rage: '+2' });
+  assert.deepEqual(numbers(human('barbarian', 9)), { attacks: '2', rage: '+3' });
+  assert.deepEqual(numbers(human('fighter', 2)), {});
+  assert.deepEqual(numbers(human('fighter', 9)), { attacks: '2', 'critical-hit': 'on a 19 or 20', indomitable: '+9 to the roll made again' });
+  const monk = human('monk', 5), rogue = human('rogue', 5);
+  assert.deepEqual(numbers(monk), { attacks: '2', 'focus-points': dc(monk, 'wis') });
+  assert.deepEqual([numbers(human('rogue', 4)), numbers(rogue)], [{}, { 'cunning-strike': dc(rogue, 'dex') }]);
+  assert.deepEqual(numbers(human('cleric', 3)), { 'preserve-life': '15 Hit Points to restore' });
+  const paladin = human('paladin', 6);
+  assert.deepEqual(numbers(paladin), { attacks: '2', 'aura-of-protection': `+${paladin.raw.mods.cha} to saving throws, theirs and their allies’ within 10 feet` });
+  const warlock = human('warlock', 5);
+  assert.deepEqual(numbers(warlock), { 'dark-ones-blessing': `${warlock.raw.mods.cha + 5} Temporary Hit Points`, 'magical-cunning': '1 Pact Magic slot won back' });
+  assert.equal(numbers(human('warlock', 11))['magical-cunning'], '2 Pact Magic slots won back');
+  assert.deepEqual(numbers(human('wizard', 1)), { 'arcane-recovery': 'spell slots worth 1 level in all, none of level 6 or more' });
+  assert.equal(numbers(human('wizard', 5))['arcane-recovery'], 'spell slots worth 3 levels in all, none of level 6 or more');
+  assert.equal(numbers(human('druid', 6))['natural-recovery'], 'spell slots worth 3 levels in all, none of level 6 or more');
+  assert.equal(numbers(human('sorcerer', 5))['sorcerous-restoration'], '2 Sorcery Points won back');
+  const dragon = of('rogue', 1, { species: 'dragonborn', background: 'soldier', ancestry: 'red' });
+  assert.deepEqual(numbers(dragon), { 'breath-weapon': `Dexterity, DC ${dc(dragon, 'con')}` });
+  assert.deepEqual(numbers(of('rogue', 5, { species: 'orc', background: 'soldier' }))['adrenaline-rush'], '3 Temporary Hit Points');
+  // One with nothing of the kind has no list at all.
+  assert.equal(toCharacter(human('rogue', 1)).numbers, undefined);
 });
 
 test('rules: the dice of a magic item that is used are the SRD\'s own, and are a roll in the file', () => {
