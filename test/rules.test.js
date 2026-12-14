@@ -748,10 +748,10 @@ test('rules: the uses of features and traits are counters in the file, with the 
     ['druid', 6, [['wild-shape', 3, 'long', 1], ['wild-resurgence', 1, 'long'], once('natural-recovery'), once('natural-recovery-spell')], { 'lands-aid': 'other 2d6' }],
     ['druid', 10, [['wild-shape', 3, 'long', 1], ['wild-resurgence', 1, 'long'], once('natural-recovery'), once('natural-recovery-spell')], { 'lands-aid': 'other 3d6' }],
     ['fighter', 1, [['second-wind', 2, 'long', 1]], { 'second-wind': 'other 1d10+1' }],
-    ['fighter', 2, [['second-wind', 2, 'long', 1], ['action-surge', 1, 'short']], { 'second-wind': 'other 1d10+2' }],
-    ['fighter', 4, [['second-wind', 3, 'long', 1], ['action-surge', 1, 'short']], { 'second-wind': 'other 1d10+4' }],
-    ['fighter', 10, [['second-wind', 4, 'long', 1], ['action-surge', 1, 'short'], ['indomitable', 1, 'long']], { 'second-wind': 'other 1d10+10' }],
-    ['fighter', 17, [['second-wind', 4, 'long', 1], ['action-surge', 2, 'short'], ['indomitable', 3, 'long']], { 'second-wind': 'other 1d10+17' }],
+    ['fighter', 2, [['second-wind', 2, 'long', 1], ['action-surge', 1, 'short']], { 'second-wind': 'other 1d10+2', 'tactical-mind': 'other 1d10' }],
+    ['fighter', 4, [['second-wind', 3, 'long', 1], ['action-surge', 1, 'short']], { 'second-wind': 'other 1d10+4', 'tactical-mind': 'other 1d10' }],
+    ['fighter', 10, [['second-wind', 4, 'long', 1], ['action-surge', 1, 'short'], ['indomitable', 1, 'long']], { 'second-wind': 'other 1d10+10', 'tactical-mind': 'other 1d10' }],
+    ['fighter', 17, [['second-wind', 4, 'long', 1], ['action-surge', 2, 'short'], ['indomitable', 3, 'long']], { 'second-wind': 'other 1d10+17', 'tactical-mind': 'other 1d10' }],
     ['paladin', 1, [['lay-on-hands', 5, 'long']], {}],
     ['paladin', 3, [['channel-divinity', 2, 'long', 1], ['lay-on-hands', 15, 'long'], once('divine-smite')], {}],
     ['paladin', 11, [['channel-divinity', 3, 'long', 1], ['lay-on-hands', 55, 'long'], once('divine-smite'), once('find-steed')], {}],
@@ -835,7 +835,8 @@ test('rules: what a feature comes to that is neither counted nor rolled is a num
   assert.deepEqual(numbers(human('fighter', 2)), {});
   assert.deepEqual(numbers(human('fighter', 9)), { attacks: '2', 'critical-hit': 'on a 19 or 20', indomitable: '+9 to the roll made again' });
   const monk = human('monk', 5), rogue = human('rogue', 5);
-  assert.deepEqual(numbers(monk), { attacks: '2', 'focus-points': dc(monk, 'wis') });
+  // (Slow Fall, from monk level 4: "five times your Monk level".)
+  assert.deepEqual(numbers(monk), { attacks: '2', 'slow-fall': '25 less damage from a fall', 'focus-points': dc(monk, 'wis') });
   assert.deepEqual([numbers(human('rogue', 4)), numbers(rogue)], [{}, { 'cunning-strike': dc(rogue, 'dex') }]);
   assert.deepEqual(numbers(human('cleric', 3)), { 'preserve-life': '15 Hit Points to restore' });
   const paladin = human('paladin', 6);
@@ -919,4 +920,136 @@ test('rules: what a magic item adds to the numbers', () => {
 test('rules: from level 5 nothing is said of gear that is not in the starting equipment', () => {
   assert.match(of('fighter', 4, { armor: 'plate' }).kit, /not in the starting equipment: Plate Armor/);
   assert.doesNotMatch(of('fighter', 5, { armor: 'plate' }).kit, /not in the starting equipment/);
+});
+
+// Two classes. Read from the SRD's "Multiclassing" and each class's "As a Multiclass Character" on 2026-12-13.
+// `also`: the second class and the level had in it; the level asked for is the two together.
+const two = (cls, also, level, kept = {}) => of(cls, level, { also, ...kept });
+const counter = (c, id) => toCharacter(c).counters.find((each) => each.id === id)?.max;
+
+test('rules: two classes with Spellcasting share the Multiclass Spellcaster table, by every level of one kind and half, rounded up, of the other', () => {
+  const TABLE = [[2], [3], [4, 2], [4, 3], [4, 3, 2], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 2], [4, 3, 3, 3, 1], [4, 3, 3, 3, 2], [4, 3, 3, 3, 2, 1], [4, 3, 3, 3, 2, 1], [4, 3, 3, 3, 2, 1, 1], [4, 3, 3, 3, 2, 1, 1],
+    [4, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1, 1], [4, 3, 3, 3, 3, 1, 1, 1, 1], [4, 3, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 3, 2, 2, 1, 1]];
+  const row = (c) => c.raw.slots.filter((n) => n > 0);
+  for (let level = 2; level <= 20; level++) assert.deepEqual(row(two('bard', 'wizard.1', level)), TABLE[level - 1], `bard and wizard at ${level}`);
+  // The SRD's own example: "a level 4 Ranger / level 3 Sorcerer ... you count as a level 5 character": four level 1 slots, three level 2, two level 3;
+  // "you can prepare five level 1 Ranger spells, and you can prepare six Sorcerer spells of level 1 or 2 (as well as four Sorcerer cantrips)".
+  const example = two('ranger', 'sorcerer.3', 7);
+  assert.deepEqual(row(example), [4, 3, 2]);
+  assert.deepEqual([example.spells.classId, example.spells.prepared.map((id) => SPELLS[id].level)], ['ranger', [1, 1, 1, 1, 1]]);
+  assert.deepEqual([example.spells2.classId, example.spells2.prepared.length, Math.max(...example.spells2.prepared.map((id) => SPELLS[id].level)), example.spells2.cantrips.length], ['sorcerer', 6, 2, 4]);
+  // Half, rounded up: a level 3 paladin counts as 2, and with one level of wizard as 3.
+  assert.deepEqual(row(two('paladin', 'wizard.1', 4)), [4, 2]);
+  // One class with Spellcasting keeps its own table's slots, whatever the other is.
+  assert.deepEqual(row(two('wizard', 'fighter.1', 5)), [4, 3]);
+  assert.deepEqual(row(two('fighter', 'paladin.2', 6)), [2]);
+  // Each casts with its own ability: the file has the two, and the slots written once.
+  const file = toCharacter(example);
+  assert.deepEqual(file.spellcasting.slice(0, 2).map((from) => [from.source, from.ability, !!from.slots]), [['Ranger', 'wis', true], ['Sorcerer', 'cha', false]]);
+});
+
+test('rules: Pact Magic is beside the spell slots, each its own counters', () => {
+  const c = two('cleric', 'warlock.2', 6), file = toCharacter(c);
+  assert.deepEqual([c.raw.slots.filter((n) => n > 0), c.raw.pact, c.raw.pactSlots.filter((n) => n > 0)], [[4, 3], false, [2]]);
+  assert.deepEqual(file.counters.filter((each) => /slots/.test(each.id)).map((each) => [each.id, each.max, each.rest]), [['spell-slots-1', 4, 'long'], ['spell-slots-2', 3, 'long'], ['pact-slots', 2, 'short']]);
+  assert.deepEqual(file.spellcasting.filter((from) => from.slots).map((from) => [from.source, from.slotsAre]), [['Cleric', 'spell'], ['Warlock', 'pact']]);
+});
+
+test('rules: with two classes the Proficiency Bonus is by the whole level, and Hit Point Dice are each class\'s own', () => {
+  // "If you are a level 3 Fighter / level 2 Rogue, you have the Proficiency Bonus of a level 5 character, which is +3."
+  assert.equal(two('fighter', 'rogue.2', 5).raw.proficiency, 3);
+  // "If you are a level 5 Fighter / level 5 Paladin, you have ten d10 Hit Dice ... a level 5 Cleric / level 5 Paladin ... five d8 Hit Dice and five d10".
+  const dice = (c) => toCharacter(c).counters.filter((each) => each.id.startsWith('hit-dice-')).map((each) => [each.id, each.max]);
+  assert.deepEqual(dice(two('fighter', 'paladin.5', 10)), [['hit-dice-d10', 10]]);
+  assert.deepEqual(dice(two('cleric', 'paladin.5', 10)), [['hit-dice-d8', 5], ['hit-dice-d10', 5]]);
+  // "You gain the level 1 Hit Points for a class only when your total character level is 1": a fighter 3 / wizard 2 with Constitution 14
+  // has 10 + 2, then two levels of 6 + 2 and two of 4 + 2.
+  assert.equal(two('fighter', 'wizard.2', 5).raw.hitPoints, 12 + 2 * 8 + 2 * 6);
+  assert.equal(two('wizard', 'fighter.3', 5).raw.hitPoints, 8 + 6 + 3 * 8);
+  // Rolled, each roll is of its own level's die: the first class's levels, then the second's.
+  assert.deepEqual(two('fighter', 'wizard.2', 5, { hp: '10.10.6.7' }).hp.wrong, [7]);
+});
+
+test('rules: a second class gives only what its "As a Multiclass Character" says', () => {
+  const wizard = { class: 'wizard', species: 'orc', background: 'acolyte', scores: '15.10.14.10.10.10', level: 5 };
+  const made = (kept, level = 5) => generate({ brawn: 1 }, 1, 7, kept, level);
+  // Fighter: Martial weapons, Light and Medium armor and Shields: not Heavy armor, and no saving throws.
+  const fighting = made({ ...wizard, also: 'fighter.1', weapon: 'longsword', armor: 'half-plate' });
+  assert.deepEqual([fighting.raw.weapon.trained, fighting.raw.armorTrained, fighting.raw.saves], [true, true, ['int', 'wis']]);
+  assert.equal(made({ ...wizard, also: 'fighter.1', armor: 'plate' }).raw.armorTrained, false);
+  assert.equal(made({ class: 'fighter', species: 'orc', background: 'acolyte', also: 'wizard.1', armor: 'plate' }).raw.armorTrained, true);
+  // Barbarian: Martial weapons and Shields, no armor. Warlock: Light armor. Monk, sorcerer and wizard: nothing.
+  assert.deepEqual([made({ ...wizard, also: 'barbarian.1', armor: 'leather' }).raw.armorTrained, made({ ...wizard, also: 'barbarian.1', weapon: 'greataxe' }).raw.weapon.trained], [false, true]);
+  assert.deepEqual([made({ ...wizard, also: 'warlock.1', armor: 'leather' }).raw.armorTrained, made({ ...wizard, also: 'warlock.1', weapon: 'longsword' }).raw.weapon.trained], [true, false]);
+  for (const none of ['monk', 'sorcerer']) assert.deepEqual([made({ ...wizard, also: `${none}.1`, armor: 'leather' }).raw.armorTrained, made({ ...wizard, also: `${none}.1`, weapon: 'longsword' }).raw.weapon.trained], [false, false], none);
+  // A skill: one more for a bard (any), a ranger or a rogue (their own list); none for the others. A rogue's Thieves' Tools; a bard's one instrument.
+  const places = (also) => made({ ...wizard, ...(also ? { also } : {}) }).skillChoice.allowed;
+  assert.deepEqual(['bard.1', 'ranger.1', 'rogue.1', 'fighter.1', 'cleric.1'].map((also) => places(also) - places('')), [1, 1, 1, 0, 0]);
+  assert.ok(made({ ...wizard, also: 'rogue.1' }).raw.tools.includes('Thieves’ Tools'));
+  assert.equal(made({ ...wizard, also: 'bard.1' }).picks.find((pick) => pick.id === 'instruments').count, 1);
+  assert.equal(made({ ...wizard, class: 'bard', also: 'wizard.1' }).picks.find((pick) => pick.id === 'instruments').count, 3);
+});
+
+test('rules: what a class gives comes by the level had in that class', () => {
+  // Extra Attack at fighter 5, not at character level 5; and from two classes it is still two attacks.
+  const attacks = (c) => c.raw.numbers.find((each) => each.id === 'attacks')?.value;
+  assert.deepEqual([attacks(two('fighter', 'rogue.1', 5)), attacks(two('fighter', 'rogue.1', 6)), attacks(two('fighter', 'barbarian.5', 10))], [undefined, '2', '2']);
+  // Sneak Attack by rogue levels, Second Wind's Hit Points by fighter levels, Rage by barbarian levels, Focus Points by monk levels.
+  const c = two('fighter', 'rogue.3', 8), roll = (made, id) => toCharacter(made).rolls.find((each) => each.id === id)?.dice;
+  assert.deepEqual([roll(c, 'sneak-attack'), roll(c, 'second-wind')], ['2d6', '1d10+5']);
+  assert.deepEqual([counter(two('barbarian', 'monk.2', 6), 'rage'), counter(two('barbarian', 'monk.2', 6), 'focus-points')], [3, 2]);
+  // A subclass at each class's own level 3; an Ability Score Improvement at each class's own level 4.
+  assert.deepEqual(two('fighter', 'rogue.3', 5).raw.classes.map((each) => each.subclass), ['', 'Thief']);
+  assert.deepEqual([two('fighter', 'rogue.3', 6).improvements.levels, two('fighter', 'rogue.4', 8).improvements.levels], [[], [4, 4]]);
+  // A cantrip's damage and a dragonborn's breath are by the whole level; a subclass's spells by the class's.
+  assert.deepEqual(two('cleric', 'fighter.2', 5).extras.find((extra) => extra.source === 'Life Domain').spells.length, 4);
+});
+
+test('rules: of two ways to work out Armor Class, the better; and a 13 is asked for in each class\'s Primary Ability', () => {
+  // A barbarian (Constitution) who is a monk too (Wisdom), in no armor: 10, Dexterity and the better of the two.
+  const con = of('barbarian', 2, { also: 'monk.1', scores: '10.14.16.10.12.10', armor: 'none', shield: 'none' }), wis = of('barbarian', 2, { also: 'monk.1', scores: '10.14.12.10.16.10', armor: 'none', shield: 'none' });
+  assert.deepEqual([con.raw.armorClass, wis.raw.armorClass], [10 + 2 + 3, 10 + 2 + 3]);
+  // (The background raises Intelligence by 2 at most here: 8 stays under 13.)
+  // "A score of at least 13 in the primary ability of the new class and your current classes": said where it is not so, and the class is had all the same.
+  const wrong = (cls, also, scores) => of(cls, 2, { also, scores }).multiclass.wrong.length;
+  assert.deepEqual([wrong('fighter', 'wizard.1', '15.10.14.13.10.10'), wrong('fighter', 'wizard.1', '15.10.14.8.10.10'), wrong('fighter', 'wizard.1', '10.14.14.13.10.10'), wrong('fighter', 'wizard.1', '10.10.14.13.10.10')], [0, 1, 0, 1]);
+  // A monk's and a paladin's are two abilities each.
+  assert.equal(wrong('monk', 'paladin.1', '10.10.14.10.10.10'), 4);
+  // A second class the same as the first, or at level 1, is no second class.
+  assert.deepEqual([of('fighter', 5, { also: 'fighter.2' }).multiclass, of('fighter', 1, { also: 'wizard.1' }).multiclass], [null, null]);
+  // One asked for at more levels than there are leaves the first class one.
+  assert.deepEqual(of('fighter', 4, { also: 'wizard.9' }).raw.classes.map((each) => each.level), [1, 3]);
+});
+
+test('rules: a spell both classes\' subclasses give is had from each, with each class\'s own ability', () => {
+  // A Fiend warlock and a druid of the Arid Land both have Burning Hands always prepared ("Druid Level 3: Blur, Burning Hands, Fire Bolt").
+  const c = two('warlock', 'druid.3', 7, { land: 'arid' });
+  const from = (source) => c.extras.find((extra) => extra.source.startsWith(source));
+  assert.deepEqual([from('Fiend Patron').spells.includes('burning-hands'), from('Fiend Patron').abilityId], [true, 'cha']);
+  assert.deepEqual([[...from('Circle of the Land').spells].sort(), from('Circle of the Land').abilityId, from('Circle of the Land').twice], [['blur', 'burning-hands', 'fire-bolt'], 'wis', ['burning-hands']]);
+});
+
+test('rules: a wizard\'s spellbook holds no more spells of a level than it could have gathered', () => {
+  // "It starts with six level 1 Wizard spells"; two more a level, "of a level for which you have spell slots"; an Evoker's two Evocation
+  // spells of level 2 or lower at level 3, and one more with each new level of slots. So at wizard 5: at least 8 of level 1 (the six,
+  // and the two of level 2), and at most 3 of level 3 (the two of level 5, and the Savant's one).
+  for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    const c = generate({ arcane: 1 }, 1, seed, { class: 'wizard' }, 5), levels = [...c.spells.prepared, ...c.spells.book].map((id) => SPELLS[id].level);
+    assert.equal(levels.length, 6 + 2 * 4 + 3, `seed ${seed}`);
+    assert.ok(levels.filter((l) => l === 1).length >= 8 && levels.filter((l) => l === 3).length <= 3, `seed ${seed}: ${levels}`);
+    // At wizard 2 every spell is of level 1; at 3 and 4, with the Savant's two, at most 4 and 6 of level 2.
+    const at = (level) => { const made = generate({ arcane: 1 }, 1, seed, { class: 'wizard' }, level); return [...made.spells.prepared, ...made.spells.book].filter((id) => SPELLS[id].level === 2).length; };
+    assert.ok(at(2) === 0 && at(3) <= 4 && at(4) <= 6, `seed ${seed}: ${at(2)}, ${at(3)}, ${at(4)}`);
+  }
+  // The same by the level in the class, for one with another class too.
+  const two5 = two('cleric', 'wizard.5', 10), levels = [...two5.spells2.prepared, ...two5.spells2.book].map((id) => SPELLS[id].level);
+  assert.ok(levels.filter((l) => l === 1).length >= 8 && levels.filter((l) => l >= 3).length <= 3, String(levels));
+});
+
+test('rules: a Thaumaturge who is a Magician too has each order\'s bonus to Arcana', () => {
+  // Thaumaturge: "a bonus to your Intelligence (Arcana or Religion) checks. The bonus equals your Wisdom modifier (minimum of +1)"; Magician: the same to Arcana or Nature.
+  const c = generate({}, 1, 7, { class: 'cleric', also: 'druid.1', species: 'orc', background: 'acolyte', order: 'thaumaturge.magician', scores: '10.10.10.10.14.10', raise: 'wis.cha' }, 3);
+  const { mods, proficiency, skills, skillBonuses } = c.raw, has = (skill) => (skills.includes(skill) ? proficiency : 0);
+  assert.equal(mods.wis, 3);
+  assert.deepEqual([skillBonuses.Arcana, skillBonuses.Religion, skillBonuses.Nature], [mods.int + has('Arcana') + 6, mods.int + has('Religion') + 3, mods.int + has('Nature') + 3]);
 });

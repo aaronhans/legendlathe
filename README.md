@@ -3,7 +3,8 @@
 Stir a cauldron of eight things and a D&D 5e character comes of it. Drag the marker towards the
 hand mirror and the bloodied hand wraps and you have a vain brawler.
 
-The rules come from the System Reference Document 5.2.1 (levels 1 to 20, all 339 spells).
+The rules come from the System Reference Document 5.2.1 (levels 1 to 20, all 339 spells, and two
+classes for those who choose them by hand).
 
 It lives at https://legendlathe.ink.
 

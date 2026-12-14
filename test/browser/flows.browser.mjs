@@ -166,6 +166,42 @@ test('by hand: a feat in place of an Ability Score Improvement fills the whole o
   await context.close();
 });
 
+test('by hand: a second class takes some of the levels, says what the SRD asks of it, and has spells of its own to choose', async () => {
+  const { page, errors, context } = await open('#ring=mirror.wraps.bow.spellbook.beads.pelt.key.hammer&at=0.23,-0.55&seed=7&level=6&class=fighter&species=orc&background=acolyte&scores=15.10.14.10.10.10&raise=str.con&mode=plain');
+  // None to begin with, and the first class is not offered again.
+  assert.deepEqual([await page.inputValue('#also-class'), await page.isDisabled('#also-level'), await page.locator('#also-class option[value=fighter]').isDisabled()], ['', true, true]);
+  await page.selectOption('#also-class', 'wizard');
+  assert.ok(page.url().includes('also=wizard.1'), page.url());
+  // One level of it, the rest the fighter's; and Intelligence 10 is under the 13 asked for: said, not refused.
+  assert.match(await page.textContent('#also-warning'), /Fighter 5, Wizard 1\..*Wizard needs Intelligence 13/);
+  await page.selectOption('#also-level', '3');
+  assert.ok(page.url().includes('also=wizard.3'), page.url());
+  assert.match(await page.textContent('#f-summary'), /orc fighter and wizard/i);
+  // The wizard's spells are the character's own spells: a fighter has none. A level 3 wizard's slots.
+  assert.match(await page.textContent('#f-casting'), /Intelligence.*4 of level 1, 2 of level 2/);
+  assert.equal(await page.isHidden('#own-spells2'), true);
+  // The level in it cannot be the whole level.
+  assert.equal(await page.locator('#also-level option[value="6"]').isDisabled(), true);
+  // Begun as a cleric instead: two that cast, each named, sharing one table of slots (cleric 3 and wizard 3 count as 6).
+  await page.selectOption('#k-class', 'cleric');
+  assert.match(await page.textContent('#f-casting'), /^Cleric: Wisdom.*4 of level 1, 3 of level 2, 3 of level 3/);
+  assert.match(await page.textContent('#f-casting2'), /^Wizard: Intelligence.*4 of level 1, 3 of level 2, 3 of level 3/);
+  // The second class's spells are chosen in a list of their own, and kept in the link apart from the first's.
+  await page.click('#change-spells2 > summary');
+  await page.locator('#pick2 input').first().check();
+  assert.ok(/spells2=[a-z-]+/.test(page.url()) && !/[&#]spells=/.test(page.url()), page.url());
+  assert.match(await page.textContent('#spell-warning2'), /A level 3 wizard has/);
+  // At level 1 there is no second class, and it is said why.
+  await page.selectOption('#level', '1');
+  assert.match(await page.textContent('#also-warning'), /level of 2 or more/);
+  assert.equal(await page.isHidden('#own-spells2'), true);
+  // The file has both classes.
+  await page.selectOption('#level', '6');
+  assert.equal(await wide(page), false);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('by hand: Ability Score Improvements point by point, and the Epic Boon', async () => {
   const { page, errors, context } = await open('#ring=mirror.wraps.bow.spellbook.beads.pelt.key.hammer&at=0.23,-0.55&seed=7&level=19&class=wizard&species=orc&background=acolyte&scores=15.10.14.10.10.10&raise=wis.cha&mode=plain&common=potion-of-healing&common2=potion-of-healing&uncommon=bag-of-holding&uncommon2=bag-of-holding&uncommon3=bag-of-holding&uncommon4=bag-of-holding');
   await page.click('#change-scores > summary');

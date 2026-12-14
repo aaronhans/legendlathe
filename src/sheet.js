@@ -75,8 +75,9 @@ export function sheet(c) {
       })),
     };
   });
-  const line = `Level ${c.level} ${c.species.lineage?.name ?? c.species.name} ${cls.name}`;
-  const under = [cls.subclass, c.background.name, c.alignment.name, c.size].filter(Boolean).join(' · ');
+  // (Two classes: each with its own level, and both subclasses.)
+  const line = `Level ${c.level} ${c.species.lineage?.name ?? c.species.name} ${c.classes.length > 1 ? c.classes.map((/** @type {any} */ each) => `${each.name} ${each.level}`).join(' / ') : cls.name}`;
+  const under = [c.classes.length > 1 ? c.classes.map((/** @type {any} */ each) => each.subclass).filter(Boolean).join(', ') : cls.subclass, c.background.name, c.alignment.name, c.size].filter(Boolean).join(' · ');
   const recipe = c.madeWith?.recipe;
   const vital = (/** @type {string} */ label, /** @type {string | number} */ value, more = '') => `<div class="vital"><strong>${value}</strong><span>${label}</span>${more}</div>`;
   const also = Object.keys(c.speed).filter((k) => k !== 'unit' && k !== 'walk').join(', ');

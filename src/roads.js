@@ -46,7 +46,7 @@ export function roads(page) {
   const paper = $('paper'), root = paper.attachShadow({ mode: 'open' });
   /** A character opened from a file that its recipe does not make: shown as it is. */
   let opened = /** @type {any} */ (null);
-  const line = (/** @type {any} */ c) => `Level ${c.level} ${c.species.name} ${c.classes[0]?.name ?? ''}`.trim();
+  const line = (/** @type {any} */ c) => `Level ${c.level} ${c.species.name} ${c.classes.map((/** @type {any} */ each) => each.name).join(' / ')}`.trim();
 
   /** The sheet of whatever is on show, ready for paper (and for the screen, where a file is shown as it is). */
   async function draw() {

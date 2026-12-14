@@ -38,6 +38,7 @@ const control = (/** @type {string} */ part) => /** @type {HTMLInputElement | HT
 const keeper = (/** @type {string} */ part) => /** @type {HTMLInputElement} */ ($(`keep-${part}`));
 
 const levelChoice = /** @type {HTMLSelectElement} */ ($('level'));
+const alsoClass = /** @type {HTMLSelectElement} */ ($('also-class')), alsoLevel = /** @type {HTMLSelectElement} */ ($('also-level'));
 const newSeed = () => Math.floor(Math.random() * 2 ** 32);
 
 /** All that decides the character. What changes it is in `state.js`; this file reads what was done and draws what follows. @type {import('./state.js').State} */
@@ -182,14 +183,16 @@ function showByHand(/** @type {ReturnType<typeof generate>} */ made) {
   const { improvements, boon } = made;
   $('improve-part').hidden = improvements.levels.length === 0;
   // (Made again when the levels change, or the feats that may be had in place of one: a Fighting Style feat is for some classes only.)
-  const improveKey = `${improvements.levels.join()}|${improvements.feats.map((feat) => feat.id).join()}`;
+  // (With two classes, each is named for the class it came of.)
+  const improveAt = improvements.levels.map((level, n) => (made.multiclass ? `${improvements.of[n]} ${level}` : `Level ${level}`));
+  const improveKey = `${improveAt.join()}|${improvements.feats.map((feat) => feat.id).join()}`;
   if (shown.improvedAt !== improveKey) {
     shown.improvedAt = improveKey;
     $('improve-list').replaceChildren(...improvements.levels.map((level, n) => {
       const li = document.createElement('li');
-      li.append(Object.assign(document.createElement('span'), { className: 'at', textContent: `Level ${level}` }), ...[0, 1].flatMap((half) => {
+      li.append(Object.assign(document.createElement('span'), { className: 'at', textContent: improveAt[n] }), ...[0, 1].flatMap((half) => {
         const choice = Object.assign(document.createElement('select'), { id: `i-${n}-${half}`, className: 'rise' });
-        choice.setAttribute('aria-label', `Improvement at level ${level}: the ${half ? 'second' : 'first'} point goes to`);
+        choice.setAttribute('aria-label', `Improvement at ${improveAt[n].toLowerCase().replace(/^level/, 'level')}: the ${half ? 'second' : 'first'} point goes to`);
         choice.setAttribute('aria-describedby', 'improve-help');
         // The first of the two may be a feat in place of the improvement. Grappler has a point of its own, which the second says;
         // any other is the whole of it, and the second then says so and cannot be changed.
@@ -210,7 +213,7 @@ function showByHand(/** @type {ReturnType<typeof generate>} */ made) {
   $('improve-warning').textContent = [improvements.lost ? `${improvements.lost} ${improvements.lost === 1 ? 'point was' : 'points were'} put on a score already at 20, and lost.` : '', ...improvements.amiss].join(' ').trim();
   // Hit points rolled, level by level.
   say('hp-rolls', made.hp.rolls.join(' '));
-  $('hp-warning').textContent = made.hp.wrong.length ? `A d${made.hp.die} cannot show ${made.hp.wrong.join(' or ')}.` : '';
+  $('hp-warning').textContent = !made.hp.wrong.length ? '' : new Set(made.hp.dice).size > 1 ? `More than that level’s die can show: ${made.hp.wrong.join(' and ')}. (The first class’s levels come first, then the second’s.)` : `A d${made.hp.die} cannot show ${made.hp.wrong.join(' or ')}.`;
 
   // The Epic Boon, at level 19: which, and where its one point goes (only where the boon allows).
   $('boon-part').hidden = !boon;
@@ -343,9 +346,18 @@ function show() {
   const made = make(state);
   levelChoice.value = String(state.level);
   chosen = made.chosen;
+  // A second class: which, and how many of the levels are in it. Asked for where there cannot be one, it is said why.
+  const [alsoAsked] = (state.kept.also ?? '').split('.');
+  alsoClass.value = made.multiclass?.id ?? '';
+  for (const option of alsoClass.options) option.disabled = option.value === made.chosen.class;
+  for (const option of alsoLevel.options) option.hidden = option.disabled = Number(option.value) >= made.level;
+  alsoLevel.value = String(made.multiclass?.level ?? 1);
+  alsoLevel.disabled = !made.multiclass;
+  $('also-warning').textContent = made.multiclass ? [`${CLASSES[made.chosen.class].name} ${made.multiclass.first}, ${made.multiclass.name} ${made.multiclass.level}.`, ...made.multiclass.wrong].join(' ')
+    : !alsoAsked ? '' : alsoAsked === made.chosen.class ? 'The second class is the first one over again: it is left out.' : 'A second class needs a level of 2 or more.';
   label = `${made.name}, ${made.kind}`;
   say('line', made.line);
-  say('f-summary', `${SPECIES[made.chosen.species].name} ${CLASSES[made.chosen.class].name.toLowerCase()}, ${BACKGROUNDS[made.chosen.background].name.toLowerCase()}, level ${made.level}.`);
+  say('f-summary', `${SPECIES[made.chosen.species].name} ${made.raw.classes.map((/** @type {{ name: string }} */ each) => each.name.toLowerCase()).join(' and ')}, ${BACKGROUNDS[made.chosen.background].name.toLowerCase()}, level ${made.level}.`);
   for (const part of PARTS) {
     say(`k-${part}`, made.chosen[part]);
     keeper(part).checked = part in state.kept;
@@ -509,29 +521,31 @@ function pickFrom(id, byLevel, has) {
 
 /** The spells of the character on show: their own, those from elsewhere, and the lists to change them from. */
 function showSpells(/** @type {ReturnType<typeof generate>} */ made) {
-  const { spells, extras } = made;
-  $('spells-part').hidden = !spells && extras.length === 0;
-  $('own-spells').hidden = !spells;
-  say('f-casting', spells ? `${spells.ability}. Spell attack ${spells.attack}, save DC ${spells.save}. ${spells.slots}.` : '');
-  $('f-casting').hidden = !spells;
-
-  if (spells) {
-    listSpells('s-cantrips', spells.cantrips);
-    listByLevel('s-prepared', spells.prepared);
-    listByLevel('s-book', spells.book, ', not prepared');
-    $('cantrips-name').hidden = $('s-cantrips').hidden = spells.cantrips.length === 0;
-    $('book-name').hidden = $('s-book').hidden = spells.book.length === 0;
-    keeper('spells').checked = spells.byHand;
+  const { extras } = made;
+  $('spells-part').hidden = !made.spells && extras.length === 0;
+  // A class's own, and a second class's in the same way below it (every id there ends in 2). With two, each is named.
+  for (const [spells, n] of /** @type {const} */ ([[made.spells, ''], [made.spells2, '2']])) {
+    const of = spells ? made.raw.classes.find((/** @type {{ id: string }} */ each) => each.id === spells.classId) : null;
+    $(`own-spells${n}`).hidden = !spells;
+    say(`f-casting${n}`, spells ? `${made.spells2 ? `${of.name}: ` : ''}${spells.ability}. Spell attack ${spells.attack}, save DC ${spells.save}. ${spells.slots}.` : '');
+    $(`f-casting${n}`).hidden = !spells;
+    if (!spells) continue;
+    listSpells(`s-cantrips${n}`, spells.cantrips);
+    listByLevel(`s-prepared${n}`, spells.prepared);
+    listByLevel(`s-book${n}`, spells.book, ', not prepared');
+    $(`cantrips-name${n}`).hidden = $(`s-cantrips${n}`).hidden = spells.cantrips.length === 0;
+    $(`book-name${n}`).hidden = $(`s-book${n}`).hidden = spells.book.length === 0;
+    keeper(`spells${n}`).checked = spells.byHand;
 
     // The list to change them from: every spell on the class's list that can be cast yet.
-    pickFrom('pick', spells.list, [...spells.cantrips, ...spells.prepared]);
+    pickFrom(`pick${n}`, spells.list, [...spells.cantrips, ...spells.prepared]);
     const counts = [
       ...(spells.allowed.cantrips ? [`${spells.cantrips.length} of ${spells.allowed.cantrips} cantrips`] : []),
       `${spells.prepared.length} of ${spells.allowed.prepared} prepared spells`,
     ];
-    $('pick-count').textContent = `Chosen: ${counts.join(', ')}.`;
-    const kind = `level ${made.level} ${made.kind.split(' ').pop()}`;
-    $('spell-warning').textContent = [
+    $(`pick-count${n}`).textContent = `Chosen: ${counts.join(', ')}.`;
+    const kind = `level ${of.level} ${of.name.toLowerCase()}`;
+    $(`spell-warning${n}`).textContent = [
       spells.cantrips.length !== spells.allowed.cantrips ? `A ${kind} has ${spells.allowed.cantrips} cantrips, not ${spells.cantrips.length}.` : '',
       spells.prepared.length !== spells.allowed.prepared ? `A ${kind} has ${spells.allowed.prepared} prepared spells, not ${spells.prepared.length}.` : '',
       spells.twice.length ? `Had already from elsewhere, so need not be chosen here: ${spells.twice.map((id) => SPELLS[id].name).join(', ')}.` : '',
@@ -757,17 +771,25 @@ aboutSpell.addEventListener('click', (e) => { if (e.target === aboutSpell) about
 
 // The level: any from 1 to the top. The character is worked out again at it; nothing is rolled anew.
 levelChoice.append(...Array.from({ length: TOP_LEVEL }, (_, i) => new Option(String(i + 1), String(i + 1))));
+// A second class: none, or one of the others; and how many of the levels are in it (one to begin with).
+alsoClass.append(new Option('None', ''), ...Object.entries(CLASSES).map(([id, cls]) => new Option(cls.name, id)));
+alsoLevel.append(...Array.from({ length: TOP_LEVEL - 1 }, (_, i) => new Option(String(i + 1), String(i + 1))));
+alsoClass.addEventListener('change', () => keep('also', alsoClass.value ? `${alsoClass.value}.${alsoLevel.value || 1}` : undefined));
+alsoLevel.addEventListener('change', () => keep('also', alsoClass.value ? `${alsoClass.value}.${alsoLevel.value}` : undefined));
 levelChoice.addEventListener('change', () => {
   act({ type: 'level', level: Number(levelChoice.value) });
 });
 
 // Spells: ticking Keep keeps those on show; ticking a spell in the list keeps exactly what is ticked.
-keeper('spells').addEventListener('change', () => keep('spells', keeper('spells').checked ? chosen.spells : undefined));
-$('change-spells').addEventListener('change', (e) => {
-  if (!(e.target instanceof HTMLInputElement)) return;
-  const ticked = [...$('change-spells').querySelectorAll('input:checked')].map((input) => /** @type {HTMLInputElement} */ (input).value);
-  keep('spells', ticked.join('.') || undefined);
-});
+// (And the same for a second class that casts: `spells2`.)
+for (const part of ['spells', 'spells2']) {
+  keeper(part).addEventListener('change', () => keep(part, keeper(part).checked ? chosen[part] : undefined));
+  $(`change-${part}`).addEventListener('change', (e) => {
+    if (!(e.target instanceof HTMLInputElement)) return;
+    const ticked = [...$(`change-${part}`).querySelectorAll('input:checked')].map((input) => /** @type {HTMLInputElement} */ (input).value);
+    keep(part, ticked.join('.') || undefined);
+  });
+}
 
 // The lineage and the feat's spells: the same again.
 control('lineage').addEventListener('change', () => keep('lineage', control('lineage').value));

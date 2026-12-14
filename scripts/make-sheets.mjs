@@ -3,6 +3,7 @@
  * one character of each class at each level, as the character file says it, a file of text for each class.
  *
  *   node scripts/make-sheets.mjs <folder to write into> [first level] [last level]      (levels 1 to 10 if not said)
+ *   node scripts/make-sheets.mjs <folder to write into> two                             (characters of two classes)
  *
  * The folder is somewhere outside the repo: these are for reading, not for keeping. Each character is a block
  * that begins `=== LEVEL n`, with the seed and what was kept (so that it can be made again), any choice the
@@ -53,7 +54,35 @@ export function sheetsOf(cls, first, last, turn) {
   return text;
 }
 
-if (process.argv[1] === import.meta.filename) {
+/** The level of a character of two classes, and how many of its levels are in the second: a second class just begun, one with a subclass, the two alike. */
+const SPLITS = [[3, 1], [5, 2], [7, 3], [9, 4], [10, 5]];
+
+/**
+ * The sheets of one class as the class begun in, with five others as the second (every other class is met as a second five times over), as text.
+ * The second class and its level are kept (`also`), as a person would choose them; a block says too what the generator says of the 13s the SRD asks for.
+ * @param {string} cls
+ */
+export function sheetsOfTwo(cls) {
+  const all = Object.keys(CLASSES), species = Object.keys(SPECIES), backgrounds = Object.keys(BACKGROUNDS), index = all.indexOf(cls);
+  let text = '';
+  SPLITS.forEach(([level, part], i) => {
+    const turn = index * SPLITS.length + i, second = all[(index + 1 + 2 * i) % all.length];
+    const kept = { class: cls, also: `${second}.${part}`, species: species[turn % species.length], background: backgrounds[turn % backgrounds.length] }, seed = 200 + level;
+    const made = generate(LEAN[/** @type {keyof typeof LEAN} */ (cls)] ?? {}, 1, seed, kept, level);
+    const warnings = made.picks.filter((pick) => pick.wrong?.length).map((pick) => [pick.id, pick.wrong]);
+    text += `=== LEVEL ${level}: ${cls} ${level - part} and ${second} ${part} | seed ${seed} | kept ${JSON.stringify(kept)} | warnings ${JSON.stringify(warnings)} | of two classes ${JSON.stringify(made.multiclass?.wrong ?? [])}\n`;
+    for (const [part2, value] of Object.entries(brief(toCharacter(made)))) text += `${part2}: ${JSON.stringify(value)}\n`;
+    text += '\n';
+  });
+  return text;
+}
+
+if (process.argv[1] === import.meta.filename && process.argv[3] === 'two') {
+  const folder = process.argv[2];
+  mkdirSync(folder, { recursive: true });
+  for (const cls of Object.keys(CLASSES)) writeFileSync(`${folder}/${cls}.txt`, sheetsOfTwo(cls));
+  console.log(`${Object.keys(CLASSES).length} classes, each with five second classes, in ${folder}`);
+} else if (process.argv[1] === import.meta.filename) {
   const [folder, first = '1', last = '10'] = process.argv.slice(2);
   const from = Number(first), to = Number(last);
   if (!folder || !(from >= 1 && to <= 20 && from <= to)) {

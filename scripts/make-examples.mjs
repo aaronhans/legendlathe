@@ -16,12 +16,13 @@ import { generate, blend, pulls, keepable, LIMIT } from '../src/make.js';
 /** Where the page is to live: only so that an example has a way back to show. */
 const SITE = 'https://legendlathe.ink/';
 
-/** One of each kind a reader should meet: no spells; spell slots; Pact Magic; a Small one with a save bonus at a high level. */
+/** One of each kind a reader should meet: no spells; spell slots; Pact Magic; a Small one with a save bonus at a high level; one of two classes. */
 const LINKS = [
   'ring=mirror.wraps.bow.spellbook.beads.pelt.key.hammer&at=-0.40,0.30&seed=11&level=1&class=fighter&species=orc&name=Brakka',
   'ring=spellbook.brooch.skull.lute.beads.pelt.key.hammer&at=0.10,-0.60&seed=7&level=5&class=wizard&species=elf&name=Ilverin',
   'ring=mirror.wraps.bow.spellbook.beads.pelt.key.hammer&at=0.30,0.20&seed=2f&level=5&class=warlock&species=tiefling&name=Sable',
   'ring=mirror.wraps.bow.spellbook.beads.pelt.key.hammer&at=0.20,0.40&seed=5c&level=11&class=paladin&species=halfling&name=Merry+Underbough',
+  'ring=mirror.wraps.bow.spellbook.beads.pelt.key.hammer&at=-0.20,-0.30&seed=3a&level=8&class=fighter&also=wizard.3&species=human&scores=15.12.14.13.10.8&name=Corwin',
 ];
 
 /** Each example, as its file's name and its text. @returns {[string, string][]} */

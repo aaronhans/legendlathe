@@ -69,7 +69,7 @@
         <tr><td>That it is a character, and which version</td><td><code>format</code>, <code>version</code></td></tr>
         <tr><td>A name</td><td><code>name</code></td></tr>
         <tr><td>How big the creature is</td><td><code>size</code></td></tr>
-        <tr><td>Species and class in plain words</td><td><code>species.name</code>, <code>classes[0].name</code></td></tr>
+        <tr><td>Species and class in plain words</td><td><code>species.name</code>, <code>classes[0].name</code> (and <code>classes[1].name</code>, where there are two)</td></tr>
       </tbody>
     </table>
     </div>
@@ -112,7 +112,7 @@
         <tr><td><code>name</code></td><td>string</td><td>The character's name. Legend Lathe writes at most 200 characters.</td></tr>
         <tr><td><code>size</code></td><td>string</td><td><code>"Small"</code> or <code>"Medium"</code> from Legend Lathe; any of the six size words of the rules is allowed.</td></tr>
         <tr><td><code>species</code></td><td>object</td><td><code>id</code>, <code>name</code>, and <code>traits</code> (a list of names). <code>lineage</code> (<code>id</code>, <code>name</code>) is there only for a species that has lineages: an elf, a gnome, a tiefling.</td></tr>
-        <tr><td><code>classes</code></td><td>list</td><td>One entry for each class: <code>id</code>, <code>name</code>, <code>level</code>, <code>hitDie</code> (<code>"d10"</code>), and <code>subclass</code> (a name) from level 3. It is a list so that a character of two classes needs no new shape; Legend Lathe writes one class today.</td></tr>
+        <tr><td><code>classes</code></td><td>list</td><td>One entry for each class: <code>id</code>, <code>name</code>, <code>level</code>, <code>hitDie</code> (<code>"d10"</code>), and <code>subclass</code> (a name) from level 3. A character of two classes has two entries, the class begun in first, each with the level had in that class: the levels add up to <code>level</code>. Most characters have one.</td></tr>
         <tr><td><code>level</code></td><td>number</td><td>The character's level: the sum of the class levels.</td></tr>
         <tr><td><code>background</code></td><td>object</td><td><code>id</code> and <code>name</code>.</td></tr>
         <tr><td><code>alignment</code></td><td>object</td><td><code>id</code> (<code>lg</code>, <code>ng</code>, <code>cg</code>, <code>ln</code>, <code>n</code>, <code>cn</code>, <code>le</code>, <code>ne</code>, <code>ce</code>) and <code>name</code>.</td></tr>
@@ -173,8 +173,8 @@
         <tr><td><code>attackBonus</code>, <code>saveDC</code></td><td>number</td><td>Worked out.</td></tr>
         <tr><td><code>cantrips</code>, <code>prepared</code></td><td>list</td><td>Spells, each <code>id</code>, <code>name</code> and <code>level</code> (0 for a cantrip); and, optional, in the SRD's own words: <code>school</code> (<code>"Evocation"</code>), <code>castingTime</code> (<code>"Action"</code>, <code>"Action or Ritual"</code>), <code>range</code> (<code>"60 feet"</code>) and <code>duration</code> (<code>"Concentration, up to 1 minute"</code>). <code>castingTime</code> begins as the SRD has it (<code>Action</code>, <code>Bonus Action</code>, <code>Reaction</code>, or a length of time), so a reader may sort spells by it. Also optional, <code>description</code>: what the spell does, whole, as plain text with a new line between paragraphs and no markup; what a higher-level slot or a cantrip's upgrade adds is part of it. Legend Lathe writes it for every spell.</td></tr>
         <tr><td><code>spellbook</code></td><td>list</td><td>Optional. A wizard's spells that are in the book and not prepared.</td></tr>
-        <tr><td><code>slots</code></td><td>list</td><td>Optional; only the class's own entry has it. How many slots of each spell level at most, starting at level 1: <code>[4, 3, 2]</code> is four of level 1, three of level 2, two of level 3. Trailing zeros may be there. How many are left is in <code>counters</code>.</td></tr>
-        <tr><td><code>slotsAre</code></td><td>string</td><td><code>"spell"</code>, or <code>"pact"</code> for a warlock, whose slots come back on a Short Rest.</td></tr>
+        <tr><td><code>slots</code></td><td>list</td><td>Optional; only a class's own entry has it. Two classes that share their spell slots (the SRD's Multiclass Spellcaster table) have them written once, in the first of the two entries: the other has none, and its spells are cast with the same slots. How many slots of each spell level at most, starting at level 1: <code>[4, 3, 2]</code> is four of level 1, three of level 2, two of level 3. Trailing zeros may be there. How many are left is in <code>counters</code>.</td></tr>
+        <tr><td><code>slotsAre</code></td><td>string</td><td><code>"spell"</code>, or <code>"pact"</code> for a warlock, whose slots come back on a Short Rest. A warlock with a second class that casts has both kinds, each in its own entry.</td></tr>
       </tbody>
     </table>
     </div>
@@ -266,7 +266,7 @@
       <tbody>
         <tr><td><code>spell-slots-1</code> to <code>spell-slots-9</code></td><td>Level 1 spell slots</td><td>Spellcasters, one for each spell level they have slots of</td></tr>
         <tr><td><code>pact-slots</code></td><td>Pact Magic slots (level 3)</td><td>Warlocks: one counter, since their slots are all of one level. The level is in the name, and rises.</td></tr>
-        <tr><td><code>hit-dice-d6</code> to <code>hit-dice-d12</code></td><td>Hit Point Dice (d10)</td><td>Everyone: as many as their level</td></tr>
+        <tr><td><code>hit-dice-d6</code> to <code>hit-dice-d12</code></td><td>Hit Point Dice (d10)</td><td>Everyone: as many as their level. With two classes, one counter for each kind of die, as many as the levels in the classes that have it</td></tr>
         <tr><td><code>rage</code></td><td>Rage</td><td>Barbarians. One comes back on a Short Rest.</td></tr>
         <tr><td><code>bardic-inspiration</code></td><td>Bardic Inspiration</td><td>Bards: as many as the Charisma modifier. All on a Short Rest from level 5.</td></tr>
         <tr><td><code>channel-divinity</code></td><td>Channel Divinity</td><td>Clerics from level 2, paladins from 3. One comes back on a Short Rest.</td></tr>
@@ -358,11 +358,11 @@
       <li>A change that would break a reader makes <code>2.0</code>.</li>
     </ul>
     <p>Changed from 0.1 to 0.2: <code>rolls</code>, <code>counters</code> (with the rest that brings each back), <code>numbers</code>, <code>magicItems</code>, <code>madeWith.url</code> and <a href="#limits">the limits every reader takes</a> are new; <code>classes[].hitDiceSpent</code> and <code>spellcasting[].slotsSpent</code> are gone, and what they held is in <code>counters</code>.</p>
-    <p>Not in version 0.2: what a feature or a trait does (only its name is given); coins, apart from the equipment lines; a picture; more than one class (the list is there, but Legend Lathe does not fill it yet).</p>
+    <p>Not in version 0.2: what a feature or a trait does (only its name is given); coins, apart from the equipment lines; a picture; more than two classes.</p>
 
     <h2 id="example">A whole character</h2>
     <p>A level 3 wood elf ranger, exactly as Legend Lathe saves her.</p>
-    <p>Four more to try a reader on, each a file as saved: <a href="docs/examples/brakka.character.json">a fighter of level 1</a> (no spells), <a href="docs/examples/ilverin.character.json">a wizard of level 5</a> (spell slots), <a href="docs/examples/sable.character.json">a warlock of level 5</a> (Pact Magic) and <a href="docs/examples/merry-underbough.character.json">a Small paladin of level 11</a> (two spell attacks, a bonus to every save).</p>
+    <p>Five more to try a reader on, each a file as saved: <a href="docs/examples/brakka.character.json">a fighter of level 1</a> (no spells), <a href="docs/examples/ilverin.character.json">a wizard of level 5</a> (spell slots), <a href="docs/examples/sable.character.json">a warlock of level 5</a> (Pact Magic) and <a href="docs/examples/merry-underbough.character.json">a Small paladin of level 11</a> (two spell attacks, a bonus to every save) and <a href="docs/examples/corwin.character.json">a fighter and wizard of level 8</a> (two classes, two kinds of Hit Point Dice).</p>
 <pre id="example-file"><code>{
   "format": "legend-lathe-character",
   "version": "0.2",

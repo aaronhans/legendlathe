@@ -34,11 +34,11 @@ const dice = (/** @type {string} */ die, /** @type {number} */ add) => `${/d/.te
  * @param {ReturnType<typeof import('./make.js').generate>} made
  */
 export function rolls(made) {
-  const { raw, spells, extras } = made;
+  const { raw, spells, spells2, extras } = made;
   const { mods } = raw;
   const save = (/** @type {string} */ a) => mods[a] + (raw.saves.includes(a) ? raw.proficiency : 0) + (raw.saveBonus ?? 0);
   // One spell attack for each ability cast with: spells from several places that share an ability share its bonus.
-  const casts = [...new Map([...(spells ? [spells] : []), ...extras].map((from) => [from.abilityId, from.attackBonus]))];
+  const casts = [...new Map([...(spells ? [spells] : []), ...(spells2 ? [spells2] : []), ...extras].map((from) => [from.abilityId, from.attackBonus]))];
   return [
     { id: 'initiative', name: 'Initiative', kind: 'initiative', dice: dice('1d20', raw.initiative) },
     // Each weapon carried, the one in hand first: to hit, damage, and the damage in two hands where it is Versatile.
@@ -73,7 +73,10 @@ export function counters(made) {
     ...(raw.slots ?? []).flatMap((/** @type {number} */ n, /** @type {number} */ i) => (n
       ? [raw.pact ? full('pact-slots', `Pact Magic slots (level ${i + 1})`, n, 'short') : full(`spell-slots-${i + 1}`, `Level ${i + 1} spell slots`, n)]
       : [])),
-    full(`hit-dice-d${raw.hitDie}`, `Hit Point Dice (d${raw.hitDie})`, made.level),
+    // One with spell slots and Pact Magic too has both, each its own.
+    ...(raw.pactSlots ?? []).flatMap((/** @type {number} */ n, /** @type {number} */ i) => (n ? [full('pact-slots', `Pact Magic slots (level ${i + 1})`, n, 'short')] : [])),
+    // Hit Point Dice: those of two classes are one pool where the die is the same, and two where it is not.
+    ...[...new Set(raw.classes.map((/** @type {any} */ each) => each.die))].map((die) => full(`hit-dice-d${die}`, `Hit Point Dice (d${die})`, raw.classes.filter((/** @type {any} */ each) => each.die === die).reduce((/** @type {number} */ sum, /** @type {any} */ each) => sum + each.level, 0))),
     // The uses of a class's features and a species' traits (`uses` in `make.js`).
     ...(raw.uses ?? []).map((/** @type {any} */ use) => full(use.id, use.name, use.max, use.rest, use.shortRest)),
   ];
@@ -88,15 +91,24 @@ export function counters(made) {
  */
 export function toCharacter(made, recipe, url, texts) {
   const spell = spellWith(texts);
-  const { raw, chosen, spells, extras } = made;
+  const { raw, chosen, spells, spells2, extras } = made;
   const { names } = raw;
+  // The slots a class's spells are cast with: Pact Magic's for a warlock, and for the others the spell slots. Two classes that
+  // share the spell slots have one table between them: it is written once, with the first of the two.
+  let written = false;
+  const slotsOf = (/** @type {{ pact: boolean }} */ from) => {
+    const slots = from.pact ? (raw.pact ? raw.slots : raw.pactSlots) : raw.pact ? null : raw.slots;
+    if (!slots || (!from.pact && written)) return {};
+    if (!from.pact) written = true;
+    return { slots, slotsAre: from.pact ? 'pact' : 'spell' };
+  };
   const casting = [
-    ...(spells ? [{
-      source: names.class, ability: spells.abilityId, attackBonus: spells.attackBonus, saveDC: spells.saveDC,
-      ...(raw.slots ? { slots: raw.slots, slotsAre: raw.pact ? 'pact' : 'spell' } : {}),
-      cantrips: spells.cantrips.map(spell), prepared: spells.prepared.map(spell),
-      ...(spells.book.length ? { spellbook: spells.book.map(spell) } : {}),
-    }] : []),
+    ...[spells, spells2].flatMap((from) => (from ? [{
+      source: raw.classes.find((/** @type {any} */ each) => each.id === from.classId).name, ability: from.abilityId, attackBonus: from.attackBonus, saveDC: from.saveDC,
+      ...slotsOf(from),
+      cantrips: from.cantrips.map(spell), prepared: from.prepared.map(spell),
+      ...(from.book.length ? { spellbook: from.book.map(spell) } : {}),
+    }] : [])),
     ...extras.map((extra) => ({
       source: extra.source, ability: extra.abilityId, attackBonus: extra.attackBonus, saveDC: extra.saveDC,
       cantrips: extra.spells.filter((id) => SPELLS[id].level === 0).map(spell),
@@ -111,7 +123,8 @@ export function toCharacter(made, recipe, url, texts) {
     size: raw.size,
     species: { id: chosen.species, name: names.species, ...(names.lineage ? { lineage: { id: chosen.lineage, name: names.lineage } } : {}), traits: raw.traits },
     // A list from the first version, so that a character of more than one class is no new shape later.
-    classes: [{ id: chosen.class, name: names.class, level: made.level, hitDie: `d${raw.hitDie}`, ...(names.subclass ? { subclass: names.subclass } : {}) }],
+    // The class begun in is the first.
+    classes: raw.classes.map((/** @type {any} */ each) => ({ id: each.id, name: each.name, level: each.level, hitDie: `d${each.die}`, ...(each.subclass ? { subclass: each.subclass } : {}) })),
     level: made.level,
     background: { id: chosen.background, name: names.background },
     alignment: { id: chosen.alignment, name: names.alignment },

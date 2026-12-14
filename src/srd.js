@@ -270,6 +270,30 @@ export const ANY_GEAR_FROM = 5;
 /** The value in force at a level, from a list of [from level, value]. @template T @param {[number, T][]} steps @param {number} level @returns {T | undefined} */
 export const at = (steps, level) => steps.findLast(([from]) => level >= from)?.[1];
 
+/** The classes half of whose levels (rounded up) count toward the spell slots of one with two classes that cast. */
+export const HALF_CASTERS = ['paladin', 'ranger'];
+/**
+ * A second class (SRD, "Multiclassing" and each class's "As a Multiclass Character"). `needs`: the class's Primary Ability,
+ * in which a 13 is asked for to take a second class or to take this one as a second ("Strength or Dexterity": `str|dex`).
+ * And what the first level in it gives one who began in another class, besides its Hit Point Die and its level 1 features:
+ * `weapons` (Martial weapons), `trains` (armor and Shields), `skill` (one: `any`, or `own` from the class's list), `tools`.
+ * @type {Record<string, { needs: string[], weapons?: 'martial', trains?: string[], skill?: 'any' | 'own', tools?: string[], instrument?: boolean }>}
+ */
+export const MULTICLASS = {
+  barbarian: { needs: ['str'], weapons: 'martial', trains: ['shield'] },
+  bard: { needs: ['cha'], skill: 'any', instrument: true, trains: ['light'] },
+  cleric: { needs: ['wis'], trains: ['light', 'medium', 'shield'] },
+  druid: { needs: ['wis'], trains: ['light', 'shield'] },
+  fighter: { needs: ['str|dex'], weapons: 'martial', trains: ['light', 'medium', 'shield'] },
+  monk: { needs: ['dex', 'wis'] },
+  paladin: { needs: ['str', 'cha'], weapons: 'martial', trains: ['light', 'medium', 'shield'] },
+  ranger: { needs: ['dex', 'wis'], weapons: 'martial', skill: 'own', trains: ['light', 'medium', 'shield'] },
+  rogue: { needs: ['dex'], skill: 'own', tools: ['Thieves’ Tools'], trains: ['light'] },
+  sorcerer: { needs: ['cha'] },
+  warlock: { needs: ['cha'], trains: ['light'] },
+  wizard: { needs: ['int'] },
+};
+
 /** How many attacks the Attack action gives. */
 export const ATTACKS = {
   barbarian: [[5, 2]], monk: [[5, 2]], paladin: [[5, 2]], ranger: [[5, 2]], fighter: [[5, 2], [11, 3], [20, 4]],

@@ -9,8 +9,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ABILITIES, SPECIES, CLASSES, BACKGROUNDS, ALIGNMENTS, WEAPONS, ARMOR, LINEAGES, SKILLS, SKILL_ABILITY } from '../src/srd.js';
+import { ABILITIES, SPECIES, CLASSES, BACKGROUNDS, ALIGNMENTS, WEAPONS, ARMOR, LINEAGES, SKILLS, SKILL_ABILITY, CASTING, MULTICLASS } from '../src/srd.js';
 import { SPELLS } from '../src/spells.js';
+import { LEVELS } from '../src/levels.js';
 import { BLASTS, SPEARS, ITEM_ROLLS } from '../src/choices.js';
 import { LEANINGS } from '../src/flavor.js';
 import { generate, keepable, rng, skillId, FEAT_CHOICES, CHOICE_TABLES, MOST_CARRIED, RISE_FEATS, NAME_MOST, RING_WEAPONS } from '../src/make.js';
@@ -64,6 +65,9 @@ function choices(rand) {
     raise: maybe(() => some(rand, ABILITIES, 3).join('.')),
     skills: maybe(() => some(rand, SKILLS, 8).map(skillId).join('.')),
     spells: maybe(() => some(rand, SPELL_IDS, 12).join('.')),
+    // A second class, of any level (more than the character has, often), and spells for it.
+    also: rand() < 0.3 ? `${one(rand, Object.keys(CLASSES))}.${1 + whole(rand, 19)}` : undefined,
+    spells2: maybe(() => some(rand, SPELL_IDS, 12).join('.')),
     initiate: maybe(() => some(rand, SPELL_IDS.filter((id) => SPELLS[id].level <= 1), 4).join('.')),
   };
   // The further choices: any of them, for anybody, of any number.
@@ -94,11 +98,27 @@ function sound(c, said) {
   const invoked = c.picks.find((pick) => pick.id === 'invocations');
   for (const [name, fit] of [['agonizing-blast', BLASTS], ['repelling-blast', BLASTS], ['eldritch-spear', SPEARS]]) {
     const taken = (invoked?.chosen ?? []).filter((id) => id.startsWith(name) && !invoked.wrong.includes(id));
-    assert.ok((c.spells?.cantrips ?? []).filter((id) => fit.includes(id)).length >= taken.length, `${name} ${taken.length} times with ${c.spells?.cantrips}: ${said}`);
+    const pact = [c.spells, c.spells2].find((each) => each?.classId === 'warlock');
+    assert.ok((pact?.cantrips ?? []).filter((id) => fit.includes(id)).length >= taken.length, `${name} ${taken.length} times with ${pact?.cantrips}: ${said}`);
   }
   // A climb or swim speed, where there is one, is the walking speed: a ranger's from level 6 (Roving), a rogue's climb from 3 (a Thief).
-  const moves = toCharacter(c).speed, cls = c.chosen.class, lvl = c.raw.level ?? toCharacter(c).level;
-  assert.deepEqual([moves.climb, moves.swim], [(cls === 'ranger' && lvl >= 6) || (cls === 'rogue' && lvl >= 3) ? moves.walk : undefined, cls === 'ranger' && lvl >= 6 ? moves.walk : undefined], `speeds: ${said}`);
+  // (By the level had in that class.)
+  const moves = toCharacter(c).speed, levelIn = (id) => c.raw.classes.find((each) => each.id === id)?.level ?? 0;
+  assert.deepEqual([moves.climb, moves.swim], [levelIn('ranger') >= 6 || levelIn('rogue') >= 3 ? moves.walk : undefined, levelIn('ranger') >= 6 ? moves.walk : undefined], `speeds: ${said}`);
+  // The classes: one, or two that are not the same; the first the one begun in; their levels the character's level between them.
+  assert.ok(c.raw.classes.length >= 1 && c.raw.classes.length <= 2 && c.raw.classes[0].id === c.chosen.class && new Set(c.raw.classes.map((each) => each.id)).size === c.raw.classes.length, `classes: ${said}`);
+  assert.ok(c.raw.classes.every((each) => each.level >= 1) && c.raw.classes.reduce((sum, each) => sum + each.level, 0) === c.level, `class levels ${c.raw.classes.map((each) => each.level)} at level ${c.level}: ${said}`);
+  assert.equal(c.chosen.also, c.raw.classes[1] ? `${c.raw.classes[1].id}.${c.raw.classes[1].level}` : '', `the second class as kept: ${said}`);
+  assert.equal(!!c.multiclass, c.raw.classes.length === 2, `multiclass: ${said}`);
+  // A subclass comes at a class's own level 3, and saving throws only from the class begun in (and what its own features add).
+  for (const each of c.raw.classes) assert.equal(!!each.subclass, each.level >= 3, `subclass of ${each.id} at ${each.level}: ${said}`);
+  if (levelIn('monk') < 14 && levelIn('rogue') < 15) assert.deepEqual(c.raw.saves, CLASSES[c.chosen.class].saves, `saving throws: ${said}`);
+  // Two classes with Spellcasting have one table of slots between them, a wizard's at the levels counted (SRD, "Multiclassing"); one has its own; Pact Magic is apart.
+  const sharing = c.raw.classes.filter((each) => CASTING[each.id] && !CASTING[each.id].pact);
+  const counted = sharing.reduce((sum, each) => sum + (['paladin', 'ranger'].includes(each.id) ? Math.ceil(each.level / 2) : each.level), 0);
+  const due = sharing.length > 1 ? LEVELS.wizard.casting.slots[counted - 1] : sharing.length ? LEVELS[sharing[0].id].casting.slots[sharing[0].level - 1] : null;
+  const pacts = levelIn('warlock') ? LEVELS.warlock.casting.slots[levelIn('warlock') - 1] : null;
+  assert.deepEqual([c.raw.slots, c.raw.pact, c.raw.pactSlots], [due ?? pacts, !due && !!pacts, due ? pacts : null], `slots: ${said}`);
   for (const [at, value] of values(c)) {
     // A name is whatever was typed, and may read as anything.
     if (/(^|\.)(name|label)$/.test(at) && typeof value === 'string') continue;
@@ -118,19 +138,37 @@ function sound(c, said) {
   }
   assert.equal(raw.passivePerception, 10 + raw.skillBonuses.Perception, `Passive Perception: ${said}`);
   assert.ok(raw.initiative === raw.mods.dex || raw.initiative === raw.mods.dex + raw.proficiency, `Initiative: ${said}`);
-  const spells = [...(c.spells ? [...c.spells.cantrips, ...c.spells.prepared, ...c.spells.book] : []), ...c.extras.flatMap((e) => e.spells)];
+  const cast2 = [c.spells, c.spells2].filter(Boolean);
+  const spells = [...cast2.flatMap((each) => [...each.cantrips, ...each.prepared, ...each.book]), ...c.extras.flatMap((e) => e.spells)];
   for (const id of spells) assert.ok(SPELLS[id], `no such spell as ${id}: ${said}`);
-  if (c.spells && !c.spells.byHand) {
+  assert.deepEqual(cast2.map((each) => each.classId), c.raw.classes.filter((each) => CASTING[each.id]).map((each) => each.id), `who casts: ${said}`);
+  // Each class's spells as if it were the only one: none above what its own level in that class could prepare.
+  for (const each of cast2) {
+    const own = LEVELS[each.classId].casting.slots[levelIn(each.classId) - 1].findLastIndex((n) => n > 0) + 1;
+    assert.ok([...each.prepared, ...each.book].every((id) => SPELLS[id].level <= own), `a ${each.classId} spell too high for level ${levelIn(each.classId)}: ${said}`);
+  }
+  // A wizard's book, left to the ring, holds no more spells of a level or higher than were gathered since there were slots of that level:
+  // two a wizard level (the first of them at twice the spell level less one), and an Evoker's (two of level 2 or lower at 3, one with each new level of slots).
+  for (const each of cast2.filter((from) => from.classId === 'wizard' && !from.byHand && !c.picks.find((pick) => pick.id === 'book')?.byHand)) {
+    const wizard = levelIn('wizard'), top = LEVELS.wizard.casting.slots[wizard - 1].findLastIndex((n) => n > 0) + 1, held = [...each.prepared, ...each.book].map((id) => SPELLS[id].level);
+    for (let l = 2; l <= 9; l++) {
+      const most = wizard < 2 * l - 1 ? 0 : 2 * (wizard - 2 * l + 2) + (wizard >= 3 ? (l <= 2 ? 2 : 0) + Math.max(0, top - Math.max(3, l) + 1) : 0);
+      assert.ok(held.filter((level) => level >= l).length <= most, `a book with ${held.filter((level) => level >= l).length} spells of level ${l} or more at wizard ${wizard}: ${said}`);
+    }
+  }
+  if (cast2.length && cast2.every((each) => !each.byHand)) {
     // Twice only where the feat's spells were chosen by hand and are had anyway: that is said, not taken away.
     const said2 = c.extras.flatMap((e) => e.twice ?? []);
     const twice = spells.filter((id, i) => spells.indexOf(id) !== i);
     assert.deepEqual(twice.filter((id) => !said2.includes(id)), [], `a spell twice and not said to be: ${said}`);
     // As many cantrips as the class allows; or fewer only where every cantrip on its list is had already, from here or elsewhere.
-    if (c.spells.cantrips.length !== c.spells.allowed.cantrips) {
-      assert.ok(c.spells.cantrips.length < c.spells.allowed.cantrips, `too many cantrips: ${said}`);
-      assert.deepEqual(c.spells.list[0].filter((id) => !spells.includes(id)), [], `cantrips left unchosen: ${said}`);
+    for (const each of cast2) {
+      if (each.cantrips.length !== each.allowed.cantrips) {
+        assert.ok(each.cantrips.length < each.allowed.cantrips, `too many cantrips: ${said}`);
+        assert.deepEqual(each.list[0].filter((id) => !spells.includes(id)), [], `cantrips left unchosen: ${said}`);
+      }
+      assert.equal(each.prepared.length, each.allowed.prepared, `prepared spells: ${said}`);
     }
-    assert.equal(c.spells.prepared.length, c.spells.allowed.prepared, `prepared spells: ${said}`);
   }
   const file = toCharacter(c, undefined, undefined, SPELL_TEXT);
   // With every spell's whole description, still inside what every reader takes (the limits in format.html).
@@ -170,7 +208,7 @@ function sound(c, said) {
   // An attack for each weapon carried, the one in hand first, none twice and no more than a reader's limit leaves room for;
   // each with its roll to hit and for damage, and for damage in two hands exactly where it is Versatile.
   // (A monk's Unarmed Strike is one more than the weapons carried, and the last.)
-  const fists = file.classes[0].id === 'monk' ? 1 : 0;
+  const fists = file.classes.some((each) => each.id === 'monk') ? 1 : 0;
   assert.equal(file.attacks.filter((attack) => attack.weapon === 'unarmed-strike').length, fists, `Unarmed Strike: ${said}`);
   assert.ok(file.attacks.length >= 1 && file.attacks.length <= MOST_CARRIED + fists && file.attacks[0].weapon === file.rolls[1].id.slice('attack-'.length), `attacks: ${said}`);
   assert.equal(new Set(file.attacks.map((attack) => attack.weapon)).size, file.attacks.length, `a weapon twice: ${said}`);
@@ -204,13 +242,18 @@ function sound(c, said) {
   // Counters: no id twice, each full, the slots those of the class's own spellcasting, and a Hit Point Die for each level.
   assert.equal(new Set(file.counters.map((counter) => counter.id)).size, file.counters.length, `a counter's id twice: ${said}`);
   for (const counter of file.counters) assert.ok(counter.name && counter.max >= 1 && counter.current === counter.max, `a counter that is not full, ${JSON.stringify(counter)}: ${said}`);
-  const own = file.spellcasting.find((from) => from.slots);
-  const slots = (own?.slots ?? []).flatMap((n, i) => (n ? [[own.slotsAre === 'pact' ? 'pact-slots' : `spell-slots-${i + 1}`, n]] : []));
+  // (Spell slots are written once, whoever shares them; then Pact Magic's, for one who has both.)
+  const owners = file.spellcasting.filter((from) => from.slots).sort((a, b) => (a.slotsAre === 'pact') - (b.slotsAre === 'pact'));
+  assert.ok(owners.length <= 2 && new Set(owners.map((from) => from.slotsAre)).size === owners.length, `slots written twice: ${said}`);
+  const slots = owners.flatMap((own) => own.slots.flatMap((n, i) => (n ? [[own.slotsAre === 'pact' ? 'pact-slots' : `spell-slots-${i + 1}`, n]] : [])));
   assert.deepEqual(file.counters.filter((counter) => /-slots/.test(counter.id)).map((counter) => [counter.id, counter.max]), slots, `slot counters: ${said}`);
   // What a reader may count on (the limits in format.html), with room to spare.
   assert.ok(file.rolls.length <= 100 && file.counters.length <= 40, `too many rolls or counters: ${said}`);
   for (const each of [...file.rolls, ...file.counters]) assert.ok(each.name.length <= 200 && /^[a-z0-9_-]{1,64}$/.test(each.id), `a name or an id past the limits, ${JSON.stringify(each)}: ${said}`);
-  assert.deepEqual(file.counters.filter((counter) => counter.id.startsWith('hit-dice-')).map((counter) => [counter.id, counter.max]), [[`hit-dice-${file.classes[0].hitDie}`, file.level]], `Hit Point Dice: ${said}`);
+  // A Hit Point Die for each level, of its own class's kind: one pool where two classes have the same die.
+  const pools = [...new Set(file.classes.map((each) => each.hitDie))].map((die) => [`hit-dice-${die}`, file.classes.filter((each) => each.hitDie === die).reduce((sum, each) => sum + each.level, 0)]);
+  assert.deepEqual(file.counters.filter((counter) => counter.id.startsWith('hit-dice-')).map((counter) => [counter.id, counter.max]), pools, `Hit Point Dice: ${said}`);
+  assert.equal(pools.reduce((sum, [, n]) => sum + n, 0), file.level, `Hit Point Dice in all: ${said}`);
 }
 
 test('fuzz: any leaning, seed, level and choices make a sound character, the same every time', () => {
@@ -230,8 +273,9 @@ test('fuzz: a Shield changes only the Armor Class and what a monk has without on
     const kept = keepable({ ...choices(rand), weapon: one(rand, Object.keys(WEAPONS)) });
     const said = JSON.stringify({ lean, seed, level, kept });
     const without = generate(lean, 1, seed, { ...kept, shield: 'none' }, level), held = generate(lean, 1, seed, { ...kept, shield: 'shield' }, level);
-    if (without.chosen.class === 'monk') return;
-    const trained = CLASSES[without.chosen.class].trains.includes('shield');
+    if (without.raw.classes.some((each) => each.id === 'monk')) return;
+    // (Trained by the class begun in, or by what a second class gives.)
+    const trained = CLASSES[without.chosen.class].trains.includes('shield') || !!MULTICLASS[without.raw.classes[1]?.id]?.trains?.includes('shield');
     // (A +1 Shield among the magic items is 1 more again.)
     assert.equal(held.raw.armorClass - without.raw.armorClass, trained ? 2 + (held.raw.magicItems.some((item) => item.id === 'shield-1') ? 1 : 0) : 0, said);
     assert.deepEqual([held.raw.speed, held.raw.attacks, held.raw.hitPoints, held.spells], [without.raw.speed, without.raw.attacks, without.raw.hitPoints, without.spells], said);
@@ -270,7 +314,7 @@ test('fuzz: a level more never takes away hit points, proficiency, spell slots, 
 
 /** Anything at all that might be found in a link, or sent to a server: the right keys and the wrong, of any kind. */
 function junk(rand) {
-  const keys = [...Object.keys(CHOICE_TABLES), 'name', 'species', 'class', 'background', 'alignment', 'weapon', 'spells', 'lineage', 'initiate', 'scores', 'raise', 'skills', 'feat', 'method', 'rises', 'boon', 'constructor', '__proto__', 'toString', 'x'];
+  const keys = [...Object.keys(CHOICE_TABLES), 'name', 'species', 'class', 'background', 'alignment', 'weapon', 'also', 'spells', 'spells2', 'lineage', 'initiate', 'scores', 'raise', 'skills', 'feat', 'method', 'rises', 'boon', 'constructor', '__proto__', 'toString', 'x'];
   const value = () => one(rand, [
     () => undefined, () => null, () => whole(rand, 100) - 50, () => rand() < 0.5, () => [], () => ({}), () => [1, 'a'], () => '',
     () => one(rand, ['wizard', 'elf', 'sage', 'lg', 'dagger', 'drow', 'skilled', 'buy', 'fire-bolt', 'stealth', 'red', 'small', 'archery.defense', 'elvish.abyssal', 'lute', 'pact-of-the-blade.thirsting-blade']),
@@ -282,7 +326,7 @@ function junk(rand) {
 }
 
 test('fuzz: whatever a link holds is cleaned to choices that make sense, and the same if cleaned again', () => {
-  const KNOWN = [...Object.keys(CHOICE_TABLES), 'name', 'species', 'class', 'background', 'alignment', 'weapon', 'spells', 'lineage', 'initiate', 'scores', 'raise', 'skills', 'feat', 'method', 'rises', 'boon', 'hp'];
+  const KNOWN = [...Object.keys(CHOICE_TABLES), 'name', 'species', 'class', 'background', 'alignment', 'weapon', 'also', 'spells', 'spells2', 'lineage', 'initiate', 'scores', 'raise', 'skills', 'feat', 'method', 'rises', 'boon', 'hp'];
   many((rand) => {
     const given = junk(rand), said = JSON.stringify(given);
     const kept = keepable(given);

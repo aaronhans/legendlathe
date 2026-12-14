@@ -22,7 +22,7 @@ import { SLOTS, LIMIT, pulls, blend, deal, generate, keepable, CHOICE_TABLES } f
 /** The ring a fresh page starts on. */
 export const START = ['mirror', 'wraps', 'bow', 'spellbook', 'beads', 'pelt', 'key', 'hammer'];
 /** The parts of a link that are choices kept by hand. */
-const PARTS = ['name', 'species', 'class', 'background', 'alignment', 'weapon', 'spells', 'lineage', 'initiate', 'scores', 'raise', 'skills', 'feat', 'method', 'rises', 'boon', 'hp', ...Object.keys(CHOICE_TABLES)];
+const PARTS = ['name', 'species', 'class', 'background', 'alignment', 'weapon', 'also', 'spells', 'spells2', 'lineage', 'initiate', 'scores', 'raise', 'skills', 'feat', 'method', 'rises', 'boon', 'hp', ...Object.keys(CHOICE_TABLES)];
 
 /**
  * A place for the marker: no further out than it may go, and no finer than the link can say,

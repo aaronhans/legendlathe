@@ -1,0 +1,1038 @@
+{
+  "format": "legend-lathe-character",
+  "version": "0.2",
+  "rules": {
+    "system": "dnd5e",
+    "source": "SRD 5.2.1"
+  },
+  "name": "Corwin",
+  "size": "Medium",
+  "species": {
+    "id": "human",
+    "name": "Human",
+    "traits": [
+      "Resourceful",
+      "Skillful",
+      "Versatile"
+    ]
+  },
+  "classes": [
+    {
+      "id": "fighter",
+      "name": "Fighter",
+      "level": 5,
+      "hitDie": "d10",
+      "subclass": "Champion"
+    },
+    {
+      "id": "wizard",
+      "name": "Wizard",
+      "level": 3,
+      "hitDie": "d6",
+      "subclass": "Evoker"
+    }
+  ],
+  "level": 8,
+  "background": {
+    "id": "soldier",
+    "name": "Soldier"
+  },
+  "alignment": {
+    "id": "ln",
+    "name": "Lawful Neutral"
+  },
+  "abilities": {
+    "str": {
+      "name": "Strength",
+      "score": 19,
+      "modifier": 4
+    },
+    "dex": {
+      "name": "Dexterity",
+      "score": 12,
+      "modifier": 1
+    },
+    "con": {
+      "name": "Constitution",
+      "score": 15,
+      "modifier": 2
+    },
+    "int": {
+      "name": "Intelligence",
+      "score": 13,
+      "modifier": 1
+    },
+    "wis": {
+      "name": "Wisdom",
+      "score": 10,
+      "modifier": 0
+    },
+    "cha": {
+      "name": "Charisma",
+      "score": 8,
+      "modifier": -1
+    }
+  },
+  "proficiencyBonus": 3,
+  "hitPoints": {
+    "max": 62,
+    "current": 62,
+    "temporary": 0
+  },
+  "armorClass": 16,
+  "initiative": 1,
+  "passivePerception": 10,
+  "speed": {
+    "walk": 30,
+    "unit": "ft"
+  },
+  "proficiencies": {
+    "savingThrows": [
+      "str",
+      "con"
+    ],
+    "skills": [
+      "Athletics",
+      "Deception",
+      "History",
+      "Intimidation",
+      "Investigation",
+      "Performance",
+      "Persuasion",
+      "Stealth"
+    ],
+    "expertise": [
+      "History"
+    ],
+    "tools": [
+      "Gaming Set (Dragonchess)"
+    ]
+  },
+  "skillModifiers": {
+    "Acrobatics": 1,
+    "Animal Handling": 0,
+    "Arcana": 1,
+    "Athletics": 7,
+    "Deception": 2,
+    "History": 7,
+    "Insight": 0,
+    "Intimidation": 2,
+    "Investigation": 4,
+    "Medicine": 0,
+    "Nature": 1,
+    "Perception": 0,
+    "Performance": 2,
+    "Persuasion": 2,
+    "Religion": 1,
+    "Sleight of Hand": 1,
+    "Stealth": 4,
+    "Survival": 0
+  },
+  "senses": {},
+  "resistances": [],
+  "languages": [
+    "Common",
+    "Elvish",
+    "Gnomish"
+  ],
+  "feats": [
+    "Savage Attacker",
+    "Skilled"
+  ],
+  "features": [
+    "Fighting Style",
+    "Second Wind",
+    "Weapon Mastery",
+    "Action Surge",
+    "Tactical Mind",
+    "Ability Score Improvement",
+    "Extra Attack",
+    "Tactical Shift",
+    "Spellcasting",
+    "Ritual Adept",
+    "Arcane Recovery",
+    "Scholar",
+    "Improved Critical",
+    "Remarkable Athlete",
+    "Evocation Savant",
+    "Potent Cantrip"
+  ],
+  "fightingStyles": [
+    "Great Weapon Fighting"
+  ],
+  "attacks": [
+    {
+      "name": "Greatsword of Warning",
+      "weapon": "greatsword",
+      "bonus": 7,
+      "proficient": true,
+      "ability": "str",
+      "damage": {
+        "dice": "2d6",
+        "modifier": 4,
+        "type": "slashing"
+      },
+      "properties": [
+        "Heavy",
+        "Two-Handed"
+      ],
+      "mastery": "Graze"
+    },
+    {
+      "name": "Javelin",
+      "weapon": "javelin",
+      "bonus": 7,
+      "proficient": true,
+      "ability": "str",
+      "damage": {
+        "dice": "1d6",
+        "modifier": 4,
+        "type": "piercing"
+      },
+      "properties": [
+        "Thrown (Range 30/120)"
+      ],
+      "range": {
+        "normal": 30,
+        "long": 120,
+        "unit": "ft"
+      },
+      "mastery": "Slow"
+    },
+    {
+      "name": "Flail",
+      "weapon": "flail",
+      "bonus": 7,
+      "proficient": true,
+      "ability": "str",
+      "damage": {
+        "dice": "1d8",
+        "modifier": 4,
+        "type": "bludgeoning"
+      },
+      "properties": [],
+      "mastery": "Sap"
+    },
+    {
+      "name": "Spear",
+      "weapon": "spear",
+      "bonus": 7,
+      "proficient": true,
+      "ability": "str",
+      "damage": {
+        "dice": "1d6",
+        "modifier": 4,
+        "type": "piercing",
+        "versatile": "1d8"
+      },
+      "properties": [
+        "Thrown (Range 20/60)",
+        "Versatile (1d8)"
+      ],
+      "range": {
+        "normal": 20,
+        "long": 60,
+        "unit": "ft"
+      },
+      "mastery": "Sap"
+    },
+    {
+      "name": "Shortbow",
+      "weapon": "shortbow",
+      "bonus": 4,
+      "proficient": true,
+      "ability": "dex",
+      "damage": {
+        "dice": "1d6",
+        "modifier": 1,
+        "type": "piercing"
+      },
+      "properties": [
+        "Ammunition (Range 80/320; Arrow)",
+        "Two-Handed"
+      ],
+      "range": {
+        "normal": 80,
+        "long": 320,
+        "unit": "ft"
+      }
+    }
+  ],
+  "weaponMasteries": [
+    {
+      "weapon": "Greatsword",
+      "property": "Graze"
+    },
+    {
+      "weapon": "Javelin",
+      "property": "Slow"
+    },
+    {
+      "weapon": "Flail",
+      "property": "Sap"
+    },
+    {
+      "weapon": "Spear",
+      "property": "Sap"
+    }
+  ],
+  "numbers": [
+    {
+      "id": "attacks",
+      "name": "Attacks with the Attack action",
+      "value": "2"
+    },
+    {
+      "id": "critical-hit",
+      "name": "Critical Hit",
+      "value": "on a 19 or 20"
+    },
+    {
+      "id": "arcane-recovery",
+      "name": "Arcane Recovery",
+      "value": "spell slots worth 2 levels in all, none of level 6 or more"
+    }
+  ],
+  "armor": {
+    "id": "chain-mail",
+    "name": "Chain Mail",
+    "category": "heavy",
+    "trained": true,
+    "shield": false,
+    "notes": [
+      "Disadvantage on Dexterity (Stealth) checks."
+    ]
+  },
+  "equipment": [
+    "Chain Mail, Greatsword, Flail, 8 Javelins, Dungeoneer's Pack, 4 GP",
+    "Spear, Shortbow, 20 Arrows, Gaming Set (Dragonchess), Healer's Kit, Quiver, Traveler's Clothes, 14 GP",
+    "Magic items: Spell Scroll (Level 1); Weapon of Warning"
+  ],
+  "magicItems": [
+    {
+      "id": "spell-scroll-level-1",
+      "name": "Spell Scroll (Level 1)",
+      "kind": "Scroll",
+      "rarity": "common",
+      "attunement": false,
+      "description": "A Spell Scroll bears the words of a single spell, written in a mystical cipher. If the spell is on your spell list, you can read the scroll and cast its spell without Material components. Otherwise, the scroll is unintelligible. Casting the spell by reading the scroll requires the spell’s normal casting time. Once the spell is cast, the scroll crumbles to dust. If the casting is interrupted, the scroll isn’t lost. If the spell is on your spell list but of a higher level than you can normally cast, you make an ability check using your spellcasting ability to determine whether you cast the spell. Save DC 13, attack bonus +5. …"
+    },
+    {
+      "id": "weapon-of-warning",
+      "name": "Greatsword of Warning",
+      "weapon": "greatsword",
+      "kind": "Weapon",
+      "rarity": "uncommon",
+      "attunement": true,
+      "description": "As long as this weapon is within your reach and you are attuned to it, you and allies within 30 feet of you gain the following benefits. Alarm. The weapon magically awakens each subject who is sleeping naturally when combat begins. This benefit doesn’t wake a subject from magically induced sleep. Supernatural Readiness. Each subject has Advantage on its Initiative rolls."
+    }
+  ],
+  "spellcasting": [
+    {
+      "source": "Wizard",
+      "ability": "int",
+      "attackBonus": 4,
+      "saveDC": 12,
+      "slots": [
+        4,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "slotsAre": "spell",
+      "cantrips": [
+        {
+          "id": "acid-splash",
+          "name": "Acid Splash",
+          "level": 0,
+          "school": "Evocation",
+          "castingTime": "Action",
+          "range": "60 feet",
+          "duration": "Instantaneous",
+          "description": "You create an acidic bubble at a point within range, where it explodes in a 5-foot-radius Sphere. Each creature in that Sphere must succeed on a Dexterity saving throw or take 1d6 Acid damage.\nCantrip Upgrade. The damage increases by 1d6 when you reach levels 5 (2d6), 11 (3d6), and 17 (4d6)."
+        },
+        {
+          "id": "mending",
+          "name": "Mending",
+          "level": 0,
+          "school": "Transmutation",
+          "castingTime": "1 minute",
+          "range": "Touch",
+          "duration": "Instantaneous",
+          "description": "This spell repairs a single break or tear in an object you touch, such as a broken chain link, two halves of a broken key, a torn cloak, or a leaking wineskin. As long as the break or tear is no larger than 1 foot in any dimension, you mend it, leaving no trace of the former damage.\nThis spell can physically repair a magic item, but it can’t restore magic to such an object."
+        },
+        {
+          "id": "prestidigitation",
+          "name": "Prestidigitation",
+          "level": 0,
+          "school": "Transmutation",
+          "castingTime": "Action",
+          "range": "10 feet",
+          "duration": "Up to 1 hour",
+          "description": "You create a magical effect within range. Choose the effect from the options below. If you cast this spell multiple times, you can have up to three of its non-instantaneous effects active at a time.\nSensory Effect. You create an instantaneous, harmless sensory effect, such as a shower of sparks, a puff of wind, faint musical notes, or an odd odor.\nFire Play. You instantaneously light or snuff out a candle, a torch, or a small campfire.\nClean or Soil. You instantaneously clean or soil an object no larger than 1 cubic foot.\nMinor Sensation. You chill, warm, or flavor up to 1 cubic foot of nonliving material for 1 hour.\nMagic Mark. You make a color, a small mark, or a symbol appear on an object or a surface for 1 hour.\nMinor Creation. You create a nonmagical trinket or an illusory image that can fit in your hand. It lasts until the end of your next turn. A trinket can deal no damage and has no monetary worth."
+        }
+      ],
+      "prepared": [
+        {
+          "id": "floating-disk",
+          "name": "Floating Disk",
+          "level": 1,
+          "school": "Conjuration",
+          "castingTime": "Action or Ritual",
+          "range": "30 feet",
+          "duration": "1 hour",
+          "description": "This spell creates a circular, horizontal plane of force, 3 feet in diameter and 1 inch thick, that floats 3 feet above the ground in an unoccupied space of your choice that you can see within range. The disk remains for the duration and can hold up to 500 pounds. If more weight is placed on it, the spell ends, and everything on the disk falls to the ground.\nThe disk is immobile while you are within 20 feet of it. If you move more than 20 feet away from it, the disk follows you so that it remains within 20 feet of you. It can move across uneven terrain, up or down stairs, slopes and the like, but it can’t cross an elevation change of 10 feet or more. For example, the disk can’t move across a 10-foot-deep pit, nor could it leave such a pit if it was created at the bottom.\nIf you move more than 100 feet from the disk (typically because it can’t move around an obstacle to follow you), the spell ends."
+        },
+        {
+          "id": "grease",
+          "name": "Grease",
+          "level": 1,
+          "school": "Conjuration",
+          "castingTime": "Action",
+          "range": "60 feet",
+          "duration": "1 minute",
+          "description": "Nonflammable grease covers the ground in a 10-foot square centered on a point within range and turns it into Difficult Terrain for the duration.\nWhen the grease appears, each creature standing in its area must succeed on a Dexterity saving throw or have the Prone condition. A creature that enters the area or ends its turn there must also succeed on that save or fall Prone."
+        },
+        {
+          "id": "shield",
+          "name": "Shield",
+          "level": 1,
+          "school": "Abjuration",
+          "castingTime": "Reaction, which you take when you are hit by an attack roll or targeted by the Magic Missile spell",
+          "range": "Self",
+          "duration": "1 round",
+          "description": "An imperceptible barrier of magical force protects you. Until the start of your next turn, you have a +5 bonus to AC, including against the triggering attack, and you take no damage from Magic Missile."
+        },
+        {
+          "id": "unseen-servant",
+          "name": "Unseen Servant",
+          "level": 1,
+          "school": "Conjuration",
+          "castingTime": "Action or Ritual",
+          "range": "60 feet",
+          "duration": "1 hour",
+          "description": "This spell creates an Invisible, mindless, shapeless, Medium force that performs simple tasks at your command until the spell ends. The servant springs into existence in an unoccupied space on the ground within range. It has AC 10, 1 Hit Point, and a Strength of 2, and it can’t attack. If it drops to 0 Hit Points, the spell ends.\nOnce on each of your turns as a Bonus Action, you can mentally command the servant to move up to 15 feet and interact with an object. The servant can perform simple tasks that a human could do, such as fetching things, cleaning, mending, folding clothes, lighting fires, serving food, and pouring drinks. Once you give the command, the servant performs the task to the best of its ability until it completes the task, then waits for your next command.\nIf you command the servant to perform a task that would move it more than 60 feet away from you, the spell ends."
+        },
+        {
+          "id": "enlarge-reduce",
+          "name": "Enlarge/Reduce",
+          "level": 2,
+          "school": "Transmutation",
+          "castingTime": "Action",
+          "range": "30 feet",
+          "duration": "Concentration, up to 1 minute",
+          "description": "For the duration, the spell enlarges or reduces a creature or an object you can see within range (see the chosen effect below). A targeted object must be neither worn nor carried. If the target is an unwilling creature, it can make a Constitution saving throw. On a successful save, the spell has no effect.\nEverything that a targeted creature is wearing and carrying changes size with it. Any item it drops returns to normal size at once. A thrown weapon or piece of ammunition returns to normal size immediately after it hits or misses a target.\nEnlarge. The target’s size increases by one category—from Medium to Large, for example. The target also has Advantage on Strength checks and Strength saving throws. The target’s attacks with its enlarged weapons or Unarmed Strikes deal an extra 1d4 damage on a hit.\nReduce. The target’s size decreases by one category—from Medium to Small, for example. The target also has Disadvantage on Strength checks and Strength saving throws. The target’s attacks with its reduced weapons or Unarmed Strikes deal 1d4 less damage on a hit (this can’t reduce the damage below 1)."
+        },
+        {
+          "id": "magic-weapon",
+          "name": "Magic Weapon",
+          "level": 2,
+          "school": "Transmutation",
+          "castingTime": "Bonus Action",
+          "range": "Touch",
+          "duration": "1 hour",
+          "description": "You touch a nonmagical weapon. Until the spell ends, that weapon becomes a magic weapon with a +1 bonus to attack rolls and damage rolls. The spell ends early if you cast it again.\nUsing a Higher-Level Spell Slot. The bonus increases to +2 with a level 3–5 spell slot. The bonus increases to +3 with a level 6+ spell slot."
+        }
+      ],
+      "spellbook": [
+        {
+          "id": "alarm",
+          "name": "Alarm",
+          "level": 1,
+          "school": "Abjuration",
+          "castingTime": "1 minute or Ritual",
+          "range": "30 feet",
+          "duration": "8 hours",
+          "description": "You set an alarm against intrusion. Choose a door, a window, or an area within range that is no larger than a 20-foot Cube. Until the spell ends, an alarm alerts you whenever a creature touches or enters the warded area. When you cast the spell, you can designate creatures that won’t set off the alarm. You also choose whether the alarm is audible or mental:\nAudible Alarm. The alarm produces the sound of a handbell for 10 seconds within 60 feet of the warded area.\nMental Alarm. You are alerted by a mental ping if you are within 1 mile of the warded area. This ping awakens you if you’re asleep."
+        },
+        {
+          "id": "false-life",
+          "name": "False Life",
+          "level": 1,
+          "school": "Necromancy",
+          "castingTime": "Action",
+          "range": "Self",
+          "duration": "Instantaneous",
+          "description": "You gain 2d4 + 4 Temporary Hit Points.\nUsing a Higher-Level Spell Slot. You gain 5 additional Temporary Hit Points for each spell slot level above 1."
+        },
+        {
+          "id": "hideous-laughter",
+          "name": "Hideous Laughter",
+          "level": 1,
+          "school": "Enchantment",
+          "castingTime": "Action",
+          "range": "30 feet",
+          "duration": "Concentration, up to 1 minute",
+          "description": "One creature of your choice that you can see within range makes a Wisdom saving throw. On a failed save, it has the Prone and Incapacitated conditions for the duration. During that time, it laughs uncontrollably if it’s capable of laughter, and it can’t end the Prone condition on itself.\nAt the end of each of its turns and each time it takes damage, it makes another Wisdom saving throw. The target has Advantage on the save if the save is triggered by damage. On a successful save, the spell ends.\nUsing a Higher-Level Spell Slot. You can target one additional creature for each spell slot level above 1."
+        },
+        {
+          "id": "identify",
+          "name": "Identify",
+          "level": 1,
+          "school": "Divination",
+          "castingTime": "1 minute or Ritual",
+          "range": "Touch",
+          "duration": "Instantaneous",
+          "description": "You touch an object throughout the spell’s casting. If the object is a magic item or some other magical object, you learn its properties and how to use them, whether it requires Attunement, and how many charges it has, if any. You learn whether any ongoing spells are affecting the item and what they are. If the item was created by a spell, you learn that spell’s name.\nIf you instead touch a creature throughout the casting, you learn which ongoing spells, if any, are currently affecting it."
+        },
+        {
+          "id": "continual-flame",
+          "name": "Continual Flame",
+          "level": 2,
+          "school": "Evocation",
+          "castingTime": "Action",
+          "range": "Touch",
+          "duration": "Until dispelled",
+          "description": "A flame springs from an object that you touch. The effect casts Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. It looks like a regular flame, but it creates no heat and consumes no fuel. The flame can be covered or hidden but not smothered or quenched."
+        },
+        {
+          "id": "shatter",
+          "name": "Shatter",
+          "level": 2,
+          "school": "Evocation",
+          "castingTime": "Action",
+          "range": "60 feet",
+          "duration": "Instantaneous",
+          "description": "A loud noise erupts from a point of your choice within range. Each creature in a 10-foot-radius Sphere centered there makes a Constitution saving throw, taking 3d8 Thunder damage on a failed save or half as much damage on a successful one. A Construct has Disadvantage on the save.\nA nonmagical object that isn’t being worn or carried also takes the damage if it’s in the spell’s area.\nUsing a Higher-Level Spell Slot. The damage increases by 1d8 for each spell slot level above 2."
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "id": "size",
+      "name": "Size",
+      "chosen": [
+        {
+          "id": "medium",
+          "name": "Medium"
+        }
+      ]
+    },
+    {
+      "id": "common",
+      "name": "Common magic item",
+      "chosen": [
+        {
+          "id": "spell-scroll-level-1",
+          "name": "Spell Scroll (Level 1)"
+        }
+      ]
+    },
+    {
+      "id": "uncommon",
+      "name": "Uncommon magic item",
+      "chosen": [
+        {
+          "id": "weapon-of-warning",
+          "name": "Weapon of Warning"
+        }
+      ]
+    },
+    {
+      "id": "expertise",
+      "name": "Expertise",
+      "chosen": [
+        {
+          "id": "history",
+          "name": "History"
+        }
+      ]
+    },
+    {
+      "id": "languages",
+      "name": "Languages",
+      "chosen": [
+        {
+          "id": "elvish",
+          "name": "Elvish"
+        },
+        {
+          "id": "gnomish",
+          "name": "Gnomish"
+        }
+      ]
+    },
+    {
+      "id": "gaming",
+      "name": "Gaming set",
+      "chosen": [
+        {
+          "id": "dragonchess",
+          "name": "Dragonchess"
+        }
+      ]
+    },
+    {
+      "id": "kit",
+      "name": "Starting equipment",
+      "chosen": [
+        {
+          "id": "a",
+          "name": "Choice A"
+        }
+      ]
+    },
+    {
+      "id": "armor",
+      "name": "Armor",
+      "chosen": [
+        {
+          "id": "chain-mail",
+          "name": "Chain Mail (AC 16)"
+        }
+      ]
+    },
+    {
+      "id": "mastery",
+      "name": "Weapon Mastery",
+      "chosen": [
+        {
+          "id": "greatsword",
+          "name": "Greatsword (Graze)"
+        },
+        {
+          "id": "javelin",
+          "name": "Javelin (Slow)"
+        },
+        {
+          "id": "flail",
+          "name": "Flail (Sap)"
+        },
+        {
+          "id": "spear",
+          "name": "Spear (Sap)"
+        }
+      ]
+    },
+    {
+      "id": "shield",
+      "name": "Shield",
+      "chosen": [
+        {
+          "id": "none",
+          "name": "No shield"
+        }
+      ]
+    },
+    {
+      "id": "style",
+      "name": "Fighting Style",
+      "chosen": [
+        {
+          "id": "great-weapon",
+          "name": "Great Weapon Fighting"
+        }
+      ]
+    },
+    {
+      "id": "carried",
+      "name": "Weapons carried",
+      "chosen": [
+        {
+          "id": "greatsword",
+          "name": "Greatsword (2d6 slashing)"
+        },
+        {
+          "id": "javelin",
+          "name": "Javelin (1d6 piercing)"
+        },
+        {
+          "id": "flail",
+          "name": "Flail (1d8 bludgeoning)"
+        },
+        {
+          "id": "spear",
+          "name": "Spear (1d6 piercing)"
+        },
+        {
+          "id": "shortbow",
+          "name": "Shortbow (1d6 piercing)"
+        }
+      ]
+    },
+    {
+      "id": "book",
+      "name": "Also in the spellbook",
+      "chosen": [
+        {
+          "id": "shatter",
+          "name": "Shatter (level 2)"
+        },
+        {
+          "id": "continual-flame",
+          "name": "Continual Flame (level 2)"
+        },
+        {
+          "id": "alarm",
+          "name": "Alarm (level 1)"
+        },
+        {
+          "id": "hideous-laughter",
+          "name": "Hideous Laughter (level 1)"
+        },
+        {
+          "id": "false-life",
+          "name": "False Life (level 1)"
+        },
+        {
+          "id": "identify",
+          "name": "Identify (level 1)"
+        }
+      ]
+    }
+  ],
+  "rolls": [
+    {
+      "id": "initiative",
+      "name": "Initiative",
+      "kind": "initiative",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "attack-greatsword",
+      "name": "Greatsword of Warning",
+      "kind": "attack",
+      "dice": "1d20+7"
+    },
+    {
+      "id": "damage-greatsword",
+      "name": "Greatsword of Warning damage",
+      "kind": "damage",
+      "dice": "2d6+4"
+    },
+    {
+      "id": "attack-javelin",
+      "name": "Javelin",
+      "kind": "attack",
+      "dice": "1d20+7"
+    },
+    {
+      "id": "damage-javelin",
+      "name": "Javelin damage",
+      "kind": "damage",
+      "dice": "1d6+4"
+    },
+    {
+      "id": "attack-flail",
+      "name": "Flail",
+      "kind": "attack",
+      "dice": "1d20+7"
+    },
+    {
+      "id": "damage-flail",
+      "name": "Flail damage",
+      "kind": "damage",
+      "dice": "1d8+4"
+    },
+    {
+      "id": "attack-spear",
+      "name": "Spear",
+      "kind": "attack",
+      "dice": "1d20+7"
+    },
+    {
+      "id": "damage-spear",
+      "name": "Spear damage",
+      "kind": "damage",
+      "dice": "1d6+4"
+    },
+    {
+      "id": "damage-spear-two-hands",
+      "name": "Spear damage (two hands)",
+      "kind": "damage",
+      "dice": "1d8+4"
+    },
+    {
+      "id": "attack-shortbow",
+      "name": "Shortbow",
+      "kind": "attack",
+      "dice": "1d20+4"
+    },
+    {
+      "id": "damage-shortbow",
+      "name": "Shortbow damage",
+      "kind": "damage",
+      "dice": "1d6+1"
+    },
+    {
+      "id": "second-wind",
+      "name": "Second Wind",
+      "kind": "other",
+      "dice": "1d10+5"
+    },
+    {
+      "id": "tactical-mind",
+      "name": "Tactical Mind",
+      "kind": "other",
+      "dice": "1d10"
+    },
+    {
+      "id": "spell-attack-int",
+      "name": "Spell attack",
+      "kind": "attack",
+      "dice": "1d20+4"
+    },
+    {
+      "id": "save-str",
+      "name": "Strength save",
+      "kind": "save",
+      "dice": "1d20+7"
+    },
+    {
+      "id": "save-dex",
+      "name": "Dexterity save",
+      "kind": "save",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "save-con",
+      "name": "Constitution save",
+      "kind": "save",
+      "dice": "1d20+5"
+    },
+    {
+      "id": "save-int",
+      "name": "Intelligence save",
+      "kind": "save",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "save-wis",
+      "name": "Wisdom save",
+      "kind": "save",
+      "dice": "1d20"
+    },
+    {
+      "id": "save-cha",
+      "name": "Charisma save",
+      "kind": "save",
+      "dice": "1d20-1"
+    },
+    {
+      "id": "skill-acrobatics",
+      "name": "Acrobatics",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-animal-handling",
+      "name": "Animal Handling",
+      "kind": "skill",
+      "dice": "1d20"
+    },
+    {
+      "id": "skill-arcana",
+      "name": "Arcana",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-athletics",
+      "name": "Athletics",
+      "kind": "skill",
+      "dice": "1d20+7"
+    },
+    {
+      "id": "skill-deception",
+      "name": "Deception",
+      "kind": "skill",
+      "dice": "1d20+2"
+    },
+    {
+      "id": "skill-history",
+      "name": "History",
+      "kind": "skill",
+      "dice": "1d20+7"
+    },
+    {
+      "id": "skill-insight",
+      "name": "Insight",
+      "kind": "skill",
+      "dice": "1d20"
+    },
+    {
+      "id": "skill-intimidation",
+      "name": "Intimidation",
+      "kind": "skill",
+      "dice": "1d20+2"
+    },
+    {
+      "id": "skill-investigation",
+      "name": "Investigation",
+      "kind": "skill",
+      "dice": "1d20+4"
+    },
+    {
+      "id": "skill-medicine",
+      "name": "Medicine",
+      "kind": "skill",
+      "dice": "1d20"
+    },
+    {
+      "id": "skill-nature",
+      "name": "Nature",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-perception",
+      "name": "Perception",
+      "kind": "skill",
+      "dice": "1d20"
+    },
+    {
+      "id": "skill-performance",
+      "name": "Performance",
+      "kind": "skill",
+      "dice": "1d20+2"
+    },
+    {
+      "id": "skill-persuasion",
+      "name": "Persuasion",
+      "kind": "skill",
+      "dice": "1d20+2"
+    },
+    {
+      "id": "skill-religion",
+      "name": "Religion",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-sleight-of-hand",
+      "name": "Sleight of Hand",
+      "kind": "skill",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "skill-stealth",
+      "name": "Stealth",
+      "kind": "skill",
+      "dice": "1d20+4"
+    },
+    {
+      "id": "skill-survival",
+      "name": "Survival",
+      "kind": "skill",
+      "dice": "1d20"
+    },
+    {
+      "id": "check-str",
+      "name": "Strength check",
+      "kind": "check",
+      "dice": "1d20+4"
+    },
+    {
+      "id": "check-dex",
+      "name": "Dexterity check",
+      "kind": "check",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "check-con",
+      "name": "Constitution check",
+      "kind": "check",
+      "dice": "1d20+2"
+    },
+    {
+      "id": "check-int",
+      "name": "Intelligence check",
+      "kind": "check",
+      "dice": "1d20+1"
+    },
+    {
+      "id": "check-wis",
+      "name": "Wisdom check",
+      "kind": "check",
+      "dice": "1d20"
+    },
+    {
+      "id": "check-cha",
+      "name": "Charisma check",
+      "kind": "check",
+      "dice": "1d20-1"
+    }
+  ],
+  "counters": [
+    {
+      "id": "spell-slots-1",
+      "name": "Level 1 spell slots",
+      "max": 4,
+      "current": 4,
+      "rest": "long"
+    },
+    {
+      "id": "spell-slots-2",
+      "name": "Level 2 spell slots",
+      "max": 2,
+      "current": 2,
+      "rest": "long"
+    },
+    {
+      "id": "hit-dice-d10",
+      "name": "Hit Point Dice (d10)",
+      "max": 5,
+      "current": 5,
+      "rest": "long"
+    },
+    {
+      "id": "hit-dice-d6",
+      "name": "Hit Point Dice (d6)",
+      "max": 3,
+      "current": 3,
+      "rest": "long"
+    },
+    {
+      "id": "second-wind",
+      "name": "Second Wind",
+      "max": 3,
+      "current": 3,
+      "rest": "long",
+      "shortRest": 1
+    },
+    {
+      "id": "action-surge",
+      "name": "Action Surge",
+      "max": 1,
+      "current": 1,
+      "rest": "short"
+    },
+    {
+      "id": "arcane-recovery",
+      "name": "Arcane Recovery",
+      "max": 1,
+      "current": 1,
+      "rest": "long"
+    }
+  ],
+  "inPlay": {
+    "conditions": [],
+    "exhaustion": 0,
+    "heroicInspiration": true,
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    }
+  },
+  "madeWith": {
+    "tool": "Legend Lathe",
+    "url": "https://legendlathe.ink/#ring=mirror.wraps.bow.spellbook.beads.pelt.key.hammer&held=&at=-0.20%2C-0.30&seed=3a&level=8&name=Corwin&species=human&class=fighter&scores=15.12.14.13.10.8&also=wizard.3",
+    "recipe": {
+      "ring": "mirror.wraps.bow.spellbook.beads.pelt.key.hammer",
+      "at": "-0.20,-0.30",
+      "seed": "3a",
+      "level": "8",
+      "name": "Corwin",
+      "species": "human",
+      "class": "fighter",
+      "scores": "15.12.14.13.10.8",
+      "also": "wizard.3"
+    }
+  }
+}

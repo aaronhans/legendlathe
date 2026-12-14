@@ -334,6 +334,16 @@
           "description": "You create three glowing darts of magical force. Each dart strikes a creature of your choice that you can see within range. A dart deals 1d4 + 1 Force damage to its target. The darts all strike simultaneously, and you can direct them to hit one creature or several.\nUsing a Higher-Level Spell Slot. The spell creates one more dart for each spell slot level above 1."
         },
         {
+          "id": "flaming-sphere",
+          "name": "Flaming Sphere",
+          "level": 2,
+          "school": "Conjuration",
+          "castingTime": "Action",
+          "range": "60 feet",
+          "duration": "Concentration, up to 1 minute",
+          "description": "You create a 5-foot-diameter sphere of fire in an unoccupied space on the ground within range. It lasts for the duration. Any creature that ends its turn within 5 feet of the sphere makes a Dexterity saving throw, taking 2d6 Fire damage on a failed save or half as much damage on a successful one.\nAs a Bonus Action, you can move the sphere up to 30 feet, rolling it along the ground. If you move the sphere into a creature’s space, that creature makes the save against the sphere, and the sphere stops moving for the turn.\nWhen you move the sphere, you can direct it over barriers up to 5 feet tall and jump it across pits up to 10 feet wide. Flammable objects that aren’t being worn or carried start burning if touched by the sphere, and it sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet.\nUsing a Higher-Level Spell Slot. The damage increases by 1d6 for each spell slot level above 2."
+        },
+        {
           "id": "see-invisibility",
           "name": "See Invisibility",
           "level": 2,
@@ -362,16 +372,6 @@
           "range": "120 feet",
           "duration": "Instantaneous",
           "description": "Choose one creature, object, or magical effect within range. Any ongoing spell of level 3 or lower on the target ends. For each ongoing spell of level 4 or higher on the target, make an ability check using your spellcasting ability (DC 10 plus that spell’s level). On a successful check, the spell ends.\nUsing a Higher-Level Spell Slot. You automatically end a spell on the target if the spell’s level is equal to or less than the level of the spell slot you use."
-        },
-        {
-          "id": "slow",
-          "name": "Slow",
-          "level": 3,
-          "school": "Transmutation",
-          "castingTime": "Action",
-          "range": "120 feet",
-          "duration": "Concentration, up to 1 minute",
-          "description": "You alter time around up to six creatures of your choice in a 40-foot Cube within range. Each target must succeed on a Wisdom saving throw or be affected by this spell for the duration.\nAn affected target’s Speed is halved, it takes a −2 penalty to AC and Dexterity saving throws, and it can’t take Reactions. On its turns, it can take either an action or a Bonus Action, not both, and it can make only one attack if it takes the Attack action. If it casts a spell with a Somatic component, there is a 25 percent chance the spell fails as a result of the target making the spell’s gestures too slowly.\nAn affected target repeats the save at the end of each of its turns, ending the spell on itself on a success."
         }
       ],
       "spellbook": [
@@ -386,6 +386,26 @@
           "description": "A thin sheet of flames shoots forth from you. Each creature in a 15-foot Cone makes a Dexterity saving throw, taking 3d6 Fire damage on a failed save or half as much damage on a successful one.\nFlammable objects in the Cone that aren’t being worn or carried start burning.\nUsing a Higher-Level Spell Slot. The damage increases by 1d6 for each spell slot level above 1."
         },
         {
+          "id": "floating-disk",
+          "name": "Floating Disk",
+          "level": 1,
+          "school": "Conjuration",
+          "castingTime": "Action or Ritual",
+          "range": "30 feet",
+          "duration": "1 hour",
+          "description": "This spell creates a circular, horizontal plane of force, 3 feet in diameter and 1 inch thick, that floats 3 feet above the ground in an unoccupied space of your choice that you can see within range. The disk remains for the duration and can hold up to 500 pounds. If more weight is placed on it, the spell ends, and everything on the disk falls to the ground.\nThe disk is immobile while you are within 20 feet of it. If you move more than 20 feet away from it, the disk follows you so that it remains within 20 feet of you. It can move across uneven terrain, up or down stairs, slopes and the like, but it can’t cross an elevation change of 10 feet or more. For example, the disk can’t move across a 10-foot-deep pit, nor could it leave such a pit if it was created at the bottom.\nIf you move more than 100 feet from the disk (typically because it can’t move around an obstacle to follow you), the spell ends."
+        },
+        {
+          "id": "ice-knife",
+          "name": "Ice Knife",
+          "level": 1,
+          "school": "Conjuration",
+          "castingTime": "Action",
+          "range": "60 feet",
+          "duration": "Instantaneous",
+          "description": "You create a shard of ice and fling it at one creature within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 Piercing damage. Hit or miss, the shard then explodes. The target and each creature within 5 feet of it must succeed on a Dexterity saving throw or take 2d6 Cold damage.\nUsing a Higher-Level Spell Slot. The Cold damage increases by 1d6 for each spell slot level above 1."
+        },
+        {
           "id": "dragon-s-breath",
           "name": "Dragon’s Breath",
           "level": 2,
@@ -394,16 +414,6 @@
           "range": "Touch",
           "duration": "Concentration, up to 1 minute",
           "description": "You touch one willing creature, and choose Acid, Cold, Fire, Lightning, or Poison. Until the spell ends, the target can take a Magic action to exhale a 15-foot Cone. Each creature in that area makes a Dexterity saving throw, taking 3d6 damage of the chosen type on a failed save or half as much damage on a successful one.\nUsing a Higher-Level Spell Slot. The damage increases by 1d6 for each spell slot level above 2."
-        },
-        {
-          "id": "flaming-sphere",
-          "name": "Flaming Sphere",
-          "level": 2,
-          "school": "Conjuration",
-          "castingTime": "Action",
-          "range": "60 feet",
-          "duration": "Concentration, up to 1 minute",
-          "description": "You create a 5-foot-diameter sphere of fire in an unoccupied space on the ground within range. It lasts for the duration. Any creature that ends its turn within 5 feet of the sphere makes a Dexterity saving throw, taking 2d6 Fire damage on a failed save or half as much damage on a successful one.\nAs a Bonus Action, you can move the sphere up to 30 feet, rolling it along the ground. If you move the sphere into a creature’s space, that creature makes the save against the sphere, and the sphere stops moving for the turn.\nWhen you move the sphere, you can direct it over barriers up to 5 feet tall and jump it across pits up to 10 feet wide. Flammable objects that aren’t being worn or carried start burning if touched by the sphere, and it sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet.\nUsing a Higher-Level Spell Slot. The damage increases by 1d6 for each spell slot level above 2."
         },
         {
           "id": "levitate",
@@ -444,16 +454,6 @@
           "range": "150 feet",
           "duration": "Instantaneous",
           "description": "A bright streak flashes from you to a point you choose within range and then blossoms with a low roar into a fiery explosion. Each creature in a 20-foot-radius Sphere centered on that point makes a Dexterity saving throw, taking 8d6 Fire damage on a failed save or half as much damage on a successful one.\nFlammable objects in the area that aren’t being worn or carried start burning.\nUsing a Higher-Level Spell Slot. The damage increases by 1d6 for each spell slot level above 3."
-        },
-        {
-          "id": "lightning-bolt",
-          "name": "Lightning Bolt",
-          "level": 3,
-          "school": "Evocation",
-          "castingTime": "Action",
-          "range": "Self",
-          "duration": "Instantaneous",
-          "description": "A stroke of lightning forming a 100-foot-long, 5-foot-wide Line blasts out from you in a direction you choose. Each creature in the Line makes a Dexterity saving throw, taking 8d6 Lightning damage on a failed save or half as much damage on a successful one.\nUsing a Higher-Level Spell Slot. The damage increases by 1d6 for each spell slot level above 3."
         }
       ]
     },
@@ -526,14 +526,14 @@
       ],
       "prepared": [
         {
-          "id": "floating-disk",
-          "name": "Floating Disk",
+          "id": "shield",
+          "name": "Shield",
           "level": 1,
-          "school": "Conjuration",
-          "castingTime": "Action or Ritual",
-          "range": "30 feet",
-          "duration": "1 hour",
-          "description": "This spell creates a circular, horizontal plane of force, 3 feet in diameter and 1 inch thick, that floats 3 feet above the ground in an unoccupied space of your choice that you can see within range. The disk remains for the duration and can hold up to 500 pounds. If more weight is placed on it, the spell ends, and everything on the disk falls to the ground.\nThe disk is immobile while you are within 20 feet of it. If you move more than 20 feet away from it, the disk follows you so that it remains within 20 feet of you. It can move across uneven terrain, up or down stairs, slopes and the like, but it can’t cross an elevation change of 10 feet or more. For example, the disk can’t move across a 10-foot-deep pit, nor could it leave such a pit if it was created at the bottom.\nIf you move more than 100 feet from the disk (typically because it can’t move around an obstacle to follow you), the spell ends."
+          "school": "Abjuration",
+          "castingTime": "Reaction, which you take when you are hit by an attack roll or targeted by the Magic Missile spell",
+          "range": "Self",
+          "duration": "1 round",
+          "description": "An imperceptible barrier of magical force protects you. Until the start of your next turn, you have a +5 bonus to AC, including against the triggering attack, and you take no damage from Magic Missile."
         }
       ]
     }
@@ -644,10 +644,6 @@
           "name": "Fireball (level 3)"
         },
         {
-          "id": "flaming-sphere",
-          "name": "Flaming Sphere (level 2)"
-        },
-        {
           "id": "mind-spike",
           "name": "Mind Spike (level 2)"
         },
@@ -656,12 +652,16 @@
           "name": "Dragon’s Breath (level 2)"
         },
         {
-          "id": "lightning-bolt",
-          "name": "Lightning Bolt (level 3)"
-        },
-        {
           "id": "levitate",
           "name": "Levitate (level 2)"
+        },
+        {
+          "id": "floating-disk",
+          "name": "Floating Disk (level 1)"
+        },
+        {
+          "id": "ice-knife",
+          "name": "Ice Knife (level 1)"
         }
       ]
     },
@@ -962,7 +962,7 @@
     },
     {
       "id": "magic-initiate-wizard",
-      "name": "Floating Disk (Magic Initiate)",
+      "name": "Shield (Magic Initiate)",
       "max": 1,
       "current": 1,
       "rest": "long"
